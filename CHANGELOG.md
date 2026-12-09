@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.4] - 2026-12-09 (Hotfix: Estado del Sistema vía API y Correos en Agenda)
+
+### 🛡️ Seguridad → Estado del Sistema y 📧 Agenda
+- **Endpoint `/api/system/stats` (`fina_api.py`, `src/App.vue`):** `getSystemStats()` ahora consulta primero `GET /api/system/stats` (sin depender de subprocesos shell ni de `projectRoot`) y los eventos `fina-state` hacen merge en `systemStats` para no sobrescribir `cpu.freq` ni `net`.
+- **Correos recientes (`scripts/mail_reader.py`):** Si no hay correos sin leer (`UNSEEN`), hace fallback a `ALL` para mostrar igualmente los últimos 5 correos en Agenda.
+
+---
+
 ## [v3.6.3] - 2026-12-09 (Hotfix: Clima vía API Polling)
 
 ### 🌦️ Clima en Pantalla Principal

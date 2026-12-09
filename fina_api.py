@@ -444,8 +444,46 @@ async def get_system_info():
         "python_path": sys.executable,
         "project_root": PROJECT_ROOT,
         "config_dir": CONFIG_DIR,
-        "version": "3.6.3"
+        "version": "3.6.4"
     }
+
+@app.get("/api/system/stats")
+async def get_system_stats_endpoint():
+    """Devuelve métricas completas del sistema (CPU, RAM, disco, red, uptime)"""
+    try:
+        import psutil
+        cpu_pct = psutil.cpu_percent(interval=0.1)
+        freq = psutil.cpu_freq()
+        mem = psutil.virtual_memory()
+        disk = psutil.disk_usage('/')
+        net = psutil.net_io_counters()
+        uptime_sec = time.time() - psutil.boot_time()
+        h = int(uptime_sec // 3600)
+        m = int((uptime_sec % 3600) // 60)
+        return {
+            "cpu": {
+                "percent": round(cpu_pct, 1),
+                "freq": round(freq.current, 1) if freq else 0,
+                "cores": psutil.cpu_count(logical=True) or 1
+            },
+            "ram": {
+                "percent": round(mem.percent, 1),
+                "used": round(mem.used / (1024**3), 2),
+                "total": round(mem.total / (1024**3), 2)
+            },
+            "disk": {
+                "percent": round(disk.percent, 1),
+                "free": round(disk.free / (1024**3), 2),
+                "total": round(disk.total / (1024**3), 2)
+            },
+            "net": {
+                "sent": round(net.bytes_sent / (1024**2), 2),
+                "recv": round(net.bytes_recv / (1024**2), 2)
+            },
+            "uptime": f"{h}h {m}m"
+        }
+    except Exception as e:
+        return {"error": str(e)}
 
 @app.post("/api/system/export")
 async def export_migration():

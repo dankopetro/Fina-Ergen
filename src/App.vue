@@ -206,7 +206,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.3 (09/12/2026 02:30)";
+const version = "Fina Ergen v 3.6.4 (09/12/2026 02:38)";
 const buildDate = "Vie 13 Mar 2026 13:30";
 
 const showOptInModal = ref(false);
@@ -323,6 +323,17 @@ const filteredTvApps = computed(() => {
 });
 
 const getSystemStats = async () => {
+    try {
+        const res = await fetch("http://127.0.0.1:18000/api/system/stats");
+        if (res.ok) {
+            const parsed = await res.json();
+            if (parsed && !parsed.error) {
+                systemStats.value = parsed;
+                return;
+            }
+        }
+    } catch (e) {}
+
     if (!projectRoot.value) return;
     const pyPath = pythonExecutable.value;
     const scriptPath = `${projectRoot.value}/plugins/system/get_stats.py`;
@@ -2537,12 +2548,13 @@ onMounted(() => {
                 applyWeatherData(data.weather_data);
             }
 
-            // System Stats Sync (From Backend Worker)
+            // System Stats Sync (From Backend Worker, merge to preserve freq/net)
             if (data.system_stats) {
                 const s = data.system_stats;
-                if (s.cpu) systemStats.value.cpu = s.cpu;
-                if (s.ram) systemStats.value.ram = s.ram;
-                if (s.disk) systemStats.value.disk = s.disk;
+                if (s.cpu) systemStats.value.cpu = { ...systemStats.value.cpu, ...s.cpu };
+                if (s.ram) systemStats.value.ram = { ...systemStats.value.ram, ...s.ram };
+                if (s.disk) systemStats.value.disk = { ...systemStats.value.disk, ...s.disk };
+                if (s.net) systemStats.value.net = { ...systemStats.value.net, ...s.net };
                 if (s.uptime) systemStats.value.uptime = s.uptime;
             }
 
@@ -2598,9 +2610,10 @@ onMounted(() => {
 
                 if (p.system_stats) {
                     const s = p.system_stats;
-                    if (s.cpu !== undefined) systemStats.value.cpu = s.cpu;
-                    if (s.ram) systemStats.value.ram = s.ram;
-                    if (s.disk) systemStats.value.disk = s.disk;
+                    if (s.cpu) systemStats.value.cpu = { ...systemStats.value.cpu, ...s.cpu };
+                    if (s.ram) systemStats.value.ram = { ...systemStats.value.ram, ...s.ram };
+                    if (s.disk) systemStats.value.disk = { ...systemStats.value.disk, ...s.disk };
+                    if (s.net) systemStats.value.net = { ...systemStats.value.net, ...s.net };
                     if (s.uptime) systemStats.value.uptime = s.uptime;
                 }
                 if (!window.lockTextUntil || Date.now() > window.lockTextUntil) {

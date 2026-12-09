@@ -49,9 +49,12 @@ def read_emails():
         mail.login(user, password)
         mail.select("inbox")
         
-        # Fetch UNSEEN (Unread)
+        # Fetch UNSEEN (Unread) first, fallback to ALL recent if none unread
         status, messages = mail.search(None, '(UNSEEN)')
         mail_ids = messages[0].split()
+        if not mail_ids:
+            status, messages = mail.search(None, 'ALL')
+            mail_ids = messages[0].split()
         
         # Get only last 5
         recent_ids = mail_ids[-5:]
