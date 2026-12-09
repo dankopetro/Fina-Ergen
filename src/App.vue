@@ -67,6 +67,7 @@ const syncSystemInfo = async (maxRetries = 20, delayMs = 1500) => {
                 pythonExecutable.value = data.python_path;
                 projectRoot.value = data.project_root || projectRoot.value;
                 configDir.value = data.config_dir || configDir.value;
+                if (data.sys_lang) detectedSysLang.value = data.sys_lang;
                 console.log("✅ Fina System Info:", { python: pythonExecutable.value, root: projectRoot.value, config: configDir.value });
                 return;
             }
@@ -150,8 +151,10 @@ const userSettings = ref({
     linked_apps: []
 });
 
+const detectedSysLang = ref((navigator.language || "es").split("-")[0].toLowerCase());
+
 const t = (key, fallback = "") => {
-    const lang = userSettings.value.apis?.FINA_LANGUAGE || "en";
+    const lang = userSettings.value.apis?.FINA_LANGUAGE || detectedSysLang.value || "en";
     const translations = i18nData.value[lang] || {};
     const englishFallback = i18nData.value["en"] || {};
     return translations[key] || englishFallback[key] || fallback || key;
@@ -206,7 +209,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.6 (09/12/2026 10:00)";
+const version = "Fina Ergen v 3.6.7 (09/12/2026 19:00)";
 const buildDate = "Vie 13 Mar 2026 13:30";
 
 const showOptInModal = ref(false);
@@ -1537,7 +1540,7 @@ const applyWeatherData = (w) => {
 // --- CLIMA LA PLATA (OPENWEATHER - ESTRICTO) ---
 const updateWeather = async () => {
     try {
-        const lang = userSettings.value.apis?.FINA_LANGUAGE || 'es';
+        const lang = userSettings.value.apis?.FINA_LANGUAGE || detectedSysLang.value || 'es';
 
         // Inyectar estado por defecto (caché visual instantáneo y fallo amigable)
         if (weatherTemp.value === null || weatherTemp.value === "--" || weatherTemp.value === 0 || weatherTemp.value === "ERR") {
@@ -4325,6 +4328,7 @@ const selectFolder = async (settingKey) => {
                                                             </option>
                                                             <option value="es">Español (Recomendado)</option>
                                                             <option value="en">Inglés (English)</option>
+                                                            <option value="pt">Portugués (Português)</option>
                                                             <option value="fr">Francés (Français)</option>
                                                             <option value="de">Alemán (Deutsch)</option>
                                                             <option value="ja">Japonés (日本語)</option>

@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.6`)
+# AGENTS.md — Fina Ergen (`v3.6.7`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -20,6 +20,9 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **`requirements.txt`:** Agregado `pychromecast` junto a `androidtvremote2` (ambos requeridos por `_check_tv_deps()` en `utils.py`).
 - **`lanzar_fina_simple.sh`:** Validación por hash SHA-256 de `requirements.txt` (`.fina_reqs.sha256` en el `venv`) y chequeo de imports críticos (`androidtvremote2`, `pychromecast`) para instalar dependencias nuevas al actualizar.
 - **`scripts/install_plugin.py`:** Instalación automática del `requirements.txt` interno del plugin tras extraerlo en `~/.config/Fina/plugins/`.
+
+### `v3.6.7` — Detección Automática de Idioma en UI (`2026-12-09`)
+- **`fina_api.py` y `src/App.vue`:** `/api/system/info` expone `sys_lang`, y `t()` / clima usan `detectedSysLang` cuando `FINA_LANGUAGE` no está definido en `settings.json` (en lugar de forzar `"en"`). Agregado `pt` al selector de idioma.
 
 ### `v3.6.6` — Limpieza de `requirements.txt` (`2026-12-09`)
 - **`requirements.txt`:** Agregado `opencv-python-headless` y `wikipedia`, reemplazado `weasyprint` por `fpdf2`, y eliminadas dependencias sin uso, duplicadas o pesadas (`face-recognition`, `scikit-learn`, `pymupdf`, `gTTS`, `pyttsx3`, etc.).

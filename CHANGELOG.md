@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.7] - 2026-12-09 (Detección Automática de Idioma en UI)
+
+### 🌐 Internacionalización (i18n)
+- **`fina_api.py` (`/api/system/info`):** Expone `sys_lang` detectado del sistema operativo (`utils.get_sys_lang()`).
+- **`src/App.vue`:** Si `FINA_LANGUAGE` no está configurado en `settings.json`, `t()` y el clima usan automáticamente el idioma del sistema/navegador (`detectedSysLang`) en lugar de forzar inglés (`en`); además se agregó `Portugués (pt)` al selector de idioma.
+
+---
+
 ## [v3.6.6] - 2026-12-09 (Optimización y Limpieza de `requirements.txt`)
 
 ### 📦 Dependencias
