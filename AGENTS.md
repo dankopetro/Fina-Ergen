@@ -1,0 +1,38 @@
+# AGENTS.md — Fina Ergen (`v3.6.2`)
+
+Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
+
+## Reglas y Estándares Obligatorios
+- Leer siempre [`.agent/workflows/universal-standards.md`](.agent/workflows/universal-standards.md) antes de modificar código.
+- **Cero rutas hardcoded** (`/home/...`), **cero `linuxdeploy`** para AppImage (usar bypass desde `.deb` + `appimagetool --no-appstream --comp xz` con `APPIMAGE_EXTRACT_AND_RUN=1` en `.github/workflows/release.yml`).
+- **Sincronización de versión** al publicar: `package.json`, `src-tauri/tauri.conf.json`, `main.py`, `fina_api.py` (`/api/system/info`), `src/App.vue`, `README.md`, `CHANGELOG.md` y `.github/workflows/release.yml`.
+
+## Arquitectura Clave
+- **Frontend (Tauri + Vue 3):** `src/App.vue` (compilar con `npm run build`).
+- **Backend API (FastAPI en `:18000`):** `fina_api.py`.
+- **Cerebro / Intents / Voz:** `main.py` y `utils.py`.
+- **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
+- **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
+
+## Cambios Recientes (`v3.6.1` y `v3.6.2` — 2026-12-09)
+
+### `v3.6.1` — Dependencias IoT y Auto-instalación
+- **`requirements.txt`:** Agregado `pychromecast` junto a `androidtvremote2` (ambos requeridos por `_check_tv_deps()` en `utils.py`).
+- **`lanzar_fina_simple.sh`:** Validación por hash SHA-256 de `requirements.txt` (`.fina_reqs.sha256` en el `venv`) y chequeo de imports críticos (`androidtvremote2`, `pychromecast`) para instalar dependencias nuevas al actualizar.
+- **`scripts/install_plugin.py`:** Instalación automática del `requirements.txt` interno del plugin tras extraerlo en `~/.config/Fina/plugins/`.
+
+### `v3.6.2` — Correcciones de UI, Telemetría, Market y Actualizador
+- **TV y Deco en UI (`src/App.vue`):**
+  - Eliminado el `return` temprano en `detectTvIp()` para escanear en paralelo todos los dispositivos habilitados de `settings.json`.
+  - Selección automática de habitación inicial con dispositivo activo si `Living` no tiene ninguno asignado.
+  - Limpieza de `activeTvIp` y `ping` de estado al cambiar de habitación en `watch(activeTvRoom)`.
+- **Clima en Pantalla Principal (`src/App.vue`):**
+  - Procesamiento de `payload.weather_data` dentro de `tauriListen('brain-event')` para reflejar los datos reales emitidos por el backend.
+- **Seguridad → Estado del Sistema (`src/App.vue`):**
+  - Reactivado `getSystemStats()` cada 5s (condicionado a `projectRoot` válido) para poblar `cpu.freq`, red, RAM, disco y uptime.
+- **Agenda / Correos (`src/App.vue`):**
+  - `syncSystemInfo()` ahora reintenta hasta obtener `projectRoot` y `pythonExecutable`, y `fetchRecentEmails()` espera `projectRoot` antes de ejecutar `scripts/mail_reader.py`.
+- **Market de Plugins (`src/App.vue`):**
+  - `openPluginStore()` usa una sola petición a `git/trees/main?recursive=1` con soporte opcional de `GITHUB_TOKEN` y manejo de errores HTTP.
+- **Actualizar Sistema (`src/App.vue`, `utils.py`):**
+  - Feedback directo en la UI además de `zenity` (con escape seguro), soporte de `GITHUB_TOKEN` y comparación numérica de versiones en `update_assistant_code()`.
