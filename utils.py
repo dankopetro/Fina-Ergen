@@ -341,7 +341,7 @@ def update_ui_state(status, process=None, intensity=0.0, extra_payload=None):
         # Intento de redundancia HTTP por si el evento de consola falla
         try:
              import requests
-             requests.post("http://127.0.0.1:18000/api/state", json=payload, timeout=0.05)
+             requests.post("http://127.0.0.1:18000/api/state", json=payload, timeout=0.2)
         except: pass
 
     except: pass
@@ -513,7 +513,7 @@ def update_ui_state(status, process=None, intensity=0.0, extra_payload=None):
         # Esto ayuda si la API está viva pero el pase de mensajes stdout falla
         try:
              import requests
-             requests.post("http://127.0.0.1:18000/api/state", json=payload, timeout=0.05)
+             requests.post("http://127.0.0.1:18000/api/state", json=payload, timeout=0.2)
         except: pass
 
     except: pass

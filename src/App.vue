@@ -206,7 +206,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.2 (09/12/2026 02:00)";
+const version = "Fina Ergen v 3.6.3 (09/12/2026 02:30)";
 const buildDate = "Vie 13 Mar 2026 13:30";
 
 const showOptInModal = ref(false);
@@ -1512,6 +1512,17 @@ const updateClock = () => {
     currentDate.value = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
 };
 
+const applyWeatherData = (w) => {
+    if (!w) return;
+    if (w.temp !== undefined && w.temp !== null) weatherTemp.value = Math.round(w.temp);
+    if (w.desc) weatherDesc.value = w.desc.charAt(0).toUpperCase() + w.desc.slice(1);
+    if (w.city) weatherCityName.value = w.city;
+    if (w.code !== undefined) weatherCode.value = w.code;
+    if (w.humidity !== undefined) weatherHumidity.value = w.humidity;
+    if (w.wind !== undefined) weatherWind.value = Math.round(w.wind);
+    if (w.feels_like !== undefined) weatherFeelsLike.value = Math.round(w.feels_like);
+};
+
 // --- CLIMA LA PLATA (OPENWEATHER - ESTRICTO) ---
 const updateWeather = async () => {
     try {
@@ -2521,6 +2532,11 @@ onMounted(() => {
                 }
             }
 
+            // Weather Sync (From Backend Worker)
+            if (data.weather_data) {
+                applyWeatherData(data.weather_data);
+            }
+
             // System Stats Sync (From Backend Worker)
             if (data.system_stats) {
                 const s = data.system_stats;
@@ -2577,14 +2593,7 @@ onMounted(() => {
                 }
                 
                 if (p.weather_data) {
-                    const w = p.weather_data;
-                    if (w.temp !== undefined && w.temp !== null) weatherTemp.value = Math.round(w.temp);
-                    if (w.desc) weatherDesc.value = w.desc.charAt(0).toUpperCase() + w.desc.slice(1);
-                    if (w.city) weatherCityName.value = w.city;
-                    if (w.code !== undefined) weatherCode.value = w.code;
-                    if (w.humidity !== undefined) weatherHumidity.value = w.humidity;
-                    if (w.wind !== undefined) weatherWind.value = Math.round(w.wind);
-                    if (w.feels_like !== undefined) weatherFeelsLike.value = Math.round(w.feels_like);
+                    applyWeatherData(p.weather_data);
                 }
 
                 if (p.system_stats) {

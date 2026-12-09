@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.3] - 2026-12-09 (Hotfix: Clima vía API Polling)
+
+### 🌦️ Clima en Pantalla Principal
+- **Polling HTTP (`/api/state`) en [`src/App.vue`](src/App.vue):** Extraído `applyWeatherData()` y conectado también al bucle de polling `/api/state` (además de `brain-event`), ya que el backend envía `weather_data` por HTTP POST a `:18000/api/state`.
+- **Timeout HTTP en [`utils.py`](utils.py):** Aumentado de `0.05s` a `0.2s` en `update_ui_state()` para evitar que `weather_data` se descarte al actualizar `/api/state`.
+
+---
+
 ## [v3.6.2] - 2026-12-09 (Hotfix Integral de UI, Telemetría y Market)
 
 ### 🖥️ Correcciones en Interfaz y Sincronización (`src/App.vue`)

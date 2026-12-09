@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.2`)
+# AGENTS.md — Fina Ergen (`v3.6.3`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -20,6 +20,10 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **`requirements.txt`:** Agregado `pychromecast` junto a `androidtvremote2` (ambos requeridos por `_check_tv_deps()` en `utils.py`).
 - **`lanzar_fina_simple.sh`:** Validación por hash SHA-256 de `requirements.txt` (`.fina_reqs.sha256` en el `venv`) y chequeo de imports críticos (`androidtvremote2`, `pychromecast`) para instalar dependencias nuevas al actualizar.
 - **`scripts/install_plugin.py`:** Instalación automática del `requirements.txt` interno del plugin tras extraerlo en `~/.config/Fina/plugins/`.
+
+### `v3.6.3` — Clima vía API Polling (`2026-12-09`)
+- **`src/App.vue`:** Agregado `applyWeatherData()` y conectado al polling de `GET /api/state` (`data.weather_data`), además de `brain-event`.
+- **`utils.py`:** Timeout de `requests.post(..., "/api/state")` aumentado de `0.05s` a `0.2s` en `update_ui_state()`.
 
 ### `v3.6.2` — Correcciones de UI, Telemetría, Market y Actualizador
 - **TV y Deco en UI (`src/App.vue`):**
