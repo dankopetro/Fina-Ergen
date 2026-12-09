@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.6] - 2026-12-09 (Optimización y Limpieza de `requirements.txt`)
+
+### 📦 Dependencias
+- **`requirements.txt`:** Agregado `opencv-python-headless` (para `train_face.py`), corregido `wikipedia-api` → `wikipedia` (para `utils.py`), reemplazado `weasyprint` por `fpdf2` (puro Python) y eliminadas 20 librerías sin uso, duplicadas o pesadas (`face-recognition`, `scikit-learn`, `pymupdf`, `gTTS`, `pyttsx3`, `soundfile`, `pydub`, `markdown`, etc.).
+- **`plugin_manager.py`:** Eliminado el fallback inválido `import PyYAML as yaml`.
+
+---
+
 ## [v3.6.5] - 2026-12-09 (Hotfix Crítico: Arranque de `fina_api.py` con `python-multipart`)
 
 ### 🔌 Backend API (`:18000`)

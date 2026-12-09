@@ -2,7 +2,6 @@
 torch>=2.0.0            # Motor de Tensores (Base para Transformers/Vosk/Resemblyzer)
 sentence-transformers   # Clasificación de Intentos (Embeddings semánticos)
 transformers            # Modelos HuggingFace
-scikit-learn            # Algoritmos de ML (SVM/KNN para intents)
 numpy                   # Cálculo numérico
 vosk                    # Reconocimiento de Voz Offline (STT)
 openai-whisper          # Reconocimiento de Voz Avanzado (STT alternativo)
@@ -10,64 +9,45 @@ deep-translator         # Traducción automática
 
 # === BIOMETRÍA & AUTENTICACIÓN ===
 resemblyzer             # Biometría de Voz (Voice Authentication)
-face-recognition        # Reconocimiento Facial (Opcional, requiere dlib)
-# dlib                  # Requisito de face-recognition (Compilación lenta, instalar manual si falla)
+opencv-python-headless  # Visión por computadora / Biometría facial (train_face.py, sin dlib ni GUI)
 
 # === AUDIO (GRABACIÓN Y REPRODUCCIÓN) ===
 sounddevice             # Grabación de micrófono en tiempo real
-soundfile               # Lectura/Escritura de archivos WAV
-pydub                   # Manipulación de audio (mp3, wav, efectos)
-gTTS                    # Google Text-to-Speech (TTS Cloud)
-pyttsx3                 # TTS Offline básico
 elevenlabs              # TTS Premium (Voz de Fina de alta calidad)
 
 # === IOT & DOMÓTICA MÓDULOS DE TERCEROS ===
-# Nota: La domótica ahora es modular. Los requerimientos de Tuya, TV, Clima, etc.
-# se encuentran dentro de sus respectivas carpetas en plugins/*/requirements.txt
-msmart-ng               # Control de Aire Acondicionado (Midea/Surrey)
+# Nota: La domótica es modular; cada plugin puede sumar sus propios requerimientos.
+msmart-ng               # Control de Aire Acondicionado (Plugin Midea/Surrey)
 androidtvremote2        # Protocolo de Control Remoto de Google (Android TV v2)
 pychromecast            # Detección y control de dispositivos Chromecast / Android TV
 
 # === HERRAMIENTAS DEL SISTEMA & UTILIDADES ===
 psutil                  # Monitor del sistema (CPU, RAM, Procesos)
-pyautogui               # Control de Mouse/Teclado (Automatización)
-keyboard                # Hooks de teclado global
-screen-brightness-control # Control de brillo de pantalla
-python-dotenv           # Manejo de variables de entorno (.env)
-python-vlc              # Reproductor multimedia (VLC bindings)
-pyxdg                   # Estándares XDG (rutas de config en Linux)
+pyautogui               # Automatización de escritorio (opcional/futuro)
+screen-brightness-control # Control de brillo de pantalla (opcional/futuro)
 PyYAML                  # Parsing de archivos YAML (Plugins)
 pydantic                # Validación de datos (Modelos de IA y configuración)
 
 # === BÚSQUEDA & INFORMACIÓN WEB ===
-google                  # Búsqueda en Google
-googlesearch-python     # Alternativa de búsqueda
-duckduckgo-search       # Búsqueda privada
-wikipedia-api           # Consultas a Wikipedia
-newsapi-python          # Noticias
-geocoder                # Geolocalización IP
-speedtest-cli           # Test de velocidad de internet
+duckduckgo-search       # Búsqueda privada sin API key (opcional/futuro)
+wikipedia               # Consultas a Wikipedia (import wikipedia en utils.py)
 requests                # Peticiones HTTP
 aiohttp                 # Peticiones asíncronas
-beautifulsoup4          # Scraping Web
+beautifulsoup4          # Scraping Web (opcional/futuro)
 openai                  # Cliente universal para LLMs (GitHub Models/OpenAI)
 
-# === INTERFACES & EXTRAS ===
+# === INTERFACES, DOCUMENTOS & EXTRAS ===
 pyjokes                 # Chistes para Fina
-colorama                # Colores en terminal
-markdown                # Renderizado de respuestas MD
 pillow                  # Procesamiento de imágenes
-pymupdf                 # Lectura de PDFs (manuales)
-pypdf                   # Manipulación ligera de PDFs
-weasyprint              # Generación de PDFs y documentación a partir de HTML
-click                   # Interfaces de línea de comandos
+pypdf                   # Lectura de PDFs (liviano, puro Python)
+fpdf2                   # Generación de PDFs (reemplazo liviano de weasyprint)
 fastapi                 # Backend API (Fina Server)
 uvicorn                 # Servidor ASGI para FastAPI
 python-multipart        # Requerido por FastAPI para subida de plugins (UploadFile/Form)
 
 # === DESCARGAS & MULTIMEDIA AVANZADA ===
 yt-dlp                  # Descarga de Video/Audio universal (Instagram, YouTube, etc.)
-markdown2               # Conversión MD a HTML mejorada
+markdown2               # Conversión MD a HTML
 
 # === DEPENDENCIAS DEL SISTEMA (BINARIOS) ===
 # Fina requiere estos binarios instalados vía apt/pacman/dnf:

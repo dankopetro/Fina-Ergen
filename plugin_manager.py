@@ -120,10 +120,7 @@ class PluginManager:
             try:
                 import yaml
             except ImportError:
-                # Intento de rescate si no está en el venv principal
-                try: 
-                    import PyYAML as yaml # type: ignore
-                except: return False
+                return False
                 
 
             with open(yaml_path, 'r', encoding='utf-8') as f:

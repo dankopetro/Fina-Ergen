@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.5`)
+# AGENTS.md — Fina Ergen (`v3.6.6`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -20,6 +20,10 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **`requirements.txt`:** Agregado `pychromecast` junto a `androidtvremote2` (ambos requeridos por `_check_tv_deps()` en `utils.py`).
 - **`lanzar_fina_simple.sh`:** Validación por hash SHA-256 de `requirements.txt` (`.fina_reqs.sha256` en el `venv`) y chequeo de imports críticos (`androidtvremote2`, `pychromecast`) para instalar dependencias nuevas al actualizar.
 - **`scripts/install_plugin.py`:** Instalación automática del `requirements.txt` interno del plugin tras extraerlo en `~/.config/Fina/plugins/`.
+
+### `v3.6.6` — Limpieza de `requirements.txt` (`2026-12-09`)
+- **`requirements.txt`:** Agregado `opencv-python-headless` y `wikipedia`, reemplazado `weasyprint` por `fpdf2`, y eliminadas dependencias sin uso, duplicadas o pesadas (`face-recognition`, `scikit-learn`, `pymupdf`, `gTTS`, `pyttsx3`, etc.).
+- **`plugin_manager.py`:** Eliminado el fallback inválido `import PyYAML as yaml`.
 
 ### `v3.6.5` — Arranque de `fina_api.py` (`2026-12-09`)
 - **`requirements.txt` y `lanzar_fina_simple.sh`:** Agregado `python-multipart`, necesario para el endpoint `POST /api/system/plugins/install_zip` de FastAPI; su ausencia impedía que `fina_api.py` levantara el puerto `:18000`.
