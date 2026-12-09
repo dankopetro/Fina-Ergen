@@ -2378,13 +2378,21 @@ def update_assistant_code(m=None, *args, **kwargs):
             local_v = "0.0.0"
 
         if requests:
-            resp = requests.get(api_url, timeout=5)
+            headers = {"Accept": "application/vnd.github.v3+json"}
+            gh_token = get_unified_config("GITHUB_TOKEN")
+            if gh_token:
+                headers["Authorization"] = f"Bearer {gh_token}"
+            resp = requests.get(api_url, headers=headers, timeout=8)
             if resp.status_code == 200:
                 release_data = resp.json()
-                latest_v = release_data.get("tag_name", "").replace("v", "")
+                latest_v = release_data.get("tag_name", "").lstrip("v")
                 
-                # Comparación simple de versiones
-                if latest_v > local_v:
+                def _ver_tuple(v_str):
+                    nums = [int(x) for x in re.findall(r'\d+', str(v_str))]
+                    return tuple(nums) if nums else (0,)
+                
+                # Comparación numérica de versiones
+                if _ver_tuple(latest_v) > _ver_tuple(local_v):
                     if m: speak(f"He encontrado la versión {latest_v}. ¿Deseas descargarla e instalarla?", m)
                     
                     # 1. ¿Somos un AppImage?

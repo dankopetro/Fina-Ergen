@@ -55,15 +55,14 @@ jobs:
           releaseBody: |
             ### 🚀 Fina Ergen v__VERSION__
             
-            Esta actualización marca un salto importante en la madurez del asistente, con un enfoque en la expansión domótica universal y la modularidad del mercado de plugins.
-            
-            - **📊 Monitor de Hábitat:** Nueva visualización de consumo energético mensual y soporte para electrodomésticos inteligentes.
-            - **🧠 Inteligencia Adaptativa:** El motor ahora puede aprender modismos regionales y comandos personalizados en tiempo de ejecución.
-            - **📦 Instalación Simplificada:** Instala nuevos plugins directamente desde archivos ZIP locales a través de la interfaz.
-            - **🌐 Core i18n:** Traducciones completas a 7 idiomas para el ecosistema Zero-Config.
-            
-            ---
-            *Consultar `docs/release_notes_v3_6_0.md` para el desglose detallado de esta versión.*
+            **Correcciones incluidas en esta versión:**
+            - **📺 TV y Deco en UI:** Escaneo paralelo completo de todos los dispositivos configurados, selección automática de habitación inicial con dispositivo y sincronización de estado al cambiar de habitación.
+            - **🌦️ Clima en Pantalla Principal:** Sincronización directa de `weather_data` recibido desde eventos `fina-state` del backend.
+            - **🛡️ Seguridad → Estado del Sistema:** Reactivado el monitoreo de CPU (frecuencia/%), red, RAM, disco y uptime.
+            - **📧 Agenda (Correos):** Espera garantizada de `projectRoot` y `pythonExecutable` antes de ejecutar `mail_reader.py`.
+            - **🧩 Market de Plugins:** Carga mediante `git/trees` en una sola petición (con soporte de `GITHUB_TOKEN`), evitando el rate-limit que dejaba el Market vacío.
+            - **🔄 Actualizar Sistema:** Feedback visible directo en la UI y comparación numérica de versiones en el actualizador.
+            - **📦 Dependencias IoT:** Inclusión de `pychromecast` + `androidtvremote2` en `requirements.txt` y auto-instalación de dependencias de plugins.
           releaseDraft: false
           prerelease: false
           args: --bundles deb,rpm

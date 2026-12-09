@@ -10,6 +10,18 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.2] - 2026-12-09 (Hotfix Integral de UI, Telemetría y Market)
+
+### 🖥️ Correcciones en Interfaz y Sincronización (`src/App.vue`)
+- **📺 TV y Deco simultáneos**: Eliminado el `return` temprano en `detectTvIp()` para escanear en paralelo todos los dispositivos configurados en `settings.json`, selección automática de habitación inicial con dispositivo activo y limpieza/actualización de IP al cambiar de habitación.
+- **🌦️ Clima en pantalla principal**: Procesamiento de `payload.weather_data` desde los eventos `fina-state` del backend para reflejar temperatura, descripción, ciudad, humedad, viento y sensación térmica reales al instante.
+- **🛡️ Seguridad → Estado del Sistema**: Reactivado `getSystemStats()` tras asegurar `projectRoot` para mostrar frecuencia de CPU, tráfico de red, RAM, disco y uptime.
+- **📧 Agenda (Correos)**: Sincronización garantizada de `projectRoot` y `pythonExecutable` mediante reintentos en `syncSystemInfo()` antes de ejecutar `mail_reader.py`.
+- **🧩 Market de Plugins**: Reescrita la carga usando una única consulta a la API `git/trees` de GitHub con soporte opcional de `GITHUB_TOKEN` y manejo de errores, evitando bloqueos por rate-limit que dejaban el Market vacío.
+- **🔄 Actualizar Sistema**: Feedback directo en la interfaz (además de `zenity` con escape seguro) y comparación numérica de versiones con soporte de `GITHUB_TOKEN` en [`utils.py`](utils.py).
+
+---
+
 ## [v3.6.1] - 2026-12-09 (Hotfix: Dependencias de TV y Auto-instalación)
 
 ### 📦 Dependencias e Instalación

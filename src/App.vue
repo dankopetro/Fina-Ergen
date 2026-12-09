@@ -56,20 +56,25 @@ const projectRoot = ref("");
 const configDir = ref("");
 const cachedClimaPath = ref("");
 
-const syncSystemInfo = async () => {
+const syncSystemInfo = async (maxRetries = 20, delayMs = 1500) => {
     if (!isTauri) return;
-    try {
-        const res = await fetch("http://127.0.0.1:18000/api/system/info");
-        const data = await res.json();
-        if (data.python_path) {
-            pythonExecutable.value = data.python_path;
-            projectRoot.value = data.project_root || projectRoot.value;
-            configDir.value = data.config_dir || configDir.value;
-            console.log("✅ Fina System Info:", { python: pythonExecutable.value, root: projectRoot.value, config: configDir.value });
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+            const res = await fetch("http://127.0.0.1:18000/api/system/info");
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (data.python_path) {
+                pythonExecutable.value = data.python_path;
+                projectRoot.value = data.project_root || projectRoot.value;
+                configDir.value = data.config_dir || configDir.value;
+                console.log("✅ Fina System Info:", { python: pythonExecutable.value, root: projectRoot.value, config: configDir.value });
+                return;
+            }
+        } catch (e) {
+            if (attempt < maxRetries) {
+                await new Promise(r => setTimeout(r, delayMs));
+            }
         }
-    } catch (e) {
-        // Backend no listo, reintentar en 3s
-        setTimeout(syncSystemInfo, 3000);
     }
 };
 
@@ -201,7 +206,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.1 (09/12/2026 00:10)";
+const version = "Fina Ergen v 3.6.2 (09/12/2026 02:00)";
 const buildDate = "Vie 13 Mar 2026 13:30";
 
 const showOptInModal = ref(false);
@@ -318,11 +323,15 @@ const filteredTvApps = computed(() => {
 });
 
 const getSystemStats = async () => {
+    if (!projectRoot.value) return;
     const pyPath = pythonExecutable.value;
     const scriptPath = `${projectRoot.value}/plugins/system/get_stats.py`;
     try {
         const output = await invoke("execute_shell_command", { command: `timeout 3 ${pyPath} "${scriptPath}"` });
-        systemStats.value = JSON.parse(output);
+        const parsed = JSON.parse(output);
+        if (parsed && !parsed.error) {
+            systemStats.value = parsed;
+        }
     } catch (e) {
         // Silent fail: es normal que 'get_stats_py' de timeout durante el alto uso de CPU al inicio
     }
@@ -513,6 +522,8 @@ const fetchRecentEmails = async () => {
     isFetchingMails.value = true;
     mailError.value = ""; // Limpiar error previo
     try {
+        if (!projectRoot.value) await syncSystemInfo(5, 1000);
+        if (!projectRoot.value) throw new Error("projectRoot no disponible");
         const py = pythonExecutable.value;
         const script = `${projectRoot.value}/scripts/mail_reader.py`;
         // Timeout de 15s para evitar cuelgues de red/auth
@@ -1037,46 +1048,60 @@ const openPluginStore = async () => {
     finaState.value.process = t("proc_open_market", "ABRIENDO MARKET DE PLUGINS");
     showMarket.value = true;
     isMarketLoading.value = true;
+    marketPlugins.value = [];
 
     try {
         // Obtener lista de instalados primero
-        const localResp = await fetch("http://127.0.0.1:18000/api/plugins");
-        const installedLocal = localResp.ok ? await localResp.json() : [];
+        const localResp = await fetch("http://127.0.0.1:18000/api/plugins").catch(() => null);
+        const installedLocal = (localResp && localResp.ok) ? await localResp.json() : [];
         const installedNames = installedLocal.map(p => p.name.toLowerCase());
 
-        const categories = ["TVs", "Decos", "Doorbells", "AirConditioning"];
+        const validCategories = ["TVs", "Decos", "Doorbells", "AirConditioning"];
+        const ghToken = userSettings.value.apis?.GITHUB_TOKEN;
+        const headers = { "Accept": "application/vnd.github.v3+json" };
+        if (ghToken) headers["Authorization"] = `Bearer ${ghToken}`;
+
+        const treeResp = await fetch("https://api.github.com/repos/dankopetro/Fina-Plugins-Market/git/trees/main?recursive=1", { headers });
+        if (!treeResp.ok) {
+            throw new Error(`GitHub API HTTP ${treeResp.status}`);
+        }
+        const treeData = await treeResp.json();
         const plugins = [];
 
-        for (const cat of categories) {
-            const resp = await fetch(`https://api.github.com/repos/dankopetro/Fina-Plugins-Market/contents/${cat}`);
-            if (!resp.ok) continue;
-            const items = await resp.json();
+        for (const item of (treeData.tree || [])) {
+            if (item.type !== "blob" || !item.path.endsWith("/plugin.yaml")) continue;
+            const parts = item.path.split("/");
+            const cat = parts[0];
+            if (!validCategories.includes(cat)) continue;
 
-            for (const brand of items) {
-                if (brand.type === 'dir') {
-                    // Fetch models inside brand
-                    const modelResp = await fetch(brand.url);
-                    const models = await modelResp.json();
-                    for (const model of models) {
-                        if (model.type === 'dir') {
-                            const pName = model.name;
-                            plugins.push({
-                                name: pName,
-                                brand: brand.name,
-                                category: cat,
-                                path: `${brand.name}/${model.name}`,
-                                installed: installedNames.includes(pName.toLowerCase())
-                            });
-                        }
-                    }
-                }
+            if (parts.length === 4) {
+                const brand = parts[1];
+                const pName = parts[2];
+                plugins.push({
+                    name: pName,
+                    brand,
+                    category: cat,
+                    path: `${brand}/${pName}`,
+                    installed: installedNames.includes(pName.toLowerCase())
+                });
+            } else if (parts.length === 3) {
+                const pName = parts[1];
+                plugins.push({
+                    name: pName,
+                    brand: pName,
+                    category: cat,
+                    path: pName,
+                    installed: installedNames.includes(pName.toLowerCase())
+                });
             }
         }
+
         marketPlugins.value = plugins;
         finaState.value.process = t("proc_market_ready", "MARKET LISTO");
     } catch (e) {
         console.error("Market error:", e);
         finaState.value.process = t("proc_err_market", "ERROR AL CARGAR MARKET");
+        addChatMessage(`⚠️ No se pudo cargar el Market de Plugins: ${e.message}`);
     } finally {
         isMarketLoading.value = false;
     }
@@ -1820,6 +1845,14 @@ const fetchSettings = async (maxRetries = 60, delayMs = 1000) => {
             }
 
             console.log(`[BOOT] [${Date.now()}] ✅ Settings Merged reactivando clima...`);
+            // Seleccionar automáticamente una habitación con dispositivo si la actual no tiene ninguno
+            if (Array.isArray(userSettings.value.tvs) && userSettings.value.tvs.length > 0) {
+                const hasCurrentRoomTv = userSettings.value.tvs.some(t => t.room === activeTvRoom.value && t.enabled !== false);
+                if (!hasCurrentRoomTv) {
+                    const firstEnabled = userSettings.value.tvs.find(t => t.enabled !== false) || userSettings.value.tvs[0];
+                    if (firstEnabled?.room) activeTvRoom.value = firstEnabled.room;
+                }
+            }
             // IMPORTANTE: Aseguramos que Vue haya reactivado 'userSettings' antes de ejecutar el fetch de Clima
             nextTick(() => {
                 updateWeather();
@@ -2031,16 +2064,19 @@ const updateSystem = async () => {
     try {
         const response = await fetch("http://127.0.0.1:18000/api/system/update", { method: "POST" });
         const result = await response.json();
+        const safeMsg = (result.message || "Sin respuesta del servidor.").replace(/"/g, '\\"');
+        addChatMessage(`🔄 Actualización: ${result.message}`);
         if (result.status === "success") {
             finaState.value.process = t("proc_update_done", "SISTEMA ACTUALIZADO");
-            invoke("spawn_shell_command", { command: `zenity --info --title="Actualización" --text="${result.message}"` });
+            invoke("spawn_shell_command", { command: `zenity --info --title="Actualización" --text="${safeMsg}"` }).catch(() => {});
         } else {
             finaState.value.process = t("proc_err_update", "ERROR AL ACTUALIZAR");
-            invoke("spawn_shell_command", { command: `zenity --error --title="Actualización" --text="${result.message}"` });
+            invoke("spawn_shell_command", { command: `zenity --error --title="Actualización" --text="${safeMsg}"` }).catch(() => {});
         }
     } catch (e) {
         console.error("Update error:", e);
         finaState.value.process = t("proc_err_update", "ERROR AL ACTUALIZAR");
+        addChatMessage("❌ No se pudo conectar con el servicio de actualización.");
     } finally {
         setTimeout(() => finaState.value.process = t("sys_ready_short", "SISTEMA LISTO"), 5000);
     }
@@ -2239,38 +2275,7 @@ const detectTvIp = async (silent = false) => {
         await Promise.all(connectPromises);
     }
 
-    // 2. Intentar leer cache del sistema (generado por python scripts)
-    try {
-        const cacheRaw = await invoke("execute_shell_command", { command: "cat /tmp/fina_last_tv_ip" });
-        const cachedIp = cacheRaw.trim();
-        if (cachedIp && cachedIp.length > 7) {
-            // Validar que la IP en cache pertenezca a una TV configurada
-            const isKnownTv = userSettings.value.tvs?.some(t => t.ip === cachedIp);
-            if (!isKnownTv) {
-                console.log("IP en cache no es una TV válida. Ignorando.");
-            } else {
-                // Priorizar la IP asignada a la habitación actual si existe
-                const tvForRoom = userSettings.value.tvs?.find(t => t.room === activeTvRoom.value);
-                const ipToTest = (tvForRoom && tvForRoom.ip) ? tvForRoom.ip : cachedIp;
-
-                try {
-                    await invoke("execute_shell_command", { command: `ping -c 1 -W 0.5 ${ipToTest}` });
-                    console.log(`✅ TV Detectada (${activeTvRoom.value}): ${ipToTest}`);
-                    activeTvIp.value = ipToTest;
-                    tvStatuses.value[ipToTest] = true;
-
-                    const connectedTv = userSettings.value.tvs?.find(t => t.ip === ipToTest);
-                    const displayName = connectedTv ? connectedTv.name.toUpperCase() : ipToTest;
-                    if (!silent) finaState.value.process = `TV CONECTADA: ${displayName}`;
-                    return;
-                } catch {
-                    console.log("Cache o IP de habitación no responde.");
-                }
-            }
-        }
-    } catch { }
-
-    // 2. Escaneo estricto solo a IPs configuradas como TV
+    // 2. Escaneo estricto paralelo a TODAS las IPs configuradas como TV / Deco
     const candidates = [];
     if (userSettings.value.tvs && Array.isArray(userSettings.value.tvs)) {
         userSettings.value.tvs.forEach(tv => {
@@ -2408,9 +2413,9 @@ onMounted(() => {
         };
         scheduleWeather();
 
-        // Polling de estadísticas de sistema (Ahora lo hace el backend)
-        // setInterval(getSystemStats, 5000);
-        // getSystemStats();
+        // Polling de estadísticas completas (CPU freq, red, disco, RAM)
+        setInterval(getSystemStats, 5000);
+        getSystemStats();
 
         // 1. Plan de Arranque Visual (Secuencia de inicio)
         const runBootPlan = async () => {
@@ -2571,6 +2576,17 @@ onMounted(() => {
                     }
                 }
                 
+                if (p.weather_data) {
+                    const w = p.weather_data;
+                    if (w.temp !== undefined && w.temp !== null) weatherTemp.value = Math.round(w.temp);
+                    if (w.desc) weatherDesc.value = w.desc.charAt(0).toUpperCase() + w.desc.slice(1);
+                    if (w.city) weatherCityName.value = w.city;
+                    if (w.code !== undefined) weatherCode.value = w.code;
+                    if (w.humidity !== undefined) weatherHumidity.value = w.humidity;
+                    if (w.wind !== undefined) weatherWind.value = Math.round(w.wind);
+                    if (w.feels_like !== undefined) weatherFeelsLike.value = Math.round(w.feels_like);
+                }
+
                 if (p.system_stats) {
                     const s = p.system_stats;
                     if (s.cpu !== undefined) systemStats.value.cpu = s.cpu;
@@ -2655,6 +2671,14 @@ watch(activeTvRoom, async (newRoom) => {
     if (targetTv && targetTv.ip) {
         activeTvIp.value = targetTv.ip;
         console.log(`🎯 Room change: Switching to fixed IP ${targetTv.ip} for ${newRoom}`);
+        try {
+            await invoke("execute_shell_command", { command: `ping -c 1 -W 0.5 ${targetTv.ip}` });
+            tvStatuses.value[targetTv.ip] = true;
+        } catch {
+            tvStatuses.value[targetTv.ip] = false;
+        }
+    } else {
+        activeTvIp.value = "";
     }
     await loadTvChannels();
 });
