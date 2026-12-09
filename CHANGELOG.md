@@ -10,6 +10,15 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.1] - 2026-12-09 (Hotfix: Dependencias de TV y Auto-instalación)
+
+### 📦 Dependencias e Instalación
+- **📺 Soporte TV Completo (`requirements.txt`)**: Agregado `pychromecast` junto a `androidtvremote2` para evitar errores de importación al controlar televisores en instalaciones limpias.
+- **🔄 Lanzador Inteligente (`lanzar_fina_simple.sh`)**: Validación por hash de `requirements.txt` y verificación de módulos críticos (`androidtvremote2`, `pychromecast`) para instalar automáticamente dependencias nuevas al actualizar.
+- **🔌 Instalador de Plugins (`scripts/install_plugin.py`)**: Instalación automática del `requirements.txt` propio de cada plugin al descargarlo desde el Market.
+
+---
+
 ## [v3.5.9-1] - 2026-03-12 (Edición de Fluidez y Regionalismo)
 
 ### 🌍 Regionalismo Global (I18N)

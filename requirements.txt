@@ -26,6 +26,7 @@ elevenlabs              # TTS Premium (Voz de Fina de alta calidad)
 # se encuentran dentro de sus respectivas carpetas en plugins/*/requirements.txt
 msmart-ng               # Control de Aire Acondicionado (Midea/Surrey)
 androidtvremote2        # Protocolo de Control Remoto de Google (Android TV v2)
+pychromecast            # Detección y control de dispositivos Chromecast / Android TV
 
 # === HERRAMIENTAS DEL SISTEMA & UTILIDADES ===
 psutil                  # Monitor del sistema (CPU, RAM, Procesos)

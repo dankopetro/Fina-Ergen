@@ -58,14 +58,23 @@ if [ -z "$PYTHON" ]; then
     PYTHON="$ROOT_DIR/venv/bin/python3"
 fi
 
-# 2.1 Asegurar dependencias (FastAPI, Resemblyzer, etc)
+# 2.1 Asegurar dependencias (FastAPI, Resemblyzer, TV, etc.)
 echo "📦 Verificando dependencias..."
 if [ -f "$ROOT_DIR/requirements.txt" ]; then
-    # Un chequeo rápido para no instalar siempre: si falla al importar fastapi, instalamos todo
-    if ! "$PYTHON" -c "import fastapi, uvicorn, pydantic, requests" &>/dev/null; then
-        echo "📥 Instalando librerías faltantes (esto solo pasará una vez)..."
+    VENV_DIR="$(dirname "$(dirname "$PYTHON")")"
+    REQ_HASH_FILE="$VENV_DIR/.fina_reqs.sha256"
+    CURRENT_HASH=$(sha256sum "$ROOT_DIR/requirements.txt" | awk '{print $1}')
+    SAVED_HASH=""
+    [ -f "$REQ_HASH_FILE" ] && SAVED_HASH=$(cat "$REQ_HASH_FILE")
+
+    if [ "$CURRENT_HASH" != "$SAVED_HASH" ] || ! "$PYTHON" -c "import fastapi, uvicorn, pydantic, requests, androidtvremote2, pychromecast" &>/dev/null; then
+        echo "📥 Instalando/actualizando librerías Python..."
         "$PYTHON" -m pip install --upgrade pip &>/dev/null
-        "$PYTHON" -m pip install -r "$ROOT_DIR/requirements.txt" || echo "⚠️ Error instalando algunas dependencias."
+        if "$PYTHON" -m pip install -r "$ROOT_DIR/requirements.txt"; then
+            echo "$CURRENT_HASH" > "$REQ_HASH_FILE"
+        else
+            echo "⚠️ Error instalando algunas dependencias."
+        fi
     else
         echo "✅ Librerías Python OK."
     fi

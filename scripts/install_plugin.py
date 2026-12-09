@@ -1,6 +1,7 @@
 import os
 import sys
 import shutil
+import subprocess
 import requests
 import zipfile
 import io
@@ -55,7 +56,14 @@ def install_plugin(category, subpath):
                 os.makedirs(os.path.dirname(dest_file), exist_ok=True)
                 with open(dest_file, 'wb') as df:
                     df.write(z.read(f))
-            
+
+            req_file = os.path.join(dest_dir, "requirements.txt")
+            if os.path.isfile(req_file):
+                print(f"Instalando dependencias del plugin ({req_file})...")
+                res = subprocess.run([sys.executable, "-m", "pip", "install", "-r", req_file])
+                if res.returncode != 0:
+                    print(f"WARNING: Algunas dependencias de {plugin_name} no pudieron instalarse.")
+
             print(f"SUCCESS: Plugin {plugin_name} instalado correctamente.")
             
     except Exception as e:
