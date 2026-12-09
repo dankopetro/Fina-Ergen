@@ -10,6 +10,13 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.5] - 2026-12-09 (Hotfix Crítico: Arranque de `fina_api.py` con `python-multipart`)
+
+### 🔌 Backend API (`:18000`)
+- **`requirements.txt` & `lanzar_fina_simple.sh`:** Agregado `python-multipart` (y verificación de `import python_multipart` en el lanzador). Sin este paquete, FastAPI abortaba al registrar `@app.post("/api/system/plugins/install_zip")` dejando caído el puerto `:18000` (lo que impedía cargar Settings, Clima, Estado del Sistema y rutas para Correos).
+
+---
+
 ## [v3.6.4] - 2026-12-09 (Hotfix: Estado del Sistema vía API y Correos en Agenda)
 
 ### 🛡️ Seguridad → Estado del Sistema y 📧 Agenda
