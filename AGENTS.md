@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.7`)
+# AGENTS.md — Fina Ergen (`v3.6.8`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -20,6 +20,11 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **`requirements.txt`:** Agregado `pychromecast` junto a `androidtvremote2` (ambos requeridos por `_check_tv_deps()` en `utils.py`).
 - **`lanzar_fina_simple.sh`:** Validación por hash SHA-256 de `requirements.txt` (`.fina_reqs.sha256` en el `venv`) y chequeo de imports críticos (`androidtvremote2`, `pychromecast`) para instalar dependencias nuevas al actualizar.
 - **`scripts/install_plugin.py`:** Instalación automática del `requirements.txt` interno del plugin tras extraerlo en `~/.config/Fina/plugins/`.
+
+### `v3.6.8` — Biometría Completa, Contraseña y Limpieza de Core (`2026-12-10`)
+- **`auth/face_auth.py` y `auth/fingerprint_auth.py`:** Reconocimiento facial liviano con `opencv-python-headless` sobre `~/.config/Fina/faces/` antes de huella, y corrección de `import time`, `False` y `show_password_field` en `src/App.vue`.
+- **`auth/voice_auth.py`:** Shim `pkg_resources` para Python 3.12+, caché de perfiles `.npy` en memoria y preprocesado mejorado para `resemblyzer`.
+- **`utils.py` y `main.py`:** Eliminadas 7 funciones duplicadas en `utils.py` y agregados los 4 intents faltantes en `main.py` (`check_solar_battery`, `check_lock_status`, `fridge_status`, `start_washing_machine`).
 
 ### `v3.6.7` — Detección Automática de Idioma en UI (`2026-12-09`)
 - **`fina_api.py` y `src/App.vue`:** `/api/system/info` expone `sys_lang`, y `t()` / clima usan `detectedSysLang` cuando `FINA_LANGUAGE` no está definido en `settings.json` (en lugar de forzar `"en"`). Agregado `pt` al selector de idioma.

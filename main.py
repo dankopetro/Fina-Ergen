@@ -155,7 +155,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.7 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.8 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -297,7 +297,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.7"
+FINA_VERSION = "Fina Ergen v 3.6.8"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -1701,6 +1701,19 @@ async def main():
 
             elif intent == "check_solar_production":
                 energy_status_cmd(selected_voice_model)
+
+            elif intent == "check_solar_battery":
+                energy_status_cmd(selected_voice_model)
+
+            elif intent in ("check_lock_status", "fridge_status", "start_washing_machine"):
+                handled = False
+                if plugin_integration:
+                    try:
+                        handled = bool(plugin_integration.handle_intent(intent, commandFinal))
+                    except Exception:
+                        handled = False
+                if not handled:
+                    speak(i18n("msg_iot_not_configured", "No hay ningún dispositivo compatible configurado para esa acción."), selected_voice_model)
 
             elif intent == "energy_status":
                 speak(energy_status_cmd(commandFinal, selected_voice_model), selected_voice_model)

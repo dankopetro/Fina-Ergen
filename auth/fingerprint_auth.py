@@ -6,6 +6,7 @@ Utiliza PAM (Pluggable Authentication Modules) para autenticación biométrica
 import subprocess
 import logging
 import getpass
+import time
 
 logger = logging.getLogger("FinaAuth")
 
@@ -190,7 +191,7 @@ def password_fallback(voice_model=None, speak_func=None):
                 logger.info("✓ Autenticación por contraseña exitosa")
                 print("✓ Contraseña correcta!")
                 # Limpiar UI
-                update_ui_state("speaking", "Contraseña correcta")
+                update_ui_state("speaking", "Contraseña correcta", extra_payload={"show_password_field": False, "auth_error": False})
                 return True
             else:
                 logger.warning(f"✗ Contraseña incorrecta (intento {attempt})")
@@ -210,7 +211,7 @@ def password_fallback(voice_model=None, speak_func=None):
     print("\n✗ Autenticación fallida. Acceso denegado.")
     if speak_func:
         speak_func("Autenticación fallida. Acceso denegado.", voice_model)
-    update_ui_state("idle", "Acceso denegado", extra_payload={"show_password_field": false})
+    update_ui_state("idle", "Acceso denegado", extra_payload={"show_password_field": False, "auth_error": False})
     return False
 
 
@@ -233,7 +234,17 @@ def authenticate_user(voice_model=None, speak_func=None):
     if speak_func:
         speak_func("Esperando autenticación.", voice_model)
     
-    # Intentar autenticación por huella dactilar
+    # 1. Intentar reconocimiento facial rápido si hay cámara y rostros registrados
+    try:
+        from .face_auth import check_face_auth
+        face_ok, face_user = check_face_auth(timeout_seconds=3.5, voice_model=voice_model, speak_func=speak_func)
+        if face_ok:
+            logger.info(f"✓ Autenticación facial exitosa ({face_user})")
+            return True
+    except Exception as e:
+        logger.debug(f"Reconocimiento facial omitido: {e}")
+
+    # 2. Intentar autenticación por huella dactilar
     if check_fingerprint_auth(max_attempts=3, voice_model=voice_model, speak_func=speak_func):
         return True
     

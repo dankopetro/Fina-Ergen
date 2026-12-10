@@ -209,7 +209,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.7 (09/12/2026 19:00)";
+const version = "Fina Ergen v 3.6.8 (10/12/2026 18:32)";
 const buildDate = "Vie 13 Mar 2026 13:30";
 
 const showOptInModal = ref(false);
@@ -2526,6 +2526,12 @@ onMounted(() => {
                 }
             }
             finaState.value.intensity = data.intensity || 0.0;
+            if (data.show_password_field !== undefined) {
+                finaState.value.showPasswordField = Boolean(data.show_password_field);
+            }
+            if (data.auth_error !== undefined) {
+                finaState.value.authError = Boolean(data.auth_error);
+            }
 
             // AC Status Reinforcement
             if (data.ac_status) {
@@ -2618,6 +2624,12 @@ onMounted(() => {
                     if (s.disk) systemStats.value.disk = { ...systemStats.value.disk, ...s.disk };
                     if (s.net) systemStats.value.net = { ...systemStats.value.net, ...s.net };
                     if (s.uptime) systemStats.value.uptime = s.uptime;
+                }
+                if (p.show_password_field !== undefined) {
+                    finaState.value.showPasswordField = Boolean(p.show_password_field);
+                }
+                if (p.auth_error !== undefined) {
+                    finaState.value.authError = Boolean(p.auth_error);
                 }
                 if (!window.lockTextUntil || Date.now() > window.lockTextUntil) {
                     if (p.status) finaState.value.status = p.status;

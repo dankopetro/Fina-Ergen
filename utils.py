@@ -323,29 +323,6 @@ def get_idiom(category, default=None):
     
     return random.choice(["Entendido, descanso.", "Hasta luego.", "Me pongo en espera."])
 
-def update_ui_state(status, process=None, intensity=0.0, extra_payload=None):
-    try:
-        if process:
-            process = auto_translate(process)
-
-        payload = {"status": status, "process": process, "intensity": intensity}
-        if extra_payload: payload.update(extra_payload)
-        
-        data = {"type": "event", "name": "fina-state", "payload": payload}
-        # LOG CRÍTICO PARA EL USUARIO: Ver lo que se envía a la UI en la terminal
-        if process:
-            # Clean print for terminal visibility
-            print(f"🖥️ UI UPDATE -> {process}", flush=True)
-        print(json.dumps(data), flush=True)
-
-        # Intento de redundancia HTTP por si el evento de consola falla
-        try:
-             import requests
-             requests.post("http://127.0.0.1:18000/api/state", json=payload, timeout=0.2)
-        except: pass
-
-    except: pass
-
 def i18n(key, fallback=""):
     # Prioridad 1: Traducciones estándar (vía I18N_DATA)
     lang = get_sys_lang() # Implementado arriba
@@ -1640,31 +1617,7 @@ def tv_exit_app_cmd(m):
     if not _check_tv_deps(m): return
     _send_adb_key(3)
 
-# --- DECO (UNIVERSAL PLUGIN WRAPPER) ---
-def deco_set_channel_cmd(c, m):
-    plugin = _get_deco_plugin(m)
-    if not plugin: return
-    response = plugin.handle_intent("deco_set_channel", f"pon el canal {c}")
-    if response: speak(response, m)
-
-def deco_volume_up_cmd(m, steps=5):
-    plugin = _get_deco_plugin(m)
-    if not plugin: return
-    response = plugin.handle_intent("deco_volume_up", f"subir {steps}")
-    if response: speak(response, m)
-
-def deco_volume_down_cmd(m, steps=5):
-    plugin = _get_deco_plugin(m)
-    if not plugin: return
-    response = plugin.handle_intent("deco_volume_down", f"bajar {steps}")
-    if response: speak(response, m)
-
-def deco_mute_cmd(m):
-    plugin = _get_deco_plugin(m)
-    if not plugin: return
-    response = plugin.handle_intent("deco_mute", "silencio")
-    if response: speak(response, m)
-
+# --- DECO (UNIVERSAL PLUGIN WRAPPER — helpers sin duplicar) ---
 def deco_set_volume_cmd(vol, m):
     plugin = _get_deco_plugin(m)
     if not plugin: return
@@ -1689,40 +1642,6 @@ def deco_set_input_cmd(inp, m):
     response = plugin.handle_intent("deco_set_input", f"entrada {inp}")
     if response: speak(response, m)
 
-def _get_deco_plugin_path():
-    try:
-        from plugin_manager import PluginManager
-        from pathlib import Path
-        import yaml
-        pm = PluginManager()
-        pm.discover_plugins()
-        for name, path in pm._plugins_paths.items():
-            yaml_path = Path(path) / "plugin.yaml"
-            if yaml_path.exists():
-                with open(yaml_path, "r") as f:
-                    conf = yaml.safe_load(f)
-                    if conf.get("category") == "Decos":
-                        return str(path)
-    except: pass
-    return None
-
-def _get_deco_plugin(m=None):
-    path = _get_deco_plugin_path()
-    if path:
-        import importlib.util
-        try:
-            script = os.path.join(path, "deco.py")
-            spec = importlib.util.spec_from_file_location("dynamic_deco_plugin", script)
-            if spec and spec.loader:
-                module = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(module)
-                for attr in dir(module):
-                    if attr.endswith("Plugin"):
-                        return getattr(module, attr)(None)
-        except Exception as e:
-            print(f"Error cargando plugin de Deco: {e}")
-    if m: speak("No se encontró el plugin de decodificador.", m)
-    return None
 def is_tv_on(): 
     """Verifica si la TV principal está conectada via ADB"""
     ip = get_unified_config("TV_IP")

@@ -10,6 +10,19 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.8] - 2026-12-10 (Biometría Completa, Fallback de Contraseña y Estabilidad de Core)
+
+### 🔐 Autenticación y Biometría
+- **Reconocimiento Facial (`auth/face_auth.py`):** Nueva verificación rápida por cámara web contra `~/.config/Fina/faces/<usuario>/` usando `opencv-python-headless` (CLAHE + `matchTemplate` + histogramas, timeout 3.5s) integrada antes de pedir huella en `authenticate_user()`.
+- **Fallback de Contraseña (`auth/fingerprint_auth.py`, `src/App.vue`):** Agregado `import time`, corregido `false` → `False` y conectado `show_password_field` / `auth_error` en polling y eventos de la UI para mostrar el cajón de contraseña y respetar los 45s por intento.
+- **Biometría de Voz (`auth/voice_auth.py`):** Shim automático de `pkg_resources` para Python 3.12+ (`webrtcvad`/`resemblyzer`), caché en memoria de perfiles `.npy`, eliminación de DC offset, normalización suave de voces bajas y filtro de duración mínima de voz útil.
+
+### 🧹 Limpieza y Cobertura de Intents
+- **`utils.py`:** Eliminadas 7 definiciones duplicadas que quedaban pisadas (`update_ui_state`, `_get_deco_plugin_path`, `_get_deco_plugin`, `deco_set_channel_cmd`, `deco_volume_up_cmd`, `deco_volume_down_cmd`, `deco_mute_cmd`).
+- **`main.py`:** Agregados manejadores para los 4 intents faltantes de `intents-es.json` (`check_solar_battery`, `check_lock_status`, `fridge_status`, `start_washing_machine`).
+
+---
+
 ## [v3.6.7] - 2026-12-09 (Detección Automática de Idioma en UI)
 
 ### 🌐 Internacionalización (i18n)
