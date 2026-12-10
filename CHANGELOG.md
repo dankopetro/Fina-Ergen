@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.9] - 2026-12-10 (Ajuste de Precisión Facial y Voz para Comandos Cortos)
+
+### 🔐 Biometría de Cámara y Voz
+- **Cámara (`auth/face_auth.py`):** Descarte de los primeros 5 frames de calentamiento al abrir la webcam para estabilizar autoexposición (evitando fallos en cámaras USB tras dispositivos virtuales como `v4l2loopback`), ampliación de timeout a `5.0s` y ajuste de umbral (`0.50` / `0.65`) para mayor tolerancia a cambios de iluminación.
+- **Voz (`auth/voice_auth.py`):** Mínimo de voz útil reducido de `0.4s` a `0.25s` y umbral adaptativo (`0.56` para comandos cortos `< 1.0s`, `0.65` para frases largas) para identificar correctamente palabras sueltas como `"adiós"`.
+
+---
+
 ## [v3.6.8] - 2026-12-10 (Biometría Completa, Fallback de Contraseña y Estabilidad de Core)
 
 ### 🔐 Autenticación y Biometría

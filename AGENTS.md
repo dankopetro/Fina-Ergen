@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.8`)
+# AGENTS.md — Fina Ergen (`v3.6.9`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -20,6 +20,10 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **`requirements.txt`:** Agregado `pychromecast` junto a `androidtvremote2` (ambos requeridos por `_check_tv_deps()` en `utils.py`).
 - **`lanzar_fina_simple.sh`:** Validación por hash SHA-256 de `requirements.txt` (`.fina_reqs.sha256` en el `venv`) y chequeo de imports críticos (`androidtvremote2`, `pychromecast`) para instalar dependencias nuevas al actualizar.
 - **`scripts/install_plugin.py`:** Instalación automática del `requirements.txt` interno del plugin tras extraerlo en `~/.config/Fina/plugins/`.
+
+### `v3.6.9` — Ajuste de Biometría Facial y Comandos Cortos (`2026-12-10`)
+- **`auth/face_auth.py`:** Warmup de 5 frames al abrir cámara (autoexposición), timeout `5.0s` y umbral `0.50` (`0.65` directo).
+- **`auth/voice_auth.py`:** Mínimo útil `0.25s` y umbral adaptativo (`0.56` en comandos cortos `< 1.0s`).
 
 ### `v3.6.8` — Biometría Completa, Contraseña y Limpieza de Core (`2026-12-10`)
 - **`auth/face_auth.py` y `auth/fingerprint_auth.py`:** Reconocimiento facial liviano con `opencv-python-headless` sobre `~/.config/Fina/faces/` antes de huella, y corrección de `import time`, `False` y `show_password_field` en `src/App.vue`.

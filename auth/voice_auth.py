@@ -106,8 +106,8 @@ class VoiceAuthenticator:
             wav = np.clip(wav * (0.25 / peak), -1.0, 1.0)
 
         processed = preprocess_wav(wav, source_sr=fs)
-        # Requerir al menos ~0.4s de voz útil tras recortar silencios
-        if processed is None or len(processed) < int(0.4 * 16000):
+        # Requerir al menos ~0.25s de voz útil para soportar palabras cortas ("adiós", "sí")
+        if processed is None or len(processed) < int(0.25 * 16000):
             return None
         return processed
 
@@ -210,7 +210,9 @@ class VoiceAuthenticator:
                 best_score = similarity
                 best_user = user_name
 
-        if best_score > threshold:
+        # Umbral adaptativo: comandos cortos (< 1.0s de voz) tienen menor varianza acústica
+        effective_threshold = min(threshold, 0.56) if len(processed_wav) < 16000 else threshold
+        if best_score > effective_threshold:
             return best_user, best_score
 
         return None, best_score

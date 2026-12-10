@@ -66,20 +66,27 @@ def _load_face_profiles(faces_dir: Path, max_per_user: int = 15):
 
 
 def _open_camera():
-    """Abre la primera cámara disponible sin bloquear."""
-    for idx in (0, 1, 2):
+    """Abre la primera cámara disponible que entregue frames reales."""
+    for idx in (0, 1, 2, 3):
         for backend in (cv2.CAP_V4L2, cv2.CAP_ANY):
             cap = cv2.VideoCapture(idx, backend)
             if cap.isOpened():
                 cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
                 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
                 cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-                return cap
+                # Descartar primeros frames para estabilizar autoexposición
+                ok = False
+                for _ in range(5):
+                    ret, frame = cap.read()
+                    if ret and frame is not None:
+                        ok = True
+                if ok:
+                    return cap
             cap.release()
     return None
 
 
-def check_face_auth(timeout_seconds=3.5, threshold=0.58, voice_model=None, speak_func=None):
+def check_face_auth(timeout_seconds=5.0, threshold=0.50, voice_model=None, speak_func=None):
     """
     Intenta autenticar al usuario mediante cámara web contra ~/.config/Fina/faces.
     Retorna (True, user_name) si coincide, o (False, None) en caso contrario.
@@ -145,7 +152,7 @@ def check_face_auth(timeout_seconds=3.5, threshold=0.58, voice_model=None, speak
             if best_user and best_score >= threshold:
                 hits[best_user] = hits.get(best_user, 0) + 1
                 logger.info(f"📷 Coincidencia facial: {best_user} (score={best_score:.2f}, hits={hits[best_user]})")
-                if hits[best_user] >= 2 or best_score >= 0.72:
+                if hits[best_user] >= 2 or best_score >= 0.65:
                     if speak_func:
                         speak_func(f"Rostro verificado, {best_user}.", voice_model)
                     return True, best_user

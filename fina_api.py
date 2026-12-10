@@ -445,7 +445,7 @@ async def get_system_info():
         "project_root": PROJECT_ROOT,
         "config_dir": CONFIG_DIR,
         "sys_lang": utils.get_sys_lang(),
-        "version": "3.6.8"
+        "version": "3.6.9"
     }
 
 @app.get("/api/system/stats")
