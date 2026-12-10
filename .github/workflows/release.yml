@@ -56,7 +56,7 @@ jobs:
             ### 🚀 Fina Ergen v__VERSION__
             
             **Correcciones incluidas en esta versión:**
-            - **🔐 Biometría Completa:** Reconocimiento facial liviano (`~/.config/Fina/faces/`) con calentamiento de cámara (5 frames) y tolerancia a luz variable, `resemblyzer` optimizado con caché de perfiles, shim Python 3.12+ y umbral adaptativo para comandos cortos, más fallback de contraseña operativo en la UI.
+            - **🔐 Biometría Completa:** Reconocimiento facial liviano (`~/.config/Fina/faces/`, `opencv-python-headless<5.0` con `CascadeClassifier`) con calentamiento de cámara (5 frames) y tolerancia a luz variable, `resemblyzer` optimizado con caché de perfiles, shim Python 3.12+ y umbral adaptativo (`0.52`) para comandos cortos, más fallback de contraseña operativo en la UI.
             - **🧹 Estabilidad de Core:** Eliminadas funciones duplicadas en `utils.py` y cubiertos todos los intents de `intents-es.json` en `main.py`.
             - **📺 TV y Deco en UI:** Escaneo paralelo completo de todos los dispositivos configurados, selección automática de habitación inicial con dispositivo y sincronización de estado al cambiar de habitación.
             - **🌦️ Clima en Pantalla Principal:** Sincronización directa de `weather_data` recibido desde eventos `fina-state` del backend.

@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.10] - 2026-12-10 (Fix OpenCV 4.x `CascadeClassifier` y Umbral Corto de Voz)
+
+### 🔐 Biometría y Dependencias
+- **`requirements.txt` y `lanzar_fina_simple.sh`:** Fijado `opencv-python-headless<5.0` y verificado `hasattr(cv2, 'CascadeClassifier')` en el lanzador, ya que OpenCV 5.x eliminó `CascadeClassifier` y rompía `auth/face_auth.py` y `plugins/biometria/train_face.py`.
+- **`auth/voice_auth.py`:** Ajustado el umbral adaptativo para comandos cortos (`< 1.0s`) a `0.52` para mejorar la detección de palabras sueltas.
+
+---
+
 ## [v3.6.9] - 2026-12-10 (Ajuste de Precisión Facial y Voz para Comandos Cortos)
 
 ### 🔐 Biometría de Cámara y Voz

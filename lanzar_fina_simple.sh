@@ -67,7 +67,7 @@ if [ -f "$ROOT_DIR/requirements.txt" ]; then
     SAVED_HASH=""
     [ -f "$REQ_HASH_FILE" ] && SAVED_HASH=$(cat "$REQ_HASH_FILE")
 
-    if [ "$CURRENT_HASH" != "$SAVED_HASH" ] || ! "$PYTHON" -c "import fastapi, uvicorn, pydantic, requests, python_multipart, androidtvremote2, pychromecast" &>/dev/null; then
+    if [ "$CURRENT_HASH" != "$SAVED_HASH" ] || ! "$PYTHON" -c "import fastapi, uvicorn, pydantic, requests, python_multipart, androidtvremote2, pychromecast, cv2; assert hasattr(cv2, 'CascadeClassifier')" &>/dev/null; then
         echo "📥 Instalando/actualizando librerías Python..."
         "$PYTHON" -m pip install --upgrade pip &>/dev/null
         if "$PYTHON" -m pip install -r "$ROOT_DIR/requirements.txt"; then

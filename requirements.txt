@@ -9,7 +9,7 @@ deep-translator         # Traducción automática
 
 # === BIOMETRÍA & AUTENTICACIÓN ===
 resemblyzer             # Biometría de Voz (Voice Authentication)
-opencv-python-headless  # Visión por computadora / Biometría facial (train_face.py, sin dlib ni GUI)
+opencv-python-headless<5.0 # Visión por computadora / Biometría facial (CascadeClassifier, sin dlib ni GUI)
 
 # === AUDIO (GRABACIÓN Y REPRODUCCIÓN) ===
 sounddevice             # Grabación de micrófono en tiempo real

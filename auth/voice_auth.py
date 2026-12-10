@@ -211,7 +211,7 @@ class VoiceAuthenticator:
                 best_user = user_name
 
         # Umbral adaptativo: comandos cortos (< 1.0s de voz) tienen menor varianza acústica
-        effective_threshold = min(threshold, 0.56) if len(processed_wav) < 16000 else threshold
+        effective_threshold = min(threshold, 0.52) if len(processed_wav) < 16000 else threshold
         if best_score > effective_threshold:
             return best_user, best_score
 
