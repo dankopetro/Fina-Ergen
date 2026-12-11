@@ -13,7 +13,7 @@ logger = logging.getLogger("VoiceAuth")
 # Shim mínimo para webrtcvad en Python 3.12+ cuando falta pkg_resources (setuptools >= 81)
 if "pkg_resources" not in sys.modules:
     try:
-        import pkg_resources  # noqa: F401
+        import pkg_resources  # type: ignore # noqa: F401
     except ImportError:
         _pkg_shim = types.ModuleType("pkg_resources")
 
@@ -24,7 +24,7 @@ if "pkg_resources" not in sys.modules:
                 except Exception:
                     self.version = "0.0.0"
 
-        _pkg_shim.get_distribution = lambda name: _Dist(name)
+        setattr(_pkg_shim, "get_distribution", lambda name: _Dist(name))
         sys.modules["pkg_resources"] = _pkg_shim
 
 try:

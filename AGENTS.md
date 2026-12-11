@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.10`)
+# AGENTS.md — Fina Ergen (`v3.6.11`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -6,6 +6,7 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - Leer siempre [`.agent/workflows/universal-standards.md`](.agent/workflows/universal-standards.md) antes de modificar código.
 - **Cero rutas hardcoded** (`/home/...`), **cero `linuxdeploy`** para AppImage (usar bypass desde `.deb` + `appimagetool --no-appstream --comp xz` con `APPIMAGE_EXTRACT_AND_RUN=1` en `.github/workflows/release.yml`).
 - **Sincronización de versión** al publicar: `package.json`, `src-tauri/tauri.conf.json`, `main.py`, `fina_api.py` (`/api/system/info`), `src/App.vue`, `README.md`, `CHANGELOG.md` y `.github/workflows/release.yml`.
+- **Timbre (Doorbell):** la detección real es por notificaciones de Tuya vía Waydroid/ADB. **La IP del timbre es opcional**; la identidad estable es `TIMBRE_MAC` y la IP se resuelve sola. No condicionar la vigilancia a `TIMBRE_IP`.
 
 ## Arquitectura Clave
 - **Frontend (Tauri + Vue 3):** `src/App.vue` (compilar con `npm run build`).
@@ -14,7 +15,18 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.1` y `v3.6.2` — 2026-12-09)
+## Cambios Recientes (`v3.6.11` — 2026-12-11)
+
+### `v3.6.11` — Timbre: fin de falsos avisos, IP opcional y descubrimiento por MAC
+- **Plugin Doorbell M8 (`monitor_ergen.py`, Market 3.5.10):** la detección por notificaciones Tuya ahora usa **línea base** en la primera lectura, ignora notificaciones `ONGOING`/`FOREGROUND_SERVICE`, exige `postTime` fresco (<30 s), descarta la sección de archivo de `dumpsys`, filtra por texto visible con palabras negativas (desconectado/online/batería/movimiento) y aplica 30 s de gracia tras el arranque. Estado persistido en `~/.config/Fina/doorbell_notif_state.json`.
+- **Ping solo diagnóstico:** la transición offline→online ya no anuncia una visita; el aviso requiere una notificación nueva de Tuya.
+- **IP opcional:** `load_doorbell_config()` ya no deja el monitor en “vigilancia pasiva” si falta `TIMBRE_IP`.
+- **Fase 2 — MAC:** nueva clave `TIMBRE_MAC`; el monitor resuelve la IP desde la MAC (ARP + ping sweep bajo demanda) y actualiza `TIMBRE_IP` en `settings.json` cuando cambia; si el timbre responde al ping, aprende su MAC.
+- **UI (`src/App.vue`):** tipo **Timbre** asignable desde *Escanear Red* (guarda MAC+IP) y campos “MAC del Timbre” / “IP (opcional)” en Ajustes → Timbre.
+- **`iot/network_scan.py`:** OUIs Tuya (`34:5B:BB`, `18:69:D8`, `10:D5:61`) y Realtek (`00:E0:4C`).
+- **Core:** `fina_plugin_integration.py` silencia `doorbell-ring` 60 s tras el arranque y deduplica 10 s; `utils.py` usa `TIMBRE_IP` (antes `DOORBELL_IP`) y los comandos de imagen/stream abren el panel local; `lanzar_fina_simple.sh` evita el doble monitor.
+
+## Cambios Anteriores (`v3.6.1` y `v3.6.2` — 2026-12-09)
 
 ### `v3.6.1` — Dependencias IoT y Auto-instalación
 - **`requirements.txt`:** Agregado `pychromecast` junto a `androidtvremote2` (ambos requeridos por `_check_tv_deps()` en `utils.py`).

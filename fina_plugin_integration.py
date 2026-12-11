@@ -9,6 +9,7 @@ import logging
 import threading
 import socket
 import re
+import time
 from typing import Dict, Optional, Callable
 try:
     from plugin_manager import PluginManager # type: ignore
@@ -33,7 +34,14 @@ class FinaPluginIntegration:
         self.event_listeners: Dict[str, list] = {}
         self.stop_event = threading.Event()
         self.udp_thread: Optional[threading.Thread] = None
-        
+
+        # Defensa del timbre: silenciar los primeros segundos del arranque
+        # (Android/Tuya publica notificaciones de servicio) y deduplicar eventos.
+        self._started_at: float = time.time()
+        self._doorbell_startup_mute: float = 60.0
+        self._doorbell_dedupe_window: float = 10.0
+        self._last_doorbell_ring_ts: float = 0.0
+
         logger.info("Integración de plugins inicializada")
         
         # Iniciar servidor UDP para eventos de plugins (IoT, Sensores, etc)
@@ -207,7 +215,15 @@ class FinaPluginIntegration:
                             pass
             
             elif event_name == 'doorbell-ring':
-                # Timbre detectado
+                # Timbre detectado: ignorar avisos durante el arranque y duplicados
+                now: float = time.time()
+                if now - self._started_at < self._doorbell_startup_mute:
+                    logger.info("🔕 Aviso de timbre ignorado durante el arranque")
+                    return
+                if (now - self._last_doorbell_ring_ts) < self._doorbell_dedupe_window:
+                    logger.info("🔕 Aviso de timbre duplicado ignorado")
+                    return
+                self._last_doorbell_ring_ts = now
                 self.speak("Alguien está en la puerta")
                 logger.info("🔔 Timbre detectado")
             

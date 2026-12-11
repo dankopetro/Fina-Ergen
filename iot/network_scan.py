@@ -111,6 +111,10 @@ MAC_VENDORS = {
     
     # --- IoT Genérico / Chips WiFi (Luces y Enchufes) ---
     "64:BB:1E": "Sagemcom (Deco/Router)",
+    "00:E0:4C": "Realtek (PC/Genérico)",
+    "34:5B:BB": "Tuya (Timbre/AC/Dispositivo)",
+    "18:69:D8": "Tuya (Dispositivo)",
+    "10:D5:61": "Tuya (Dispositivo)",
     "00:17:88": "Philips Hue (Iluminación)",
     "EC:B5:FA": "Yeelight/Xiaomi (Luz)",
     "50:EC:50": "Xiaomi (Dispositivo)",

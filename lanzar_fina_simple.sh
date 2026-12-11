@@ -101,6 +101,7 @@ fi
 API="fina_api.py"
 BRAIN="main.py"
 MONITOR="plugins/doorbell/monitor_ergen.py" 
+PLUGIN_MONITOR="$HOME/.config/Fina/plugins/Doorbells/Tuya/M8/monitor_ergen.py"
 WATCHDOG="mem_watchdog.py"
 
 # 3. Lanzar API (Backend)
@@ -116,7 +117,10 @@ PID_BRAIN=$!
 
 # 5. Monitores
 [ -f "$WATCHDOG" ] && $PYTHON -u $WATCHDOG &> /dev/null &
-[ -f "$MONITOR" ] && $PYTHON -u $MONITOR &> /dev/null &
+# Evitar doble monitor: si el plugin está instalado, lo arranca plugin_manager.
+if [ -f "$MONITOR" ] && [ ! -f "$PLUGIN_MONITOR" ]; then
+    $PYTHON -u $MONITOR &> /dev/null &
+fi
 
 sleep 1
 

@@ -56,6 +56,9 @@ jobs:
             ### 🚀 Fina Ergen v__VERSION__
             
             **Correcciones incluidas en esta versión:**
+            - **🔔 Timbre (Doorbell M8):** Fin de los falsos avisos al abrir Fina (línea base de notificaciones, filtro de notificaciones de servicio, `postTime` fresco y persistencia en `doorbell_notif_state.json`). La **IP es opcional** y la identidad estable es `TIMBRE_MAC`, con resolución automática de IP desde ARP/escaneo. El ping queda solo como diagnóstico.
+            - **🛡️ Defensa en el core:** Eventos `doorbell-ring` silenciados 60 s tras el arranque y deduplicados 10 s; comandos de voz del timbre usan `TIMBRE_IP` y abren el panel local.
+            - **📡 Escaneo de Red:** OUIs Tuya (`34:5B:BB`, `18:69:D8`, `10:D5:61`) y tipo **Timbre** asignable (guarda MAC + IP).
             - **🔐 Biometría Completa:** Reconocimiento facial liviano (`~/.config/Fina/faces/`, `opencv-python-headless<5.0` con `CascadeClassifier`) con calentamiento de cámara (5 frames) y tolerancia a luz variable, `resemblyzer` optimizado con caché de perfiles, shim Python 3.12+ y umbral adaptativo (`0.52`) para comandos cortos, más fallback de contraseña operativo en la UI.
             - **🧹 Estabilidad de Core:** Eliminadas funciones duplicadas en `utils.py` y cubiertos todos los intents de `intents-es.json` en `main.py`.
             - **📺 TV y Deco en UI:** Escaneo paralelo completo de todos los dispositivos configurados, selección automática de habitación inicial con dispositivo y sincronización de estado al cambiar de habitación.

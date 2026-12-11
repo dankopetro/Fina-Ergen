@@ -209,7 +209,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.10 (10/12/2026 20:51)";
+const version = "Fina Ergen v 3.6.11 (11/12/2026 11:30)";
 const buildDate = "Vie 13 Mar 2026 13:30";
 
 const showOptInModal = ref(false);
@@ -1225,6 +1225,7 @@ watch([activeTvRoom, () => userSettings.value.tvs], () => {
 
 const deviceTypesList = [
     { id: 'TV', label: 'Smart TV', icon: 'fa-tv', color: 'text-purple-400', bg: 'bg-purple-500/10 hover:bg-purple-500/20' },
+    { id: 'Timbre', label: 'Timbre', icon: 'fa-bell', color: 'text-amber-300', bg: 'bg-amber-500/10 hover:bg-amber-500/20' },
     { id: 'Aire', label: 'Climatización', icon: 'fa-snowflake', color: 'text-cyan-400', bg: 'bg-cyan-500/10 hover:bg-cyan-500/20' },
     { id: 'Luz', label: 'Iluminación', icon: 'fa-lightbulb', color: 'text-yellow-400', bg: 'bg-yellow-500/10 hover:bg-yellow-500/20' },
     { id: 'Enchufe', label: 'Enchufe', icon: 'fa-plug', color: 'text-green-400', bg: 'bg-green-500/10 hover:bg-green-500/20' },
@@ -1287,6 +1288,14 @@ const syncDevicesWithSettings = () => {
             dev.assignedName = 'Principal';
         }
 
+        // Check Timbre (identidad estable por MAC; la IP puede cambiar)
+        const timbreMac = (userSettings.value.apis?.TIMBRE_MAC || '').toUpperCase();
+        const timbreIp = userSettings.value.apis?.TIMBRE_IP || '';
+        if ((timbreMac && dev.mac && dev.mac.toUpperCase() === timbreMac) || (!timbreMac && timbreIp && dev.ip === timbreIp)) {
+            dev.assignedType = 'Timbre';
+            dev.assignedName = 'Timbre';
+        }
+
         // Check Generic Devices
         if (userSettings.value.devices) {
             const knownDev = userSettings.value.devices.find(d => d.ip === dev.ip || (d.mac && d.mac === dev.mac));
@@ -1322,6 +1331,12 @@ const assignDeviceType = (device, type, name) => {
     if (userSettings.value.apis?.AC_IP === device.ip) {
         userSettings.value.apis.AC_IP = "";
     }
+    // Remove previous Timbre assignment when this device is reassigned
+    const prevTimbreMac = (userSettings.value.apis?.TIMBRE_MAC || '').toUpperCase();
+    if (type !== 'Timbre' && prevTimbreMac && device.mac && device.mac.toUpperCase() === prevTimbreMac) {
+        userSettings.value.apis.TIMBRE_MAC = "";
+        userSettings.value.apis.TIMBRE_IP = "";
+    }
     // Remove from Generic Devices
     if (userSettings.value.devices) {
         userSettings.value.devices = userSettings.value.devices.filter(d => d.ip !== device.ip);
@@ -1343,6 +1358,11 @@ const assignDeviceType = (device, type, name) => {
     } else if (type === 'Aire') {
         if (!userSettings.value.apis) userSettings.value.apis = {};
         userSettings.value.apis.AC_IP = device.ip;
+    } else if (type === 'Timbre') {
+        if (!userSettings.value.apis) userSettings.value.apis = {};
+        // La MAC es la identidad estable; la IP queda como pista y se auto-corrige.
+        userSettings.value.apis.TIMBRE_MAC = device.mac || "";
+        userSettings.value.apis.TIMBRE_IP = device.ip || "";
     } else {
         // Generic Devices
         if (!userSettings.value.devices) userSettings.value.devices = [];
@@ -4789,9 +4809,18 @@ const selectFolder = async (settingKey) => {
                                         <div class="space-y-6">
                                             <div class="flex flex-col gap-2">
                                                 <label
+                                                    class="text-[9px] font-black text-slate-500 uppercase tracking-widest px-1">MAC
+                                                    del Timbre (identidad estable)</label>
+                                                <input type="text" v-model="userSettings.apis.TIMBRE_MAC"
+                                                    placeholder="AA:BB:CC:DD:EE:FF"
+                                                    class="bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-xs font-mono focus:border-purple-500 outline-none transition-all" />
+                                            </div>
+                                            <div class="flex flex-col gap-2">
+                                                <label
                                                     class="text-[9px] font-black text-slate-500 uppercase tracking-widest px-1">IP
-                                                    del Timbre</label>
+                                                    del Timbre (opcional)</label>
                                                 <input type="text" v-model="userSettings.apis.TIMBRE_IP"
+                                                    placeholder="Se resuelve sola por MAC"
                                                     class="bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-xs font-mono focus:border-purple-500 outline-none transition-all" />
                                             </div>
                                             <div class="flex flex-col gap-2">

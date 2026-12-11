@@ -10,6 +10,27 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.11] - 2026-12-11 (Timbre: fin de falsos avisos, IP opcional y descubrimiento por MAC)
+
+### 🔔 Timbre / Plugin Doorbell (M8)
+- **Falsos avisos al abrir Fina:** el monitor trataba cualquier notificación preexistente de Tuya en Waydroid como un toque nuevo (`last_notif_id = ""`). Ahora establece una **línea base** en la primera lectura, ignora notificaciones persistentes/de servicio (`ONGOING`/`FOREGROUND_SERVICE`), exige `postTime` fresco (<30 s), descarta la sección de archivo de `dumpsys`, filtra por texto visible (título/mensaje) con palabras negativas (desconectado/online/batería/movimiento) y aplica 30 s de gracia tras el arranque.
+- **Persistencia:** los IDs vistos se guardan en `~/.config/Fina/doorbell_notif_state.json`, de modo que reiniciar Fina no vuelve a disparar avisos viejos.
+- **Ping solo diagnóstico:** la transición offline→online ya no anuncia una visita; el aviso depende de una notificación nueva de Tuya.
+- **IP opcional:** el monitor ya no entra en “vigilancia pasiva” si falta `TIMBRE_IP`; sin IP sigue detectando por notificaciones.
+- **Descubrimiento por MAC (Fase 2):** nueva clave `TIMBRE_MAC`. El monitor resuelve la IP actual desde la MAC (tabla ARP + ping sweep bajo demanda) y actualiza `TIMBRE_IP` en `settings.json` cuando cambia. Si el timbre responde al ping, aprende su MAC automáticamente.
+- **UI (`src/App.vue`):** el tipo **Timbre** se puede asignar desde *Escanear Red* (guarda MAC e IP); la pestaña Timbre muestra “MAC del Timbre” e “IP (opcional)”.
+- **`iot/network_scan.py`:** agregados OUIs Tuya (`34:5B:BB`, `18:69:D8`, `10:D5:61`) y Realtek (`00:E0:4C`) para identificar el equipo en el escaneo.
+
+### 🛡️ Defensa en el core
+- **`fina_plugin_integration.py`:** los eventos `doorbell-ring` se silencian durante los primeros 60 s del arranque y se deduplican en una ventana de 10 s, como red de seguridad ante plugins desactualizados.
+- **`utils.py`:** los comandos de voz del timbre leen `TIMBRE_IP` (antes `DOORBELL_IP`, que nunca coincidía) y `show_doorbell_image/stream` abren el panel/streamer local en vez de endpoints HTTP inexistentes del M8.
+- **`lanzar_fina_simple.sh`:** evita lanzar un segundo `monitor_ergen.py` si el plugin ya está instalado (lo arranca `plugin_manager`).
+
+### 📦 Market de plugins
+- Plugin `Doorbell` actualizado a **3.5.10** con la nueva detección, persistencia e identidad por MAC.
+
+---
+
 ## [v3.6.10] - 2026-12-10 (Fix OpenCV 4.x `CascadeClassifier` y Umbral Corto de Voz)
 
 ### 🔐 Biometría y Dependencias

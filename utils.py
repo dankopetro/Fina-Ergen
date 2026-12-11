@@ -1912,9 +1912,9 @@ def text_to_number_es(text):
 def run_schedule_loop(*args, **kwargs): pass
 
 def get_doorbell_status_cmd(*args, **kwargs): 
-    # Intentamos verificar si la IP del timbre está en línea
-    ip = get_unified_config("DOORBELL_IP", "0.0.0.0")
-    if ip == "0.0.0.0": return "Sistema de timbre no configurado aún."
+    # La detección real del toque es por notificaciones Tuya (Waydroid); la IP es opcional.
+    ip = get_unified_config("TIMBRE_IP", "") or get_unified_config("DOORBELL_IP", "")
+    if not ip: return "El timbre usa detección por notificaciones Tuya; no necesita IP configurada."
     
     try:
         # Ping rápido (1 paquete, 1s timeout)
@@ -1922,23 +1922,17 @@ def get_doorbell_status_cmd(*args, **kwargs):
         if res.returncode == 0:
             return "El timbre está conectado y en línea."
         else:
-            return "El timbre parece estar fuera de línea en este momento."
+            return "El timbre parece estar fuera de línea (puede estar dormido para ahorrar batería)."
     except:
         return "No pude verificar el estado del timbre."
 
 def show_doorbell_image(*args, **kwargs): 
-    ip = get_unified_config("DOORBELL_IP", "0.0.0.0")
-    if ip == "0.0.0.0": return
-    # Intentar abrir la URL de captura (genérico MJPEG/JPG)
-    url = f"http://{ip}/capture"
-    subprocess.Popen(["xdg-open", url])
+    # El timbre M8 se ve a través del streamer local (Waydroid), no por HTTP del equipo.
+    send_ui_command("doorbell-ring", {})
 
 def show_doorbell_stream(*args, **kwargs): 
-    ip = get_unified_config("DOORBELL_IP", "0.0.0.0")
-    if ip == "0.0.0.0": return
-    # Abrir stream en el navegador o VLC
-    url = f"http://{ip}/stream"
-    subprocess.Popen(["xdg-open", url])
+    # Abre el panel del timbre en la UI y lanza el streamer local.
+    send_ui_command("doorbell-ring", {})
 def play_youtube(q=""): 
     subprocess.Popen(["xdg-open", f"https://www.youtube.com/results?search_query={q}"])
     return f"Buscando {q} en YouTube..."
