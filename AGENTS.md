@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.11`)
+# AGENTS.md — Fina Ergen (`v3.6.12`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -15,7 +15,18 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.11` — 2026-12-11)
+## Cambios Recientes (`v3.6.12` — 2026-12-12)
+
+### `v3.6.12` — Timbre: atender / PTT / colgar por nombre de nodo y stream headless
+- **Plugin Doorbell M8 `3.5.11` (`monitor_ergen.py`):** atender, push-to-talk y colgar se resuelven con **UI Automator** buscando `resource-id`, texto o `content-desc` (`btn_notification_accept`/“Atender”, `camera_full_talk_btn`, `tv_doorbell_close`/“Colgar”) y tocando el centro del nodo. Las coordenadas fijas quedan solo como último respaldo.
+- **PTT determinista:** `input motionevent DOWN` → TTS por `FinaVoice` → `input motionevent UP`; el `swipe` largo queda como fallback.
+- **Plan 1 (`postTime=0`):** si Tuya no publica `postTime`, se usan `when`/`mCreationTime`/`creationTime`/`mUpdateTimeMs`; si no hay hora, dispara por ser una notificación nueva respecto de la línea base. Los IDs inactivos se podan para permitir **re-timbrar** con la misma clave.
+- **Sin doble voz:** el monitor ya no hace `speak_local("Alguien toca el timbre")`; solo la integración anuncia “Alguien está en la puerta” al recibir `doorbell-ring`.
+- **Diagnóstico:** `monitor_ergen.py --ui-probe` lista nodos visibles; `--hangup` cuelga por nodo; los dumps se guardan en `~/.config/Fina/Logs/<fecha>/doorbell_ui_*`.
+- **Weston headless (`scripts/start_hidden_system.sh`):** `weston --backend=headless --socket=wayland-1 --width=450 --height=820`, sin `kdocker`/`xdotool`, con verificación de arranque (`sys.boot_completed=1`), `svc power stayon true` y fallback automático a X11. El display virtual sigue produciendo frames y el stream `:8555` no se congela.
+- **`hangup_doorbell.py` (plugin y `scripts/`):** delega en `monitor_ergen.py --hangup`; corregida la detección de IP (`IP address:`).
+- **`src/App.vue`:** el botón de colgar usa la ruta instalada `~/.config/Fina/plugins/Doorbells/Tuya/M8/hangup_doorbell.py`.
+- **Pruebas:** `test_doorbell_parser.py` cubre `postTime=0`, respaldo por `when`, re-timbre y selectores de nodo (id/texto es-en/centro/ausencia) con XML de UI Automator.
 
 ### `v3.6.11` — Timbre: fin de falsos avisos, IP opcional y descubrimiento por MAC
 - **Plugin Doorbell M8 (`monitor_ergen.py`, Market 3.5.10):** la detección por notificaciones Tuya ahora usa **línea base** en la primera lectura, ignora notificaciones `ONGOING`/`FOREGROUND_SERVICE`, exige `postTime` fresco (<30 s), descarta la sección de archivo de `dumpsys`, filtra por texto visible con palabras negativas (desconectado/online/batería/movimiento) y aplica 30 s de gracia tras el arranque. Estado persistido en `~/.config/Fina/doorbell_notif_state.json`.

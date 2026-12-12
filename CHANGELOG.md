@@ -10,6 +10,30 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.12] - 2026-12-12 (Timbre: atender/PTT/colgar por nodo y stream headless)
+
+### 🔔 Timbre / Plugin Doorbell (M8) — 3.5.11
+- **Atención por nombre de nodo (UI Automator):** Fina ya no toca coordenadas fijas. Al detectar el toque busca `com.tuya.smart:id/btn_notification_accept` / `speaker_accept` o el texto **“Atender”**, y si no está visible abre el panel de notificaciones y reintenta. Las coordenadas quedan solo como último respaldo.
+- **Push-to-talk determinista:** espera el nodo del PTT (`ll_single_talk_button`, `camera_full_talk_btn`, `camera_full_talking_btn`, etc.), hace `input motionevent DOWN`, reproduce el mensaje por `FinaVoice` y hace `UP`. El swipe de 10 s se conserva solo como fallback.
+- **Colgar por nodo:** busca `tv_doorbell_close`, `speaker_reject` o `btn_notification_reject` (“Colgar”) y, si los controles están ocultos, toca el centro del panel para mostrarlos.
+- **Plan 1 (`postTime=0`):** cuando Tuya no publica `postTime`, se usan `when`, `mCreationTime`, `creationTime`, `mUpdateTimeMs`, etc. Si no hay ninguna hora, el aviso se dispara por ser una notificación **nueva** respecto de la línea base.
+- **Re-timbre garantizado:** los IDs que dejan de estar activos se podan, así un segundo toque con la misma clave vuelve a avisar.
+- **Sin doble voz:** el monitor ya no dice “Alguien toca el timbre”; solo la integración anuncia “Alguien está en la puerta”.
+- **Diagnóstico:** `monitor_ergen.py --ui-probe` lista los nodos visibles; `--hangup` cuelga por nodo. Los dumps se guardan en `~/.config/Fina/Logs/<fecha>/doorbell_ui_*`.
+
+### 🖥️ Infraestructura y stream
+- **Weston headless:** `scripts/start_hidden_system.sh` usa `weston --backend=headless --socket=wayland-1` (Weston 13), elimina `kdocker`/`xdotool`, comprueba que Waydroid arrancó (`sys.boot_completed=1`), aplica `svc power stayon true` y reintenta automáticamente con X11 si el headless falla. El display virtual sigue produciendo frames, por lo que el stream MJPEG (`:8555`) no se congela.
+- **`scripts/hangup_doorbell.py`:** delega en `monitor_ergen.py --hangup` y corrige la detección de la IP de Waydroid (`IP address:`).
+- **`src/App.vue`:** el botón de colgar usa la ruta instalada del plugin M8 (`~/.config/Fina/plugins/Doorbells/Tuya/M8/`).
+
+### 🧪 Pruebas
+- `test_doorbell_parser.py` ampliado con `postTime=0`, respaldo por `when`, re-timbre y selectores de nodo (id, texto es/en, centro y ausencia) usando XML de UI Automator, sin Waydroid.
+
+### 📦 Market de plugins
+- Plugin `Doorbell` actualizado a **3.5.11** y publicado en `dev` + `main`.
+
+---
+
 ## [v3.6.11] - 2026-12-11 (Timbre: fin de falsos avisos, IP opcional y descubrimiento por MAC)
 
 ### 🔔 Timbre / Plugin Doorbell (M8)

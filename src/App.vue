@@ -209,8 +209,8 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.11 (11/12/2026 11:30)";
-const buildDate = "Vie 13 Mar 2026 13:30";
+const version = "Fina Ergen v 3.6.12 (12/12/2026 13:23)";
+const buildDate = "Sáb 12 Dic 2026 13:23";
 
 const showOptInModal = ref(false);
 const newDetectedApps = ref([]);

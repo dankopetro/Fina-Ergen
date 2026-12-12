@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.11
+  <br>Fina Ergen v3.6.12
 </h1>
 
 <p align="center">
@@ -22,6 +22,13 @@
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
 
+## 🆕 Novedades v3.6.12 (Timbre por nombre de nodo + stream headless)
+
+- **Timbre atendido de punta a punta:** al tocar el timbre, Fina avisa, toca el nodo **“Atender”** de la notificación de Tuya (UI Automator), espera la conexión, hace **push-to-talk** sobre el nodo del micrófono para avisar que en instantes será atendido y cuelga tocando **“Colgar”**. Ya no depende de coordenadas fijas: quedan solo como último respaldo.
+- **Detección real aunque Tuya no publique la hora:** corregido el caso `postTime=0` (usa `when`/`creationTime` y, si no hay hora, dispara por ser una notificación nueva). Los IDs inactivos se podan para que un segundo toque vuelva a avisar.
+- **Stream que no se congela:** Weston corre en modo **headless** (`--backend=headless`), sin `kdocker` ni `xdotool`. El display virtual sigue produciendo frames para `screenrecord` y el panel de Fina (`:8555`) muestra el video en vivo. Se suma `svc power stayon true` y un fallback automático a X11.
+- **Diagnóstico:** `monitor_ergen.py --ui-probe` lista los nodos visibles y guarda el dump en `~/.config/Fina/Logs/`.
+
 <a id="caracteristicas"></a>
 ## ✨ Características Principales
 
@@ -41,7 +48,7 @@ Fina está dividida en un núcleo de IA liviano y una potente de capa externa co
 | :---------- | :---------------------------------------- | :----------------------------------------------------- |
 | **TV**      | `Android TV Remote`, `Chromecast`, `TCL`  | Mute, cambiar canales de decodificadores, HDMI y YouTube. |
 | **Clima**   | `Midea`, `Surrey`                         | Ajuste por voz de los grados, modo ventilación y calor.|
-| **Timbre**  | `Tuya Doorbell Sniper`                    | Integración con Waydroid para atender a las visitas por Fina. |
+| **Timbre**  | `Tuya Doorbell Sniper`                    | Atiende, habla y cuelga por nombre de nodo (UI Automator) con stream headless. |
 | **Sistema** | `App Management`, `Brightnes`, `Xdotool`  | Minimizar, cerrar y suspender herramientas de escritorio linux. |
 | **Terceros**| `plugins/custom/`                         | Descarga automatizaciones de la comunidad sin editar el repo. |
 
