@@ -200,6 +200,14 @@ const speechAnimationInterval = ref(null);
 const showDoorbell = ref(false);
 const streamUrl = ref("");
 const streamKey = ref(0);
+const streamRetries = ref(0);
+const handleStreamError = (e) => {
+    if (streamRetries.value >= 8) return;
+    streamRetries.value++;
+    setTimeout(() => {
+        e.target.src = "http://127.0.0.1:8555/stream.mjpg?retry=" + Date.now();
+    }, 1500);
+};
 const heartbeatSeconds = ref(0);
 const showCredits = ref(false);
 const showAdvanced = ref(false);
@@ -209,8 +217,8 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.12 (12/12/2026 13:23)";
-const buildDate = "Sáb 12 Dic 2026 13:23";
+const version = "Fina Ergen v 3.6.13 (12/12/2026 14:12)";
+const buildDate = "Sáb 12 Dic 2026 14:12";
 
 const showOptInModal = ref(false);
 const newDetectedApps = ref([]);
@@ -1703,12 +1711,19 @@ const weatherIcon = computed(() => {
         fi
         `;
         invoke("spawn_shell_command", { command: shCmd }).catch(e => console.error(e));
-        invoke('start_streamer').catch(() => { });
 
-        setTimeout(() => {
-            streamUrl.value = "http://127.0.0.1:8555/stream.mjpg?t=" + Date.now();
-            streamKey.value = Date.now();
-        }, 800);
+        streamRetries.value = 0;
+        invoke('start_streamer')
+            .then(() => {
+                setTimeout(() => {
+                    streamUrl.value = "http://127.0.0.1:8555/stream.mjpg?t=" + Date.now();
+                    streamKey.value = Date.now();
+                }, 900);
+            })
+            .catch((err) => {
+                console.error("Streamer:", err);
+                finaState.value.process = "No se pudo iniciar el stream del timbre.";
+            });
     };
 
 const hangUp = async () => {
@@ -5331,7 +5346,7 @@ const selectFolder = async (settingKey) => {
                             class="w-[450px] h-[720px] bg-black rounded-[50px] border-2 border-cyan-500/50 shadow-[0_0_80px_rgba(34,211,238,0.25)] overflow-hidden relative animate-in zoom-in-95 duration-500">
                             <img v-if="showDoorbell && streamUrl" :src="streamUrl"
                                 class="w-full h-full object-cover"
-                                @error="e => { e.target.src = 'http://127.0.0.1:8555/stream.mjpg?retry=' + Date.now(); }" />
+                                @error="handleStreamError" />
                             <div v-else
                                 class="w-full h-full flex flex-col items-center justify-center gap-6 bg-slate-950">
                                 <i class="fa-solid fa-spinner fa-spin text-5xl text-cyan-500"></i>

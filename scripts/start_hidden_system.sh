@@ -72,18 +72,32 @@ WAYDROID_IP="${WAYDROID_IP:-192.168.240.112}"
 
 start_waydroid_ui() {
     echo "🧠 Iniciando Interfaz Gráfica WayDroid (Background)..."
-    waydroid show-full-ui &
-    echo "⏳ Esperando 15s para carga de sistema..."
-    sleep 15
     local detected
     detected=$(timeout 5 waydroid status 2>/dev/null | sed -n 's/.*IP address: \([0-9.]*\).*/\1/p' | head -n 1)
     if [ -n "$detected" ]; then
         WAYDROID_IP="$detected"
     fi
-    timeout 5 adb connect "${WAYDROID_IP}:5555" >/dev/null 2>&1 || true
-    local booted
-    booted=$(adb -s "${WAYDROID_IP}:5555" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
-    [ "$booted" = "1" ]
+    if ! pgrep -f "waydroid show-full-ui" >/dev/null 2>&1; then
+        waydroid show-full-ui &
+    fi
+    echo "⏳ Esperando arranque real de Android (hasta 120s)..."
+    local waited=0
+    while [ "$waited" -lt 120 ]; do
+        detected=$(timeout 5 waydroid status 2>/dev/null | sed -n 's/.*IP address: \([0-9.]*\).*/\1/p' | head -n 1)
+        if [ -n "$detected" ]; then
+            WAYDROID_IP="$detected"
+            timeout 5 adb connect "${WAYDROID_IP}:5555" >/dev/null 2>&1 || true
+            local booted
+            booted=$(timeout 5 adb -s "${WAYDROID_IP}:5555" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            if [ "$booted" = "1" ]; then
+                echo "✅ Android arrancado en ${waited}s (${WAYDROID_IP}:5555)."
+                return 0
+            fi
+        fi
+        sleep 3
+        waited=$((waited + 3))
+    done
+    return 1
 }
 
 if ! start_waydroid_ui; then

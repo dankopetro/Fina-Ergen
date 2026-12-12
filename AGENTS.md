@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.12`)
+# AGENTS.md — Fina Ergen (`v3.6.13`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -15,7 +15,16 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.12` — 2026-12-12)
+## Cambios Recientes (`v3.6.13` — 2026-12-12)
+
+### `v3.6.13` — Arranque Android confiable y stream del timbre
+- **Plugin Doorbell M8 `3.5.12` (`monitor_ergen.py`):** `wait_for_adb` 60→**180 s** (infra espera **240 s**) con log de progreso; nuevo `reconnect_adb()` (`adb disconnect` + `connect` + verificación `boot_completed`) usado antes de declarar "Weston fantasma"; **auto-reparación de ADB** cada ~10 ciclos del bucle; el streamer se relanza solo si de verdad no está corriendo.
+- **`main.py`:** el chequeo de arranque de Android resuelve la IP con `waydroid status` (antes `127.0.0.1`) y usa `adb -s`.
+- **`scripts/start_hidden_system.sh`:** sondea `sys.boot_completed` hasta **120 s**; el fallback X11 solo ocurre si no arranca de verdad.
+- **`src-tauri/src/lib.rs`:** `start_streamer` prioriza `~/.config/Fina/plugins/Doorbells/Tuya/M8/streamer.py` (antes solo `plugins/doorbell/`, inexistente → botón "Ver" vacío).
+- **`streamer.py`:** fallback ADB `192.168.240.112:5555` y reconexión antes de cada captura.
+- **`src/App.vue`:** el video solo se muestra si el streamer arrancó; reintentos limitados (8 × 1,5 s).
+- **Config:** el Timbre queda como dispositivo (`type: Timbre`) además de `apis.TIMBRE_IP`.
 
 ### `v3.6.12` — Timbre: atender / PTT / colgar por nombre de nodo y stream headless
 - **Plugin Doorbell M8 `3.5.11` (`monitor_ergen.py`):** atender, push-to-talk y colgar se resuelven con **UI Automator** buscando `resource-id`, texto o `content-desc` (`btn_notification_accept`/“Atender”, `camera_full_talk_btn`, `tv_doorbell_close`/“Colgar”) y tocando el centro del nodo. Las coordenadas fijas quedan solo como último respaldo.

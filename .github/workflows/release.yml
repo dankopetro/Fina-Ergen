@@ -56,11 +56,11 @@ jobs:
             ### 🚀 Fina Ergen v__VERSION__
             
             **Novedades de esta versión:**
-            - **🔔 Timbre (Doorbell M8 3.5.11):** Fina atiende, habla y cuelga por **nombre de nodo** con UI Automator (`Atender`, PTT y `Colgar`); las coordenadas fijas quedan solo como respaldo. Push-to-talk determinista con `input motionevent DOWN/UP`.
-            - **🕒 Detección real con `postTime=0`:** usa `when`/`creationTime` y, si no hay hora, dispara por ser una notificación nueva; poda IDs inactivos para permitir re-timbrar.
-            - **🖥️ Stream sin congelarse:** Weston **headless** (`--backend=headless`), sin `kdocker`/`xdotool`, con `svc power stayon true` y fallback automático a X11.
-            - **🧪 Diagnóstico y pruebas:** `monitor_ergen.py --ui-probe` y `--hangup`; tests offline ampliados con XML de UI Automator.
-            - **🔕 Sin doble voz:** solo la integración anuncia el timbre.
+            - **🔌 Arranque Android confiable:** el monitor espera hasta **240 s** el `sys.boot_completed`, reconecta ADB (`disconnect`+`connect`) y se **auto-repara** si ADB se cae con Fina en marcha. Se acabó el "Weston fantasma" que dejaba el timbre sin detectar.
+            - **🌐 IP correcta en el core:** `main.py` resuelve la IP de Waydroid con `waydroid status` (antes usaba `127.0.0.1`).
+            - **📺 Stream del timbre arreglado:** el botón "Ver" ahora encuentra `plugins/Doorbells/Tuya/M8/streamer.py`; la UI avisa si falla y limita los reintentos.
+            - **🖥️ Arranque gráfico tolerante:** `start_hidden_system.sh` sondea el arranque hasta 120 s antes de caer a X11.
+            - **🔔 Plugin M8 3.5.12** y Timbre registrado como dispositivo.
           releaseDraft: false
           prerelease: false
           args: --bundles deb,rpm

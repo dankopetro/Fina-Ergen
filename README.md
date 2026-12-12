@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.12
+  <br>Fina Ergen v3.6.13
 </h1>
 
 <p align="center">
@@ -21,6 +21,14 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.13 (Arranque Android confiable y stream del timbre)
+
+- **Android arranca sin rendirse:** el monitor espera hasta **240 s** el `sys.boot_completed`, muestra progreso y hace **reconexión limpia de ADB** (`disconnect` + `connect`) antes de declarar "fantasma". Si ADB se cae estando Fina en marcha, el bucle lo **auto-repara** en vez de quedar en vigilancia pasiva.
+- **IP de Waydroid correcta en el core:** el chequeo de arranque de `main.py` ya no usa `127.0.0.1`; detecta la IP real con `waydroid status`.
+- **Stream del timbre arreglado:** el botón "Ver" buscaba el streamer en `plugins/doorbell/` (ruta inexistente). Ahora usa `plugins/Doorbells/Tuya/M8/streamer.py`; si falla, la UI avisa y los reintentos son limitados.
+- **Script de arranque tolerante:** `start_hidden_system.sh` sondea el arranque real hasta 120 s y solo cae a X11 si de verdad no hay display.
+- **Timbre registrado como dispositivo** en Ajustes (tipo Timbre) y plugin M8 **3.5.12**.
 
 ## 🆕 Novedades v3.6.12 (Timbre por nombre de nodo + stream headless)
 

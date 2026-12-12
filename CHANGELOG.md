@@ -10,6 +10,26 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.13] - 2026-12-12 (Arranque Android confiable y stream del timbre)
+
+### 🔌 Arranque de Android / ADB
+- **Timeout realista:** `wait_for_adb` pasa de 60 s a **180 s** (y `ensure_infrastructure` espera hasta **240 s**), con log de progreso cada 15 s. El arranque en frío de Waydroid ya no se interpreta como fallo.
+- **Reconexión limpia:** nuevo `reconnect_adb()` hace `adb disconnect` + `connect` y verifica `sys.boot_completed=1`. Se usa antes de declarar "Weston fantasma".
+- **Auto-reparación en marcha:** el bucle del monitor comprueba ADB cada ~10 ciclos; si está caído u `offline`, reconecta y, si no vuelve, reconstruye la infraestructura.
+- **`main.py`:** el chequeo de arranque usa la IP real de `waydroid status` (antes `127.0.0.1`, que nunca conectaba).
+- **`start_hidden_system.sh`:** sondea `sys.boot_completed` hasta **120 s** en vez de un único chequeo a los 15 s; el fallback a X11 queda solo si realmente no arranca.
+
+### 📺 Stream del timbre
+- **`start_streamer` (Rust):** busca el streamer en `~/.config/Fina/plugins/Doorbells/Tuya/M8/streamer.py` y mantiene las rutas antiguas como fallback. Antes apuntaba a `plugins/doorbell/` (inexistente) y el botón "Ver" no mostraba nada.
+- **`streamer.py`:** ADB por defecto `192.168.240.112:5555` y reconexión antes de cada captura.
+- **`App.vue`:** solo muestra el video si el streamer arrancó; reintentos limitados (8) con espera de 1,5 s en vez de recarga infinita.
+
+### 🔔 Configuración
+- El Timbre se registra como **dispositivo** (`type: Timbre`) además de `apis.TIMBRE_IP`.
+- Plugin Doorbell M8 actualizado a **3.5.12**.
+
+---
+
 ## [v3.6.12] - 2026-12-12 (Timbre: atender/PTT/colgar por nodo y stream headless)
 
 ### 🔔 Timbre / Plugin Doorbell (M8) — 3.5.11

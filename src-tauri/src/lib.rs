@@ -172,15 +172,21 @@ fn start_streamer(app_handle: tauri::AppHandle) -> Result<String, String> {
     
     let python = get_python_exe(&resource_dir);
     
-    // 1. Prioridad: Plugins del Usuario (~/.config/Fina/plugins)
+    // 1. Prioridad: plugin M8 (ruta actual del Market)
     let home = std::env::var("HOME").unwrap_or_else(|_| "/root".to_string());
+    let m8_plugin_path = std::path::PathBuf::from(&home)
+        .join(".config/Fina/plugins/Doorbells/Tuya/M8/streamer.py");
+
+    // 2. Compatibilidad: ruta antigua de usuario
     let user_plugin_path = std::path::PathBuf::from(&home)
         .join(".config/Fina/plugins/doorbell/streamer.py");
     
-    // 2. Fallback: Plugins del Sistema (Resources)
+    // 3. Fallback: Plugins del Sistema (Resources)
     let resource_path = resource_dir.join("plugins/doorbell/streamer.py");
 
-    let script_to_run = if user_plugin_path.exists() {
+    let script_to_run = if m8_plugin_path.exists() {
+        m8_plugin_path
+    } else if user_plugin_path.exists() {
         user_plugin_path
     } else {
         resource_path

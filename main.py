@@ -155,7 +155,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.12 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.13 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -297,7 +297,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.12"
+FINA_VERSION = "Fina Ergen v 3.6.13"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -646,9 +646,20 @@ async def main():
                         update_ui_state("idle", current_msg)
                         
                         try:
-                            waydroid_ip = get_unified_config("WAYDROID_IP") or "127.0.0.1"
-                            # ADB connect y check de boot síncrono para el loop
-                            res = subprocess.run(f"adb connect {waydroid_ip}:5555 >/dev/null 2>&1; adb shell getprop sys.boot_completed", shell=True, capture_output=True, text=True, timeout=2.0)
+                            waydroid_ip = (get_unified_config("WAYDROID_IP") or "").strip()
+                            if not waydroid_ip or waydroid_ip in ("127.0.0.1", "localhost"):
+                                try:
+                                    st = subprocess.run(["waydroid", "status"], capture_output=True, text=True, timeout=2).stdout
+                                    m = re.search(r"IP(?: address)?:\s+([\d.]+)", st)
+                                    waydroid_ip = m.group(1) if m else "192.168.240.112"
+                                except Exception:
+                                    waydroid_ip = "192.168.240.112"
+                            subprocess.run(["adb", "connect", f"{waydroid_ip}:5555"], capture_output=True, timeout=3)
+                            # Check de boot síncrono contra el dispositivo correcto
+                            res = subprocess.run(
+                                ["adb", "-s", f"{waydroid_ip}:5555", "shell", "getprop", "sys.boot_completed"],
+                                capture_output=True, text=True, timeout=2.0
+                            )
                             if "1" in res.stdout:
                                 update_ui_state("idle", "¡Android Listo!")
                                 print("✅ Android (Timbre) operativo.", flush=True)
