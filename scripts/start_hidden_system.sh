@@ -31,11 +31,17 @@ fi
 if [ ! -f "$WESTON_CONFIG" ]; then
     WESTON_CONFIG="$SCRIPT_DIR/weston.ini"
 fi
+# Ruta absoluta: Weston resuelve rutas relativas dentro de ~/.config y puede
+# terminar leyendo otro weston.ini distinto.
+WESTON_CONFIG="$(cd "$(dirname "$WESTON_CONFIG")" && pwd)/$(basename "$WESTON_CONFIG")"
 
 RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 WESTON_SOCKET="$RUNTIME_DIR/wayland-1"
 
 echo "📝 Usando config: $WESTON_CONFIG"
+# El socket debe estar limpio: si Weston murió con kill -9, el archivo queda
+# y el nuevo Weston no puede crearlo (falla el backend headless).
+rm -f "$WESTON_SOCKET" "$WESTON_SOCKET.lock" 2>/dev/null
 weston --backend=headless --socket=wayland-1 \
        --config="$WESTON_CONFIG" --width=450 --height=820 &
 WESTON_PID=$!
@@ -108,6 +114,7 @@ if ! start_waydroid_ui; then
     pkill -9 -f weston 2>/dev/null
     rm -rf /run/user/$(id -u)/waydroid* 2>/dev/null
     sleep 3
+    rm -f "$WESTON_SOCKET" "$WESTON_SOCKET.lock" 2>/dev/null
     weston --socket=wayland-1 --config="$WESTON_CONFIG" --width=450 --height=820 &
     WESTON_PID=$!
     if ! timeout 15s bash -c "until [ -S '$WESTON_SOCKET' ]; do sleep 0.5; done"; then
