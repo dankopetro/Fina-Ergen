@@ -1716,9 +1716,12 @@ const hangUp = async () => {
         const pyPath = pythonExecutable.value;
         const shCmdHangup = `
         MARKET="${projectRoot.value}/.local_lab/Fina-Plugins-Market-Working/Doorbells/Tuya/M8/hangup_doorbell.py"
-        CONFIG="$HOME/.config/Fina/plugins/doorbell/hangup_doorbell.py"
-        if [ -f "$CONFIG" ]; then
-            "${pyPath}" "$CONFIG" &
+        CONFIG_NEW="$HOME/.config/Fina/plugins/Doorbells/Tuya/M8/hangup_doorbell.py"
+        CONFIG_OLD="$HOME/.config/Fina/plugins/doorbell/hangup_doorbell.py"
+        if [ -f "$CONFIG_NEW" ]; then
+            "${pyPath}" "$CONFIG_NEW" &
+        elif [ -f "$CONFIG_OLD" ]; then
+            "${pyPath}" "$CONFIG_OLD" &
         elif [ -f "$MARKET" ]; then
             "${pyPath}" "$MARKET" &
         fi

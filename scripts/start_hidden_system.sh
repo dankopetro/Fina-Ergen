@@ -1,6 +1,8 @@
 #!/bin/bash
-# Script para iniciar el sistema Fina con Weston oculto
-echo "🚀 Iniciando Sistema Fina (Modo Invisible)..."
+# Inicia el sistema Fina con Weston en modo headless (sin ventana).
+# El display virtual sigue produciendo frames para `screenrecord`, así que el
+# stream MJPEG del panel de Fina no se congela aunque no haya ventana visible.
+echo "🚀 Iniciando Sistema Fina (Modo Invisible / Headless)..."
 
 # 1. Limpieza (Pero NO matamos al monitor)
 echo "🧹 Limpiando sesiones previas..."
@@ -15,10 +17,10 @@ rm -rf /tmp/waydroid.lock 2>/dev/null
 echo "⏳ Esperando 5s..."
 sleep 5
 
-# 2. Iniciar Weston y ocultarlo
-echo "🖥️  Lanzando Weston..."
+# 2. Iniciar Weston en modo headless
+echo "🖥️  Lanzando Weston (headless)..."
 unset WAYLAND_DISPLAY
-export DISPLAY=:0
+unset DISPLAY
 
 # Buscar weston.ini robustamente
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
@@ -30,41 +32,91 @@ if [ ! -f "$WESTON_CONFIG" ]; then
     WESTON_CONFIG="$SCRIPT_DIR/weston.ini"
 fi
 
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+WESTON_SOCKET="$RUNTIME_DIR/wayland-1"
+
 echo "📝 Usando config: $WESTON_CONFIG"
-# Iniciar Weston con config para evitar bloqueo usando ruta absoluta
-weston --config="$WESTON_CONFIG" --width=450 --height=820 &
+weston --backend=headless --socket=wayland-1 \
+       --config="$WESTON_CONFIG" --width=450 --height=820 &
 WESTON_PID=$!
 
-echo "⏳ Esperando a que Weston aparezca..."
-timeout 15s bash -c 'until xdotool search --onlyvisible --class "weston"; do sleep 0.5; done'
-
-echo "🪄 Dockerizando Weston al Tray..."
-# Esperamos a que la ventana exista realmente
-timeout 20s bash -c 'until xdotool search --class "weston"; do sleep 0.5; done'
-sleep 3
-
-# Capturar ID
-WID=$(xdotool search --class "weston" | head -n 1)
-
-if [ -n "$WID" ]; then
-    echo "🪄 Dockerizando Weston ID: $WID"
-    kdocker -w "$WID" -q -i /usr/share/icons/breeze-dark/status/32/rotation-locked-portrait.svg &
+echo "⏳ Esperando socket Wayland ($WESTON_SOCKET)..."
+if timeout 15s bash -c "until [ -S '$WESTON_SOCKET' ]; do sleep 0.5; done"; then
+    echo "✅ Weston headless listo (PID $WESTON_PID)."
 else
-    echo "⚠️ No se encontró Weston para dockerizar. Se queda visible."
+    echo "⚠️ Headless no creó el socket. Reintentando con backend X11..."
+    kill "$WESTON_PID" 2>/dev/null
+    pkill -9 -f 'weston.*backend=headless' 2>/dev/null
+    sleep 1
+    weston --socket=wayland-1 --config="$WESTON_CONFIG" --width=450 --height=820 &
+    WESTON_PID=$!
+    if ! timeout 15s bash -c "until [ -S '$WESTON_SOCKET' ]; do sleep 0.5; done"; then
+        echo "❌ No se pudo iniciar Weston. Abortando."
+        exit 1
+    fi
+    # Ocultar al tray solo si las herramientas están disponibles.
+    if command -v xdotool >/dev/null && command -v kdocker >/dev/null; then
+        WID=$(xdotool search --class "weston" | head -n 1)
+        if [ -n "$WID" ]; then
+            echo "🪄 Dockerizando Weston ID: $WID"
+            kdocker -w "$WID" -q -i /usr/share/icons/breeze-dark/status/32/rotation-locked-portrait.svg &
+        fi
+    fi
 fi
 
-# 3. Iniciar WayDroid
+# 3. Iniciar WayDroid y comprobar que arrancó de verdad
 export WAYLAND_DISPLAY=wayland-1
-echo "🧠 Iniciando Interfaz Gráfica WayDroid (Background)..."
-waydroid show-full-ui &
 
-echo "⏳ Esperando 15s para carga de sistema..."
-sleep 15
+WAYDROID_IP=$(timeout 5 waydroid status 2>/dev/null | sed -n 's/.*IP address: \([0-9.]*\).*/\1/p' | head -n 1)
+WAYDROID_IP="${WAYDROID_IP:-192.168.240.112}"
 
-# 4. Conectar ADB
-echo "🔌 Conectando ADB..."
-timeout 5 adb connect 192.168.240.112:5555
-timeout 2 adb devices
+start_waydroid_ui() {
+    echo "🧠 Iniciando Interfaz Gráfica WayDroid (Background)..."
+    waydroid show-full-ui &
+    echo "⏳ Esperando 15s para carga de sistema..."
+    sleep 15
+    local detected
+    detected=$(timeout 5 waydroid status 2>/dev/null | sed -n 's/.*IP address: \([0-9.]*\).*/\1/p' | head -n 1)
+    if [ -n "$detected" ]; then
+        WAYDROID_IP="$detected"
+    fi
+    timeout 5 adb connect "${WAYDROID_IP}:5555" >/dev/null 2>&1 || true
+    local booted
+    booted=$(adb -s "${WAYDROID_IP}:5555" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+    [ "$booted" = "1" ]
+}
+
+if ! start_waydroid_ui; then
+    echo "⚠️ Waydroid no completó el arranque con Weston headless."
+    echo "🔁 Reintentando con backend X11 (oculto al tray si es posible)..."
+    waydroid session stop 2>/dev/null
+    pkill -9 -f waydroid 2>/dev/null
+    pkill -9 -f weston 2>/dev/null
+    rm -rf /run/user/$(id -u)/waydroid* 2>/dev/null
+    sleep 3
+    weston --socket=wayland-1 --config="$WESTON_CONFIG" --width=450 --height=820 &
+    WESTON_PID=$!
+    if ! timeout 15s bash -c "until [ -S '$WESTON_SOCKET' ]; do sleep 0.5; done"; then
+        echo "❌ Weston X11 tampoco creó el socket. Abortando."
+        exit 1
+    fi
+    if command -v xdotool >/dev/null && command -v kdocker >/dev/null; then
+        WID=$(xdotool search --class "weston" | head -n 1)
+        if [ -n "$WID" ]; then
+            echo "🪄 Dockerizando Weston ID: $WID"
+            kdocker -w "$WID" -q -i /usr/share/icons/breeze-dark/status/32/rotation-locked-portrait.svg &
+        fi
+    fi
+    if ! start_waydroid_ui; then
+        echo "❌ Waydroid no respondió tampoco con X11. Abortando."
+        exit 1
+    fi
+fi
+
+# 4. Evitar que Android apague el display (mantiene el stream vivo)
+adb -s "${WAYDROID_IP}:5555" shell svc power stayon true 2>/dev/null
+adb -s "${WAYDROID_IP}:5555" shell settings put system screen_off_timeout 2147483647 2>/dev/null
 
 echo "✅ INFRAESTRUCTURA GRÁFICA LISTA."
 echo "Weston PID: $WESTON_PID"
+echo "Waydroid: $WAYDROID_IP:5555"
