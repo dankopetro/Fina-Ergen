@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.15
+  <br>Fina Ergen v3.6.16
 </h1>
 
 <p align="center">
@@ -21,6 +21,11 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.16 (Fina sí pregunta por voz si cierra el panel del timbre)
+
+- **Causa raíz corregida (422):** la UI publicaba el estado del panel con un POST que FastAPI rechazaba (`status` era obligatorio y no se enviaba), así que `doorbell_panel_open` quedaba siempre en `false`: Fina nunca preguntaba por voz al terminar la llamada y el comando *"cerrá la ventana del timbre"* respondía que no estaba abierta, aunque se veía en pantalla. Ahora `status` es opcional en `StateUpdate`.
+- **"No, dejar" en pantalla también vale para el timeout:** el panel ahora comunica `doorbell_close_declined` y el cierre automático a los 20 s lo respeta (igual que si ya se cerró tocando Sí/COLGAR).
 
 ## 🆕 Novedades v3.6.15 (Voz al timbre y cierre del panel con pregunta)
 

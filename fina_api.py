@@ -251,11 +251,15 @@ class Settings(BaseModel):
     tv_apps: Dict[str, str]
 
 class StateUpdate(BaseModel):
-    status: str 
+    # Opcional a propósito: la UI publica POSTs parciales (p. ej. solo
+    # doorbell_panel_open) y un `status` requerido los rechazaba con 422,
+    # dejando el estado del panel siempre en False (bug 2026-12-13).
+    status: Optional[str] = None
     intensity: float = 0.0
-    process: Optional[str] = None 
+    process: Optional[str] = None
     temp: Optional[str] = None
     doorbell_panel_open: Optional[bool] = None
+    doorbell_close_declined: Optional[bool] = None
 
     model_config = {"extra": "allow"}
 
@@ -267,7 +271,8 @@ current_fina_state = {
     "process": utils.i18n("ui_system_ready", "SISTEMA LISTO"),
     "temp": "--°C",
     "pending_command": None,  # Nuevo: para comandos que la UI debe ejecutar
-    "doorbell_panel_open": False  # Panel del timbre abierto en la UI (lo publica App.vue)
+    "doorbell_panel_open": False,  # Panel del timbre abierto en la UI (lo publica App.vue)
+    "doorbell_close_declined": False  # Usuario tocó "No, dejar" en el panel: no auto-cerrar por timeout
 }
 
 scan_state = {"active": False, "progress": 0, "last_result": {}}
@@ -337,7 +342,10 @@ async def get_fina_state():
 async def get_doorbell_panel_state():
     # OJO: no reutilizar GET /api/state acá: ese endpoint limpia
     # pending_command, y consumiría un doorbell-ring destinado a la UI.
-    return {"doorbell_panel_open": bool(current_fina_state.get("doorbell_panel_open", False))}
+    return {
+        "doorbell_panel_open": bool(current_fina_state.get("doorbell_panel_open", False)),
+        "doorbell_close_declined": bool(current_fina_state.get("doorbell_close_declined", False)),
+    }
 
 @app.post("/api/state")
 async def update_fina_state(state: StateUpdate):
@@ -453,7 +461,7 @@ async def get_system_info():
         "project_root": PROJECT_ROOT,
         "config_dir": CONFIG_DIR,
         "sys_lang": utils.get_sys_lang(),
-        "version": "3.6.15"
+        "version": "3.6.16"
     }
 
 @app.get("/api/system/stats")

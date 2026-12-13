@@ -1,5 +1,6 @@
 import sys
 import os
+from typing import Any, Dict, Optional
 
 # -------------------------------------------------------------
 # FORZAR CARGA LOCAL Y VENV DEL USUARIO (AppImage/DEB Fix)
@@ -155,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.15 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.16 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -202,13 +203,19 @@ def _clear_doorbell_close_pending() -> None:
         _doorbell_close_pending_until = 0.0
 
 
-def _doorbell_panel_is_open() -> bool:
-    """Consulta el estado del panel sin consumir pending_command de la UI."""
+def _doorbell_panel_state() -> Dict[str, Any]:
+    """Estado del panel del timbre sin consumir pending_command de la UI."""
     try:
         r = requests.get("http://127.0.0.1:18000/api/doorbell-panel-state", timeout=1.5)
-        return bool(r.json().get("doorbell_panel_open"))
+        data = r.json()
+        return data if isinstance(data, dict) else {}
     except Exception:
-        return False
+        return {}
+
+
+def _doorbell_panel_is_open() -> bool:
+    """Consulta el estado del panel sin consumir pending_command de la UI."""
+    return bool(_doorbell_panel_state().get("doorbell_panel_open"))
 
 
 def _close_doorbell_window(announce: bool = True) -> None:
@@ -223,6 +230,15 @@ def _doorbell_close_timeout(token: float) -> None:
         if _doorbell_close_pending_until != token:
             return
         _doorbell_close_pending_until = 0.0
+    # Re-chequeo al vencer: el usuario pudo tocar "No, dejar" en pantalla
+    # (declined) o cerrar el panel por click (ya no está abierto).
+    state: Dict[str, Any] = _doorbell_panel_state()
+    if state.get("doorbell_close_declined"):
+        logger.info("🚪 El usuario rechazó el cierre en pantalla: el panel queda abierto.")
+        return
+    if not state.get("doorbell_panel_open"):
+        logger.info("🚪 El panel ya estaba cerrado al vencer el timeout: no se cierra nada.")
+        return
     logger.info("🚪 Sin respuesta a la pregunta del panel del timbre: cerrando automáticamente.")
     _close_doorbell_window(announce=True)
 
@@ -231,7 +247,9 @@ def _on_doorbell_hangup_event(payload=None) -> None:
     """Listener de doorbell-hangup: pregunta si cerrar el panel (si está abierto)."""
     global _doorbell_close_pending_until, _doorbell_close_timer
     if not _doorbell_panel_is_open():
+        logger.info("🚪 doorbell-hangup: panel del timbre cerrado, no se pregunta.")
         return
+    logger.info("🚪 doorbell-hangup: panel del timbre abierto, preguntando por voz si se cierra.")
     speak("La llamada terminó. ¿Cierro la ventana del timbre?")
     token: float = time.time() + _DOORBELL_CLOSE_TIMEOUT_S
     with _doorbell_close_lock:
@@ -412,7 +430,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.15"
+FINA_VERSION = "Fina Ergen v 3.6.16"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -1148,7 +1166,9 @@ async def main():
             elif intent == "close_doorbell_window":
                 # Solo la ventana de la UI: NO cuelga la llamada (para eso está hangup_doorbell)
                 _clear_doorbell_close_pending()
-                if _doorbell_panel_is_open():
+                panel_open: bool = _doorbell_panel_is_open()
+                logger.info(f"🚪 Comando cerrar ventana del timbre: panel_open={panel_open}")
+                if panel_open:
                     _close_doorbell_window(announce=True)
                 else:
                     speak("La ventana del timbre no está abierta.", selected_voice_model)

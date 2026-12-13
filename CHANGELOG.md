@@ -10,6 +10,15 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.16] - 2026-12-13 (La pregunta de cierre del panel sí se escucha)
+
+### 🐛 Causa raíz: 422 al publicar el estado del panel
+- **`fina_api.py`:** `StateUpdate.status` pasa a opcional. La UI posteaba `{doorbell_panel_open}` sin `status` → FastAPI respondía 422 y el estado nunca se guardaba: el cerebro creía el panel siempre cerrado, no preguntaba por voz al colgar y el comando de cierre respondía "no está abierta" con el panel visible. Evidencia: dos `POST /api/state 422` en `api_services.log` en los instantes de apertura/cierre.
+- **Circuito "No, dejar":** nuevo campo `doorbell_close_declined` (UI → API → cerebro). El botón No en pantalla lo marca y el timeout de 20 s ya no cierra lo rechazado; si el panel ya se cerró por click, el timeout tampoco hace nada.
+- **`main.py`:** logs de diagnóstico del flujo (estado consultado al colgar y al ejecutar el comando de cierre).
+
+---
+
 ## [v3.6.15] - 2026-12-13 (Voz al timbre y cierre del panel con pregunta)
 
 ### 🔔 Voz al visitante (requiere plugin Doorbell M8 3.5.21)

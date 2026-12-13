@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.15`)
+# AGENTS.md — Fina Ergen (`v3.6.16`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -15,7 +15,12 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.15` — 2026-12-13)
+## Cambios Recientes (`v3.6.16` — 2026-12-13)
+
+### `v3.6.16` — La pregunta de cierre del panel sí se escucha (2026-12-13)
+- **Causa raíz (422):** `App.vue` posteaba `{doorbell_panel_open}` sin `status`, obligatorio en `StateUpdate` → 422 → el estado quedaba siempre `false`: `main.py` no preguntaba por voz al colgar y `close_doorbell_window` decía "no está abierta" con el panel en pantalla. Fix: `status: Optional[str] = None` en `fina_api.py`.
+- **Nuevo `doorbell_close_declined`:** el botón "No, dejar" lo publica; el timer de 20 s en `main.py` lo respeta (tampoco actúa si el panel ya se cerró por click). Logs del flujo en la sesión.
+- Verificado en vivo 12:46: la voz al visitante (3.5.21) y la barra Sí/No ya funcionaban; solo faltaba la sincronización de estado.
 
 ### `v3.6.15` — Voz al timbre y cierre del panel con pregunta (2026-12-13)
 - **Plugin Doorbell M8 3.5.21** (Market): saludo sintetizado con Piper directo antes del PTT y reproducido bloqueante con `paplay --device=FinaVoice` (con `LD_LIBRARY_PATH`/`espeak-data` bundleados como en `utils.py`); `route_virtual_mic` con reintentos + fallback a fuente por defecto restaurable. Sin esto el visitante no escuchaba a Fina (PTT soltado antes de que `utils.speak` importara; `aplay` ignora el sink virtual).

@@ -218,7 +218,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.15 (13/12/2026 12:36)";
+const version = "Fina Ergen v 3.6.16 (13/12/2026 12:57)";
 const buildDate = "Sáb 12 Dic 2026 14:12";
 
 const showOptInModal = ref(false);
@@ -1727,12 +1727,19 @@ const weatherIcon = computed(() => {
             });
     };
 
-const reportDoorbellPanelState = (open) => {
+const reportDoorbellPanelState = (open, declined = false) => {
     fetch("http://127.0.0.1:18000/api/state", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ doorbell_panel_open: !!open }),
+        body: JSON.stringify({ doorbell_panel_open: !!open, doorbell_close_declined: !!declined }),
     }).catch(() => { });
+};
+
+const declineDoorbellClose = () => {
+    // El usuario rechazó el cierre en pantalla: avisar al cerebro para que
+    // el timeout de 20 s no cierre el panel igual.
+    doorbellEnded.value = false;
+    reportDoorbellPanelState(true, true);
 };
 
 const onDoorbellCallEnded = () => {
@@ -5414,7 +5421,7 @@ const selectFolder = async (settingKey) => {
                             <div class="flex gap-2 shrink-0">
                                 <button @click="closeDoorbellPanel"
                                     class="px-4 py-2 rounded-xl bg-cyan-500 text-[#020617] text-[11px] font-black uppercase transition-all active:scale-95">Sí, cerrar</button>
-                                <button @click="doorbellEnded = false"
+                                <button @click="declineDoorbellClose"
                                     class="px-4 py-2 rounded-xl bg-slate-700 text-white text-[11px] font-black uppercase transition-all active:scale-95">No, dejar</button>
                             </div>
                         </div>
