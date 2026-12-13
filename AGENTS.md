@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.14`)
+# AGENTS.md — Fina Ergen (`v3.6.15`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -15,7 +15,13 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.14` — 2026-12-13)
+## Cambios Recientes (`v3.6.15` — 2026-12-13)
+
+### `v3.6.15` — Voz al timbre y cierre del panel con pregunta (2026-12-13)
+- **Plugin Doorbell M8 3.5.21** (Market): saludo sintetizado con Piper directo antes del PTT y reproducido bloqueante con `paplay --device=FinaVoice` (con `LD_LIBRARY_PATH`/`espeak-data` bundleados como en `utils.py`); `route_virtual_mic` con reintentos + fallback a fuente por defecto restaurable. Sin esto el visitante no escuchaba a Fina (PTT soltado antes de que `utils.speak` importara; `aplay` ignora el sink virtual).
+- **`main.py`:** listener `doorbell-hangup` que pregunta "¿Cierro la ventana del timbre?" (pendiente 20 s: sí cierra, no deja abierta, silencio cierra sola); consumo de respuesta por texto normalizado en wake-word loop y conversation loop; intent `close_doorbell_window` que cierra **solo la ventana**.
+- **`fina_api.py`:** `doorbell_panel_open` en el estado + `GET /api/doorbell-panel-state` (no consume `pending_command`).
+- **`src/App.vue`:** rama `doorbell-hangup` en polling (causa raíz del panel que quedaba abierto), `doorbell-close-window` en ambos canales, barra Sí/No tras colgar y reporte de `doorbell_panel_open` al abrir/cerrar. Intents en `intents-es.json`/`intents-en.json`.
 
 ### `v3.6.14` — Panel del timbre confiable y arranque no destructivo (2026-12-13)
 - **`src/App.vue`:** `openDoorbellPanel()`/`closeDoorbellPanel()` centralizados para ambos caminos de `doorbell-ring`; el panel fija `streamUrl` a los 900 ms (reintento `--trigger` a los 2500 ms) y libera el stream al colgar. Fin del overlay trabado en "Iniciando Enlace...".

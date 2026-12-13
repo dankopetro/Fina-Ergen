@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.14
+  <br>Fina Ergen v3.6.15
 </h1>
 
 <p align="center">
@@ -21,6 +21,12 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.15 (Voz al timbre y cierre del panel con pregunta)
+
+- **Fina le habla al visitante y se escucha:** el saludo se sintetiza con Piper directo *antes* de presionar el PTT y se reproduce bloqueante al sink virtual `FinaVoice` con el botón presionado (antes el PTT se soltaba antes de que `utils.speak` terminara de importar y sonaba por `aplay`, fuera del micrófono virtual). Requiere **plugin Doorbell M8 3.5.21**.
+- **Al terminar la llamada, Fina pregunta:** *"La llamada terminó. ¿Cierro la ventana del timbre?"* — por voz y con botones **Sí/No** en el propio panel. Decir **sí** (o **"cierra ventana del timbre"**) cierra solo la ventana; **no** la deja abierta; **sin respuesta en 20 s se cierra sola**. El botón COLGAR/CERRAR sigue cerrando al instante.
+- **Causa raíz del panel que no se cerraba:** faltaba la rama `doorbell-hangup` en el polling de la UI y el listener del evento en `main.py`; ahora ambos canales (polling + `brain-event`) manejan fin de llamada y cierre de ventana, y la UI publica `doorbell_panel_open` en `/api/state`.
 
 ## 🆕 Novedades v3.6.14 (Panel del timbre confiable y arranque no destructivo)
 

@@ -198,6 +198,7 @@ const activeTab = ref("dashboard");
 const audioIntensity = ref(0.2);
 const speechAnimationInterval = ref(null);
 const showDoorbell = ref(false);
+const doorbellEnded = ref(false); // llamada terminada con el panel abierto: mostrar la pregunta de cierre
 const streamUrl = ref("");
 const streamKey = ref(0);
 const streamRetries = ref(0);
@@ -217,7 +218,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.14 (13/12/2026 12:06)";
+const version = "Fina Ergen v 3.6.15 (13/12/2026 12:36)";
 const buildDate = "Sáb 12 Dic 2026 14:12";
 
 const showOptInModal = ref(false);
@@ -1726,11 +1727,27 @@ const weatherIcon = computed(() => {
             });
     };
 
+const reportDoorbellPanelState = (open) => {
+    fetch("http://127.0.0.1:18000/api/state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ doorbell_panel_open: !!open }),
+    }).catch(() => { });
+};
+
+const onDoorbellCallEnded = () => {
+    // La llamada terminó: NO cerrar directo. Fina pregunta por voz si se
+    // cierra la ventana; acá se muestra la misma pregunta con botones.
+    if (showDoorbell.value) doorbellEnded.value = true;
+};
+
 // Panel del timbre: un único punto de entrada para el toque real y el sondeo,
 // así el video siempre arranca (antes quedaba en "Iniciando Enlace...").
 let doorbellStreamTimer = null;
 const openDoorbellPanel = () => {
     showDoorbell.value = true;
+    doorbellEnded.value = false;
+    reportDoorbellPanelState(true);
     streamRetries.value = 0;
     finaState.value.process = t("proc_answering_door", "Atendiendo Timbre");
     invoke('start_streamer')
@@ -1763,6 +1780,8 @@ const openDoorbellPanel = () => {
 
 const closeDoorbellPanel = () => {
     showDoorbell.value = false;
+    doorbellEnded.value = false;
+    reportDoorbellPanelState(false);
     streamUrl.value = "";
     streamRetries.value = 0;
     if (doorbellStreamTimer) {
@@ -2656,6 +2675,12 @@ onMounted(() => {
                 if (cmd.name === 'doorbell-ring') {
                     openDoorbellPanel();
                 }
+                if (cmd.name === 'doorbell-hangup') {
+                    onDoorbellCallEnded();
+                }
+                if (cmd.name === 'doorbell-close-window') {
+                    closeDoorbellPanel();
+                }
             }
             window.pollErrors = 0;
         } catch (e) {
@@ -2719,6 +2744,8 @@ onMounted(() => {
             } else if (data.name === 'doorbell-ring' || (data.type === 'event' && data.name === 'doorbell-ring')) {
                 openDoorbellPanel();
             } else if (data.name === 'doorbell-hangup' || (data.type === 'event' && data.name === 'doorbell-hangup')) {
+                onDoorbellCallEnded();
+            } else if (data.name === 'doorbell-close-window' || (data.type === 'event' && data.name === 'doorbell-close-window')) {
                 closeDoorbellPanel();
             }
         } catch (e) { console.error("Event error:", e); }
@@ -5378,6 +5405,18 @@ const selectFolder = async (settingKey) => {
                                 class="px-6 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-2xl text-[11px] font-black uppercase transition-all shadow-xl border border-white/5 active:scale-95 leading-none">
                                 COLGAR / CERRAR
                             </button>
+                        </div>
+
+                        <!-- PREGUNTA DE CIERRE TRAS COLGAR (Fina también la hace por voz) -->
+                        <div v-if="doorbellEnded"
+                            class="w-full max-w-[420px] flex items-center justify-between gap-3 mb-4 px-4 py-3 rounded-2xl bg-slate-900/90 border border-cyan-500/40 shadow-xl animate-in fade-in">
+                            <span class="text-[11px] font-black text-white uppercase tracking-wider leading-tight">La llamada terminó.<br>¿Cierro esta ventana?</span>
+                            <div class="flex gap-2 shrink-0">
+                                <button @click="closeDoorbellPanel"
+                                    class="px-4 py-2 rounded-xl bg-cyan-500 text-[#020617] text-[11px] font-black uppercase transition-all active:scale-95">Sí, cerrar</button>
+                                <button @click="doorbellEnded = false"
+                                    class="px-4 py-2 rounded-xl bg-slate-700 text-white text-[11px] font-black uppercase transition-all active:scale-95">No, dejar</button>
+                            </div>
                         </div>
 
                         <!-- VIDEO ENTERO (SIN ESPACIOS VACÍOS - FULL FILL) -->

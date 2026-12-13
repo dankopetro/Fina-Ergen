@@ -141,6 +141,16 @@
     "cuelga el teléfono",
     "corta"
   ],
+  "close_doorbell_window": [
+    "cierra la ventana del timbre",
+    "cerrá la ventana del timbre",
+    "cerra la ventana del timbre",
+    "cierra ventana del timbre",
+    "cerrar la ventana del timbre",
+    "cierra el panel del timbre",
+    "cerrá el panel del timbre",
+    "quita la ventana del timbre"
+  ],
   "play_music": [
     "¿Puedes reproducir música?",
     "iniciar música",

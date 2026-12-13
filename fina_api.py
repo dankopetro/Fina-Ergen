@@ -255,6 +255,7 @@ class StateUpdate(BaseModel):
     intensity: float = 0.0
     process: Optional[str] = None 
     temp: Optional[str] = None
+    doorbell_panel_open: Optional[bool] = None
 
     model_config = {"extra": "allow"}
 
@@ -265,7 +266,8 @@ current_fina_state = {
     "intensity": 0.0, 
     "process": utils.i18n("ui_system_ready", "SISTEMA LISTO"),
     "temp": "--°C",
-    "pending_command": None  # Nuevo: para comandos que la UI debe ejecutar
+    "pending_command": None,  # Nuevo: para comandos que la UI debe ejecutar
+    "doorbell_panel_open": False  # Panel del timbre abierto en la UI (lo publica App.vue)
 }
 
 scan_state = {"active": False, "progress": 0, "last_result": {}}
@@ -330,6 +332,12 @@ async def get_fina_state():
     state_to_return = current_fina_state.copy()
     current_fina_state["pending_command"] = None
     return state_to_return
+
+@app.get("/api/doorbell-panel-state")
+async def get_doorbell_panel_state():
+    # OJO: no reutilizar GET /api/state acá: ese endpoint limpia
+    # pending_command, y consumiría un doorbell-ring destinado a la UI.
+    return {"doorbell_panel_open": bool(current_fina_state.get("doorbell_panel_open", False))}
 
 @app.post("/api/state")
 async def update_fina_state(state: StateUpdate):
@@ -445,7 +453,7 @@ async def get_system_info():
         "project_root": PROJECT_ROOT,
         "config_dir": CONFIG_DIR,
         "sys_lang": utils.get_sys_lang(),
-        "version": "3.6.14"
+        "version": "3.6.15"
     }
 
 @app.get("/api/system/stats")

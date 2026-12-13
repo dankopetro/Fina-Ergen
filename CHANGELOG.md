@@ -10,6 +10,19 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.15] - 2026-12-13 (Voz al timbre y cierre del panel con pregunta)
+
+### 🔔 Voz al visitante (requiere plugin Doorbell M8 3.5.21)
+- La síntesis del saludo se hace con Piper directo antes del PTT y la reproducción es bloqueante vía `paplay --device=FinaVoice` con el PTT presionado. Antes: `utils.speak` era asíncrono (Popen sin espera, ~4,5 s de import) y reproducía con `aplay`, que ignora el sink virtual — el visitante no escuchaba nada. Detalle en el README del plugin.
+
+### 🪟 Pantalla del timbre: cierre con pregunta
+- **`main.py`:** listener `doorbell-hangup` registrado (antes no existía). Si el panel está abierto, Fina pregunta por voz "La llamada terminó. ¿Cierro la ventana del timbre?" y deja confirmación pendiente 20 s: **sí** cierra, **no** deja abierto, **sin respuesta cierra sola** anunciándolo. Las respuestas se resuelven por texto en ambos bucles de escucha (sin wake word).
+- **Intent nuevo `close_doorbell_window`** (`intents-es.json`/`intents-en.json`): *"cierra/cerrá la ventana del timbre"* cierra **solo la ventana** (no cuelga la llamada; para eso sigue `hangup_doorbell`).
+- **`fina_api.py`:** campo `doorbell_panel_open` en el estado + endpoint `GET /api/doorbell-panel-state` (sin consumir `pending_command`, a diferencia de `/api/state`).
+- **`src/App.vue`:** rama `doorbell-hangup` en el Command Bridge por polling (ausente: el panel nunca se cerraba por eventos), manejo en `brain-event`, comando `doorbell-close-window`, barra de pregunta Sí/No sobre el video y publicación de `doorbell_panel_open` al abrir/cerrar.
+
+---
+
 ## [v3.6.14] - 2026-12-13 (Panel del timbre confiable y arranque no destructivo)
 
 ### 📺 Panel del timbre (UI)
