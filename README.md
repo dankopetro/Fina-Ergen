@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.17
+  <br>Fina Ergen v3.6.18
 </h1>
 
 <p align="center">
@@ -21,6 +21,11 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.18 (La pregunta se hace una sola vez, a los ~14 s)
+
+- **Dedupe de la pregunta de cierre:** el evento `doorbell-hangup` llega por dos caminos (stdout del monitor y watcher por API) casi a la vez, y como `speak()` bloquea unos segundos, la reserva anti-duplicado se hacía tarde y Fina repetía la pregunta. Ahora la reserva se toma *antes* de hablar (con ventana de 10 s desde la última pregunta).
+- **Ritmo recortado (plugin Doorbell M8 3.5.24):** escucha tras el saludo 3 s y overhead post-colgar mínimo; la pregunta por voz llega a los ~14 s del tap de atender.
 
 ## 🆕 Novedades v3.6.17 (La pregunta de cierre se escucha siempre, y la frase llega completa)
 

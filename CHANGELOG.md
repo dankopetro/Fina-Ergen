@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.18] - 2026-12-13 (La pregunta, una sola vez y a los ~14 s)
+
+### 🐛 Pregunta de cierre repetida dos veces seguidas
+- **`main.py`:** la reserva de la pregunta (`_doorbell_close_pending_until`) se toma *antes* de llamar a `speak()` y se suma una ventana de 10 s desde la última pregunta (`_doorbell_last_ask_ts`). Causa: `speak()` bloquea ~3 s (cola de voz), así que la segunda llegada del evento (watcher API, ~1 s después) no veía reserva alguna y repetía la pregunta.
+- **Plugin Doorbell M8 3.5.24:** escucha post-saludo 6→3 s, asentamiento del micrófono 0,9→0,7 s, chequeo ANR post-colgar con timeout de 2 s y `wait_for_call_end` acotado a 2,5 s.
+
+---
+
 ## [v3.6.17] - 2026-12-13 (La pregunta de cierre se escucha siempre)
 
 ### 🐛 Evento de cierre perdido si el monitor no era hijo de plugin_manager

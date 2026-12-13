@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.17 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.18 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -194,6 +194,7 @@ def speak(text, model=None, sink=None, wait=True):
 _doorbell_close_lock = threading.Lock()
 _doorbell_close_pending_until: float = 0.0
 _doorbell_close_timer = None
+_doorbell_last_ask_ts: float = 0.0
 _DOORBELL_CLOSE_TIMEOUT_S: float = 20.0
 
 
@@ -262,21 +263,25 @@ def _doorbell_close_timeout(token: float) -> None:
 
 def _on_doorbell_hangup_event(payload=None) -> None:
     """Listener de doorbell-hangup: pregunta si cerrar el panel (si está abierto)."""
-    global _doorbell_close_pending_until, _doorbell_close_timer
-    # Dedupe: el evento puede llegar por stdout (plugin_manager) y por el
-    # watcher de la API; si ya se preguntó, no repetir.
+    global _doorbell_close_pending_until, _doorbell_close_timer, _doorbell_last_ask_ts
+    # Dedupe y RESERVA antes de hablar: el evento puede llegar por stdout y
+    # por el watcher casi a la vez, y speak() bloquea segundos — si la
+    # reserva fuera después de hablar, la segunda llegada no vería nada
+    # pendiente y Fina repetiría la pregunta (real 2026-12-13).
+    now_ts: float = time.time()
     with _doorbell_close_lock:
-        if _doorbell_close_pending_until > time.time():
+        if _doorbell_close_pending_until > now_ts or (now_ts - _doorbell_last_ask_ts) < 10:
             logger.info("🚪 doorbell-hangup duplicado (ya se preguntó): se ignora.")
             return
+        token: float = now_ts + _DOORBELL_CLOSE_TIMEOUT_S
+        _doorbell_close_pending_until = token
+        _doorbell_last_ask_ts = now_ts
     if not _doorbell_panel_is_open():
         logger.info("🚪 doorbell-hangup: panel del timbre cerrado, no se pregunta.")
+        _clear_doorbell_close_pending()
         return
     logger.info("🚪 doorbell-hangup: panel del timbre abierto, preguntando por voz si se cierra.")
-    speak("La llamada terminó. ¿Cierro la ventana del timbre?")
-    token: float = time.time() + _DOORBELL_CLOSE_TIMEOUT_S
     with _doorbell_close_lock:
-        _doorbell_close_pending_until = token
         if _doorbell_close_timer is not None:
             _doorbell_close_timer.cancel()
         _doorbell_close_timer = threading.Timer(
@@ -284,6 +289,7 @@ def _on_doorbell_hangup_event(payload=None) -> None:
         )
         _doorbell_close_timer.daemon = True
         _doorbell_close_timer.start()
+    speak("La llamada terminó. ¿Cierro la ventana del timbre?")
 
 
 def _norm_doorbell_answer(text: str) -> str:
@@ -453,7 +459,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.17"
+FINA_VERSION = "Fina Ergen v 3.6.18"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 

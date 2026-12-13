@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.17`)
+# AGENTS.md — Fina Ergen (`v3.6.18`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -15,7 +15,11 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.17` — 2026-12-13)
+## Cambios Recientes (`v3.6.18` — 2026-12-13)
+
+### `v3.6.18` — La pregunta, una sola vez y a los ~14 s (2026-12-13)
+- **`main.py`:** `_on_doorbell_hangup_event` reserva la pregunta *antes* de hablar (token + timer) y agrega ventana de 10 s desde la última (`_doorbell_last_ask_ts`). Sin esto, `speak()` bloqueante dejaba pasar la segunda llegada (stdout + watcher) y Fina repetía "¿Cierro la ventana del timbre?" dos veces seguidas.
+- **Plugin Doorbell M8 3.5.24:** escucha 3 s, asentamiento 0,7 s, post-chequeo ANR timeout 2 s, `wait_for_call_end` 2,5 s. Objetivo medible: pregunta a los ~14 s del tap de atender.
 
 ### `v3.6.17` — La pregunta de cierre se escucha siempre (2026-12-13)
 - **Watcher por API (`main.py`+`fina_api.py`):** contadores `doorbell_ring_seq`/`doorbell_hangup_seq` en `queue_command` (expuestos en `/api/doorbell-panel-state`); un hilo en `main()` los sondea cada 1 s y deriva a `plugin_integration._handle_plugin_event`. Sin esto, con el monitor lanzado a mano (stdout a archivo) el `doorbell-hangup` nunca llegaba y Fina no preguntaba por voz (real 13:26). Dedupe en `_on_doorbell_hangup_event`.
