@@ -5,16 +5,16 @@
 fn kill_children() {
     use std::process::Command;
     println!("[RUST] Matando procesos hijos...");
-    let _ = Command::new("pkill").args(&["-9", "-f", "weston --socket=wayland-1"]).output();
-    let _ = Command::new("pkill").args(&["-9", "-f", "streamer.py"]).output();
-    let _ = Command::new("pkill").args(&["-9", "-f", "monitor.py"]).output();
-    let _ = Command::new("pkill").args(&["-9", "-f", "fina_api.py"]).output();
-    let _ = Command::new("pkill").args(&["-9", "-f", "main.py"]).output(); 
-    let _ = Command::new("pkill").args(&["-9", "-f", "mobile_hub.py"]).output();
-    let _ = Command::new("pkill").args(&["-9", "-f", "network_scan.py"]).output();
-    let _ = Command::new("pkill").args(&["-9", "-f", "monitor_ergen.py"]).output();
-    let _ = Command::new("pkill").args(&["-9", "-f", "doorbell_final_app.py"]).output();
-    let _ = Command::new("pkill").args(&["-9", "-f", "kdocker"]).output();
+    let _ = Command::new("pkill").args(&["-9", "-f", "[w]eston --socket=wayland-1"]).output();
+    let _ = Command::new("pkill").args(&["-9", "-f", "[s]treamer.py"]).output();
+    let _ = Command::new("pkill").args(&["-9", "-f", "[m]onitor.py"]).output();
+    let _ = Command::new("pkill").args(&["-9", "-f", "[f]ina_api.py"]).output();
+    let _ = Command::new("pkill").args(&["-9", "-f", "[m]ain.py"]).output(); 
+    let _ = Command::new("pkill").args(&["-9", "-f", "[m]obile_hub.py"]).output();
+    let _ = Command::new("pkill").args(&["-9", "-f", "[n]etwork_scan.py"]).output();
+    let _ = Command::new("pkill").args(&["-9", "-f", "[m]onitor_ergen.py"]).output();
+    let _ = Command::new("pkill").args(&["-9", "-f", "[d]oorbell_final_app.py"]).output();
+    let _ = Command::new("pkill").args(&["-9", "-f", "[k]docker"]).output();
     let _ = Command::new("pkill").args(&["-9", "piper"]).output();
     let _ = Command::new("pkill").args(&["-9", "aplay"]).output();
     let _ = Command::new("waydroid").args(&["session", "stop"]).output();

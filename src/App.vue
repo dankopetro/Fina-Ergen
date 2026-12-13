@@ -1726,6 +1726,52 @@ const weatherIcon = computed(() => {
             });
     };
 
+// Panel del timbre: un único punto de entrada para el toque real y el sondeo,
+// así el video siempre arranca (antes quedaba en "Iniciando Enlace...").
+let doorbellStreamTimer = null;
+const openDoorbellPanel = () => {
+    showDoorbell.value = true;
+    streamRetries.value = 0;
+    finaState.value.process = t("proc_answering_door", "Atendiendo Timbre");
+    invoke('start_streamer')
+        .then(() => {
+            if (doorbellStreamTimer) clearTimeout(doorbellStreamTimer);
+            doorbellStreamTimer = setTimeout(() => {
+                streamKey.value = Date.now();
+                streamUrl.value = "http://127.0.0.1:8555/stream.mjpg?t=" + Date.now();
+            }, 900);
+        })
+        .catch((err) => {
+            console.error("Streamer:", err);
+            // Se reintenta con el trigger del monitor (despierta Android).
+            invoke("spawn_shell_command", {
+                command: `
+                CONFIG_NEW="$HOME/.config/Fina/plugins/Doorbells/Tuya/M8/monitor_ergen.py"
+                MARKET="${projectRoot.value}/.local_lab/Fina-Plugins-Market-Working/Doorbells/Tuya/M8/monitor_ergen.py"
+                PY="${pythonExecutable.value}"
+                if [ -f "$CONFIG_NEW" ]; then "$PY" "$CONFIG_NEW" --trigger &
+                elif [ -f "$MARKET" ]; then "$PY" "$MARKET" --trigger &
+                fi`,
+            }).catch(() => {});
+            if (doorbellStreamTimer) clearTimeout(doorbellStreamTimer);
+            doorbellStreamTimer = setTimeout(() => {
+                streamKey.value = Date.now();
+                streamUrl.value = "http://127.0.0.1:8555/stream.mjpg?t=" + Date.now();
+            }, 2500);
+        });
+};
+
+const closeDoorbellPanel = () => {
+    showDoorbell.value = false;
+    streamUrl.value = "";
+    streamRetries.value = 0;
+    if (doorbellStreamTimer) {
+        clearTimeout(doorbellStreamTimer);
+        doorbellStreamTimer = null;
+    }
+    finaState.value.process = t("sys_ready_short", "SISTEMA LISTO");
+};
+
 const hangUp = async () => {
     try {
         const pyPath = pythonExecutable.value;
@@ -1743,12 +1789,10 @@ const hangUp = async () => {
         `;
         invoke("spawn_shell_command", { command: shCmdHangup }).catch(e => console.error(e));
 
-        showDoorbell.value = false;
-        finaState.value.process = t("sys_ready_short", "SISTEMA LISTO");
+        closeDoorbellPanel();
     } catch (error) {
         console.error("Error colgando:", error);
-        showDoorbell.value = false; // Cerrar igual
-        finaState.value.process = t("sys_ready_short", "SISTEMA LISTO");
+        closeDoorbellPanel(); // Cerrar igual
     }
 };
 
@@ -2439,7 +2483,7 @@ const closeWindow = async () => {
     try {
         // Limpiar ADB antes de cerrar
         await invoke("execute_shell_command", {
-            command: "pkill -f adb || killall -9 adb 2>/dev/null; sleep 1; adb start-server && adb devices"
+            command: "pkill -f '[a]db' || killall -9 adb 2>/dev/null; sleep 1; adb start-server && adb devices"
         }).catch(() => { });
 
         await invoke("exit_app");
@@ -2610,9 +2654,7 @@ onMounted(() => {
                 const cmd = data.pending_command;
                 if (cmd.name === 'fina-send-message') sendMobileSMS(cmd.payload.number, cmd.payload.message, cmd.payload.app);
                 if (cmd.name === 'doorbell-ring') {
-                    showDoorbell.value = true;
-                    finaState.value.process = t("proc_answering_door", "Atendiendo Timbre");
-                    invoke('start_streamer').catch(() => {});
+                    openDoorbellPanel();
                 }
             }
             window.pollErrors = 0;
@@ -2675,12 +2717,9 @@ onMounted(() => {
                     if (p.intensity !== undefined) finaState.value.intensity = p.intensity;
                 }
             } else if (data.name === 'doorbell-ring' || (data.type === 'event' && data.name === 'doorbell-ring')) {
-                showDoorbell.value = true;
-                finaState.value.process = t("proc_answering_door", "Atendiendo Timbre");
-                invoke('start_streamer').catch(() => {});
+                openDoorbellPanel();
             } else if (data.name === 'doorbell-hangup' || (data.type === 'event' && data.name === 'doorbell-hangup')) {
-                showDoorbell.value = false;
-                finaState.value.process = t("sys_ready_short", "SISTEMA LISTO");
+                closeDoorbellPanel();
             }
         } catch (e) { console.error("Event error:", e); }
     });
