@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.16`)
+# AGENTS.md — Fina Ergen (`v3.6.17`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -15,7 +15,11 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.16` — 2026-12-13)
+## Cambios Recientes (`v3.6.17` — 2026-12-13)
+
+### `v3.6.17` — La pregunta de cierre se escucha siempre (2026-12-13)
+- **Watcher por API (`main.py`+`fina_api.py`):** contadores `doorbell_ring_seq`/`doorbell_hangup_seq` en `queue_command` (expuestos en `/api/doorbell-panel-state`); un hilo en `main()` los sondea cada 1 s y deriva a `plugin_integration._handle_plugin_event`. Sin esto, con el monitor lanzado a mano (stdout a archivo) el `doorbell-hangup` nunca llegaba y Fina no preguntaba por voz (real 13:26). Dedupe en `_on_doorbell_hangup_event`.
+- **Plugin Doorbell M8 3.5.23:** tras el DOWN, 0,9 s de asentamiento del mic de Tuya y restitución de la fuente real *antes* de reproducir el saludo: frase completa en el timbre y Fina ya no se auto-escucha ("Intente de nuevo" a las 13:26:32 vía `FinaVoice.monitor` como fuente por defecto durante la reproducción).
 
 ### `v3.6.16` — La pregunta de cierre del panel sí se escucha (2026-12-13)
 - **Causa raíz (422):** `App.vue` posteaba `{doorbell_panel_open}` sin `status`, obligatorio en `StateUpdate` → 422 → el estado quedaba siempre `false`: `main.py` no preguntaba por voz al colgar y `close_doorbell_window` decía "no está abierta" con el panel en pantalla. Fix: `status: Optional[str] = None` en `fina_api.py`.

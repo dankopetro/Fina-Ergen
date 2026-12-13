@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.16
+  <br>Fina Ergen v3.6.17
 </h1>
 
 <p align="center">
@@ -21,6 +21,11 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.17 (La pregunta de cierre se escucha siempre, y la frase llega completa)
+
+- **Watcher de eventos del timbre por API:** si el monitor no es hijo de `plugin_manager` (lanzado a mano, por ejemplo), sus eventos por stdout se pierden y Fina nunca preguntaba si cerrar la ventana. Ahora la API cuenta `doorbell-ring`/`doorbell-hangup` encolados y un watcher en el cerebro los deriva a la integración (con dedupe si llegan por ambos caminos): el anuncio y la pregunta por voz funcionan con cualquier padre del monitor. Requiere **plugin Doorbell M8 3.5.23**.
+- **Sin auto-escucha durante el saludo:** el monitor asienta el micrófono de Tuya (0,9 s) y restituye la fuente de captura real *antes* de reproducir, así el bucle de escucha de Fina ya no se transcribe a sí misma ("Intente de nuevo") y el visitante escucha la frase completa desde el inicio.
 
 ## 🆕 Novedades v3.6.16 (Fina sí pregunta por voz si cierra el panel del timbre)
 

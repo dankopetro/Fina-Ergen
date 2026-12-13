@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.16 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.17 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -203,6 +203,23 @@ def _clear_doorbell_close_pending() -> None:
         _doorbell_close_pending_until = 0.0
 
 
+def _next_doorbell_seq(seen: Dict[str, Any], name: str, value: Any) -> bool:
+    """True si la secuencia del evento cambió desde la última lectura.
+
+    La primera lectura solo fija la línea base (no dispara por eventos
+    viejos al arrancar el watcher).
+    """
+    if value is None:
+        return False
+    if seen.get(name) is None:
+        seen[name] = value
+        return False
+    if value != seen[name]:
+        seen[name] = value
+        return True
+    return False
+
+
 def _doorbell_panel_state() -> Dict[str, Any]:
     """Estado del panel del timbre sin consumir pending_command de la UI."""
     try:
@@ -246,6 +263,12 @@ def _doorbell_close_timeout(token: float) -> None:
 def _on_doorbell_hangup_event(payload=None) -> None:
     """Listener de doorbell-hangup: pregunta si cerrar el panel (si está abierto)."""
     global _doorbell_close_pending_until, _doorbell_close_timer
+    # Dedupe: el evento puede llegar por stdout (plugin_manager) y por el
+    # watcher de la API; si ya se preguntó, no repetir.
+    with _doorbell_close_lock:
+        if _doorbell_close_pending_until > time.time():
+            logger.info("🚪 doorbell-hangup duplicado (ya se preguntó): se ignora.")
+            return
     if not _doorbell_panel_is_open():
         logger.info("🚪 doorbell-hangup: panel del timbre cerrado, no se pregunta.")
         return
@@ -430,7 +453,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.16"
+FINA_VERSION = "Fina Ergen v 3.6.17"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -714,6 +737,33 @@ async def main():
                 plugin_integration.register_event_listener("ac-status-update", handle_ac_update)
                 # Panel del timbre: al colgar, preguntar si cerrar la ventana
                 plugin_integration.register_event_listener("doorbell-hangup", _on_doorbell_hangup_event)
+
+                # Watcher por API: deriva los eventos del timbre a la integración
+                # aunque el monitor no sea hijo de plugin_manager (su stdout
+                # no llega hasta acá; real 2026-12-13, 13:26: la pregunta de
+                # cierre nunca se disparó con el monitor lanzado a mano).
+                def doorbell_event_watcher():
+                    seen_seqs: Dict[str, Any] = {"doorbell-ring": None, "doorbell-hangup": None}
+                    seq_keys = {"doorbell-ring": "doorbell_ring_seq", "doorbell-hangup": "doorbell_hangup_seq"}
+                    while True:
+                        time.sleep(1.0)
+                        try:
+                            _r = requests.get("http://127.0.0.1:18000/api/doorbell-panel-state", timeout=1.5)
+                            _data = _r.json()
+                        except Exception:
+                            continue
+                        for _ev_name, _seq_key in seq_keys.items():
+                            if _next_doorbell_seq(seen_seqs, _ev_name, _data.get(_seq_key)):
+                                logger.info(f"🚪 Watcher API: evento {_ev_name} detectado, derivando a la integración.")
+                                try:
+                                    plugin_integration._handle_plugin_event(
+                                        "Doorbell", {"type": "event", "name": _ev_name, "payload": {}}
+                                    )
+                                except Exception as _e:
+                                    logger.error(f"Error en watcher de doorbell ({_ev_name}): {_e}")
+
+                threading.Thread(target=doorbell_event_watcher, daemon=True, name="doorbell-watcher").start()
+                logger.info("🚪 Watcher de eventos del timbre por API iniciado")
                 
                 # Forzar actualización inicial
                 def ac_boot_update():

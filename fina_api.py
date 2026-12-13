@@ -272,7 +272,9 @@ current_fina_state = {
     "temp": "--°C",
     "pending_command": None,  # Nuevo: para comandos que la UI debe ejecutar
     "doorbell_panel_open": False,  # Panel del timbre abierto en la UI (lo publica App.vue)
-    "doorbell_close_declined": False  # Usuario tocó "No, dejar" en el panel: no auto-cerrar por timeout
+    "doorbell_close_declined": False,  # Usuario tocó "No, dejar" en el panel: no auto-cerrar por timeout
+    "doorbell_ring_seq": 0,      # Contador de doorbell-ring encolados (watcher en main.py)
+    "doorbell_hangup_seq": 0     # Contador de doorbell-hangup encolados (watcher en main.py)
 }
 
 scan_state = {"active": False, "progress": 0, "last_result": {}}
@@ -345,6 +347,8 @@ async def get_doorbell_panel_state():
     return {
         "doorbell_panel_open": bool(current_fina_state.get("doorbell_panel_open", False)),
         "doorbell_close_declined": bool(current_fina_state.get("doorbell_close_declined", False)),
+        "doorbell_ring_seq": int(current_fina_state.get("doorbell_ring_seq", 0)),
+        "doorbell_hangup_seq": int(current_fina_state.get("doorbell_hangup_seq", 0)),
     }
 
 @app.post("/api/state")
@@ -360,6 +364,12 @@ async def queue_command(command: dict):
     global current_fina_state
     current_fina_state["pending_command"] = command
     print(f"📥 Comando encolado: {command.get('name')}", flush=True)
+    # Secuencias para el watcher de main.py (eventos del timbre aunque el
+    # monitor no sea hijo de plugin_manager y su stdout no llegue a la integración)
+    if command.get("name") == "doorbell-ring":
+        current_fina_state["doorbell_ring_seq"] = int(current_fina_state.get("doorbell_ring_seq", 0)) + 1
+    elif command.get("name") == "doorbell-hangup":
+        current_fina_state["doorbell_hangup_seq"] = int(current_fina_state.get("doorbell_hangup_seq", 0)) + 1
     return {"status": "queued"}
 
 @app.get("/api/auth/password")
@@ -461,7 +471,7 @@ async def get_system_info():
         "project_root": PROJECT_ROOT,
         "config_dir": CONFIG_DIR,
         "sys_lang": utils.get_sys_lang(),
-        "version": "3.6.16"
+        "version": "3.6.17"
     }
 
 @app.get("/api/system/stats")

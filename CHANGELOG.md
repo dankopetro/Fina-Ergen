@@ -10,6 +10,17 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.17] - 2026-12-13 (La pregunta de cierre se escucha siempre)
+
+### 🐛 Evento de cierre perdido si el monitor no era hijo de plugin_manager
+- **`fina_api.py`:** contadores `doorbell_ring_seq`/`doorbell_hangup_seq` incrementados en `queue_command`, expuestos por `/api/doorbell-panel-state`.
+- **`main.py`:** watcher por polling (1 s) que deriva cambios de secuencia a `plugin_integration._handle_plugin_event`, reutilizando el anuncio de timbre y la pregunta de cierre. Dedupe en `_on_doorbell_hangup_event` si el evento llega además por stdout. Causa raíz: con el monitor lanzado a mano a las 13:26, el `doorbell-hangup` nunca llegó a la integración y Fina no preguntó (logs sin línea 🚪 ni GET de estado).
+
+### 🔔 Saludo completo y sin auto-escucha (plugin Doorbell M8 3.5.23)
+- Asentamiento de 0,9 s del micrófono de Tuya tras el DOWN y restitución de la fuente real antes de reproducir: el visitante ya no pierde el comienzo de la frase y Fina ya no se transcribe a sí misma durante el saludo.
+
+---
+
 ## [v3.6.16] - 2026-12-13 (La pregunta de cierre del panel sí se escucha)
 
 ### 🐛 Causa raíz: 422 al publicar el estado del panel
