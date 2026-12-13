@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.13`)
+# AGENTS.md — Fina Ergen (`v3.6.14`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -15,7 +15,13 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.13` — 2026-12-12)
+## Cambios Recientes (`v3.6.14` — 2026-12-13)
+
+### `v3.6.14` — Panel del timbre confiable y arranque no destructivo (2026-12-13)
+- **`src/App.vue`:** `openDoorbellPanel()`/`closeDoorbellPanel()` centralizados para ambos caminos de `doorbell-ring`; el panel fija `streamUrl` a los 900 ms (reintento `--trigger` a los 2500 ms) y libera el stream al colgar. Fin del overlay trabado en "Iniciando Enlace...".
+- **`scripts/start_hidden_system.sh`:** con Waydroid `RUNNING` sale sin tocar nada; `IP address:` con tabulador; el fallback X11 no mata un Weston sano.
+- **`src-tauri/src/lib.rs`:** `kill_children` con patrones entre corchetes.
+- **Plugin Doorbell M8 3.5.20** (Market): ver el README del plugin (ANR verificado, flanco de subida anti re-disparo, menos dumps, `doorbell-hangup` siempre).
 
 ### `v3.6.13` — Arranque Android confiable y stream del timbre
 - **Plugin Doorbell M8 `3.5.12` (`monitor_ergen.py`):** `wait_for_adb` 60→**180 s** (infra espera **240 s**) con log de progreso; nuevo `reconnect_adb()` (`adb disconnect` + `connect` + verificación `boot_completed`) usado antes de declarar "Weston fantasma"; **auto-reparación de ADB** cada ~10 ciclos del bucle; el streamer se relanza solo si de verdad no está corriendo.

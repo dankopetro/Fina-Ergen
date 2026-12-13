@@ -10,6 +10,20 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.14] - 2026-12-13 (Panel del timbre confiable y arranque no destructivo)
+
+### 📺 Panel del timbre (UI)
+- **`App.vue`:** nuevas `openDoorbellPanel()` / `closeDoorbellPanel()` centralizadas y usadas por ambos manejadores de `doorbell-ring` (sondeo y `brain-event`). El panel arranca el streamer, fija la URL a los 900 ms (reintento con `--trigger` a los 2500 ms si falla, máximo 8×1,5 s) y libera el stream al colgar. Antes el overlay quedaba en "Iniciando Enlace..." porque los handlers de ring nunca fijaban `streamUrl`.
+
+### 🖥️ Arranque de Android
+- **`scripts/start_hidden_system.sh`:** si Waydroid está `RUNNING` no reinicia nada (el `session stop` + `pkill` indiscriminado mataba la sesión en pleno uso, incluso en medio de una llamada). Parsea `IP address:` aceptando tabulador y el fallback X11 ya no mata un Weston sano.
+- **`src-tauri/src/lib.rs`:** patrones `pkill -f` entre corchetes en `kill_children` para no auto-matarse.
+
+### 🔔 Plugin Doorbell M8 3.5.20 (repo `Fina-Plugins-Market`)
+- Atender esperando `enabled=true`, detección por actividad de llamada, PTT por `fl_single_talk` con motionevent, cuelgue por nodo con respaldo seguro, recuperación verificada ante ANR de Tuya, instancia única con `flock`, ping diagnóstico tolerante y emisión de `doorbell-hangup` en todos los caminos para que el panel siempre cierre.
+
+---
+
 ## [v3.6.13] - 2026-12-12 (Arranque Android confiable y stream del timbre)
 
 ### 🔌 Arranque de Android / ADB

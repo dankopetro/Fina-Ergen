@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.13
+  <br>Fina Ergen v3.6.14
 </h1>
 
 <p align="center">
@@ -21,6 +21,13 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.14 (Panel del timbre confiable y arranque no destructivo)
+
+- **Panel de video al tocar el timbre:** la UI centraliza la apertura/cierre del panel del timbre (`openDoorbellPanel`/`closeDoorbellPanel`) en ambos caminos de `doorbell-ring`; arranca el streamer, fija la URL en 900 ms (reintento con `--trigger` si falla) y libera el stream al colgar. Ya no queda en "Iniciando Enlace...".
+- **`start_hidden_system.sh` no destructivo:** si Waydroid ya está `RUNNING` sale sin tocar nada (el `session stop` + `pkill` mataba sesiones en pleno uso); parsea `IP address:` con tabulador y el fallback X11 ya no mata un Weston sano.
+- **`kill_children` (Rust) con patrones entre corchetes:** los `pkill -f` ya no se coinciden a sí mismos.
+- **Requiere plugin Doorbell M8 ≥ 3.5.20** (repo Market): atender esperando `enabled=true`, detección por pantalla de llamada, PTT por nodo `fl_single_talk`, recuperación ante ANR de Tuya y cierre del panel en todos los caminos.
 
 ## 🆕 Novedades v3.6.13 (Arranque Android confiable y stream del timbre)
 
