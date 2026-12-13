@@ -218,7 +218,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.18 (13/12/2026 13:42)";
+const version = "Fina Ergen v 3.6.19 (13/12/2026 14:08)";
 const buildDate = "Sáb 12 Dic 2026 14:12";
 
 const showOptInModal = ref(false);
@@ -3288,6 +3288,9 @@ const selectFolder = async (settingKey) => {
                                 <div class="flex flex-col items-end gap-1">
                                     <span class="text-3xl font-black text-white leading-none">{{ acState.temp }}°</span>
                                     <div class="grid grid-cols-[55px_auto] gap-x-2 mt-3 items-center leading-none">
+                                        <span class="text-right text-[12.5px] font-black uppercase mt-1" :class="acState.power ? 'text-emerald-500' : 'text-slate-500'">ESTADO:</span>
+                                        <span class="text-left text-[12.5px] font-black uppercase mt-1" :class="acState.power ? 'text-emerald-400' : 'text-slate-400'">{{ acState.power ? 'ENCENDIDO' : 'APAGADO' }}</span>
+
                                         <span class="text-right text-[15px] font-black text-cyan-500 uppercase">{{ t('ui_ext', 'EXT') }}:</span>
                                         <span class="text-left text-[15px] font-black text-cyan-400 uppercase">{{ acState.outdoor }}°</span>
 
@@ -3606,7 +3609,7 @@ const selectFolder = async (settingKey) => {
                                             </div>
                                             <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
                                                 <span class="text-yellow-500">PWR:</span>
-                                                <span class="text-white">{{ acState.watts }} W</span>
+                                                <span class="text-white">{{ acState.watts !== null && acState.watts !== undefined ? acState.watts : '—' }} W</span>
                                             </div>
                                         </div>
                                     </div>

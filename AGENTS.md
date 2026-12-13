@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.18`)
+# AGENTS.md — Fina Ergen (`v3.6.19`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -15,7 +15,13 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.18` — 2026-12-13)
+## Cambios Recientes (`v3.6.19` — 2026-12-13)
+
+### `v3.6.19` — El panel frontal muestra si el aire está encendido (2026-12-13)
+- **`src/App.vue`:** fila ESTADO (ENCENDIDO/APAGADO) en el widget frontal del clima; el detalle muestra `—` si watts es null. El badge existía solo en la sección de detalle (~línea 5198): en el frente no había forma de saber si el aire estaba prendido salvo PWR≠0.
+- **Plugin Aire Acondicionado 1.2.0:** parser de energía por tipo de frame (la unidad rota frames 0x50/0x12/0x44/0x43; watts desde 0x43 byte 15/16 o 0x50 u16be, con plausibilidad; sin lectura → `null`, no 0.0).
+- **Settings corregidos:** `AC_IP=192.168.0.213` es el aire (`net_ac_12FF`, fijo en router) — la MAC guardada como del timbre era la del aire. `AC_ID=30786325625801`; timbre con IP candidata `192.168.0.11` y MAC vacía (el monitor la reaprende por ARP al responder ping; la detección real es por notificación/actividad).
+- **Plugin Doorbell M8 3.5.26:** síntesis serial post-conexión + poll de `enabled` a 1,2 s (las trabas de las 13:50/13:56 correlacionan con hilo de síntesis + 0,8 s, no con la cadencia de dumps, que a 5 s también trabó).
 
 ### `v3.6.18` — La pregunta, una sola vez y a los ~14 s (2026-12-13)
 - **`main.py`:** `_on_doorbell_hangup_event` reserva la pregunta *antes* de hablar (token + timer) y agrega ventana de 10 s desde la última (`_doorbell_last_ask_ts`). Sin esto, `speak()` bloqueante dejaba pasar la segunda llegada (stdout + watcher) y Fina repetía "¿Cierro la ventana del timbre?" dos veces seguidas.

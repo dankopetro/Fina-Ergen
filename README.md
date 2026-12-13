@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.18
+  <br>Fina Ergen v3.6.19
 </h1>
 
 <p align="center">
@@ -21,6 +21,12 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.19 (El panel frontal muestra si el aire está encendido)
+
+- **Badge de estado en el panel frontal del aire:** fila **ESTADO: ENCENDIDO/APAGADO** verde/rojo en el widget principal (antes solo existía en la sección de detalle; en el frente la única pista era PWR, que suele leer 0).
+- **Watts reales (plugin Aire Acondicionado 1.2.0):** el parser de energía ahora junta todos los frames de respuesta y busca los watts donde esta unidad Surrey los manda (frames 0x43/0x50, con rango de plausibilidad); si no hay lectura válida muestra `—` en vez de un `0 W` falso.
+- **Configuración corregida:** `AC_ID` cargado (deja de descubrirse en cada consulta) y la MAC/IP guardadas como del timbre eran en realidad del aire — se limpian y el timbre queda con su IP candidata real para que el monitor aprenda su MAC verdadera. Requiere **plugin Doorbell M8 3.5.26** (síntesis serial post-conexión y poll de `enabled` a 1,2 s: las trabas de Tuya tras atender venían de ahí).
 
 ## 🆕 Novedades v3.6.18 (La pregunta se hace una sola vez, a los ~14 s)
 

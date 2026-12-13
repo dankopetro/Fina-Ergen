@@ -10,6 +10,17 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.19] - 2026-12-13 (El panel frontal muestra si el aire está encendido)
+
+### ❄️ Aire acondicionado: estado y watts visibles
+- **`src/App.vue`:** el widget frontal del clima suma la fila **ESTADO** (ENCENDIDO verde / APAGADO) atada a `acState.power`. Antes ese indicador solo existía en la sección de detalle; en el frente no había forma de saber si estaba prendido salvo que PWR no fuera 0.
+- **Plugin Aire Acondicionado 1.2.0 (`clima.py`):** el hack de energía Surrey junta los frames de respuesta de los tres subcomandos y parsea por tipo de frame (la unidad rota tipos 0x50/0x12/0x44/0x43 sin importar lo pedido). Los watts se buscan en el frame 0x43 (bytes 15/16) y en el 0x50 (u16be), con rango de plausibilidad; sin lectura válida se envía `null` (la UI muestra `—`) en vez del `0.0` fijo anterior. El deep-dive mostró además que `AC_IP=192.168.0.213` es el aire (IP fija en el router, `net_ac_12FF`) y que la MAC guardada como del timbre era la del aire: settings corregidos (`AC_ID` cargado, timbre con IP candidata `.11` y MAC vacía para reaprender la real).
+
+### 🔔 Timbre (plugin Doorbell M8 3.5.26)
+- Síntesis serial tras conectar y poll de `enabled` a 1,2 s: las trabas de Tuya tras atender (13:50 y 13:56) correlacionan con la síntesis en hilo durante la negociación y el poll a 0,8 s, no con la cadencia de dumps de conexión (probado: también se trabó a 5 s). Detalle en el README del plugin.
+
+---
+
 ## [v3.6.18] - 2026-12-13 (La pregunta, una sola vez y a los ~14 s)
 
 ### 🐛 Pregunta de cierre repetida dos veces seguidas
