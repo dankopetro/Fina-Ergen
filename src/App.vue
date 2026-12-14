@@ -218,7 +218,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.19 (13/12/2026 14:08)";
+const version = "Fina Ergen v 3.6.20 (14/12/2026 09:25)";
 const buildDate = "Sáb 12 Dic 2026 14:12";
 
 const showOptInModal = ref(false);
@@ -5408,8 +5408,7 @@ const selectFolder = async (settingKey) => {
                                     class="w-3 h-3 rounded-full bg-red-500 animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.8)]">
                                 </div>
                                 <span
-                                    class="text-[11px] font-black text-white uppercase tracking-[0.2em] leading-none">CÁMARA
-                                    EN VIVO - TIMBRE</span>
+                                    class="text-[11px] font-black text-white uppercase tracking-[0.2em] leading-none">{{ t('ui_doorbell_live', 'CÁMARA EN VIVO - TIMBRE') }}</span>
                             </div>
                             <button @click="hangUp"
                                 class="px-6 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-2xl text-[11px] font-black uppercase transition-all shadow-xl border border-white/5 active:scale-95 leading-none">
@@ -5420,12 +5419,12 @@ const selectFolder = async (settingKey) => {
                         <!-- PREGUNTA DE CIERRE TRAS COLGAR (Fina también la hace por voz) -->
                         <div v-if="doorbellEnded"
                             class="w-full max-w-[420px] flex items-center justify-between gap-3 mb-4 px-4 py-3 rounded-2xl bg-slate-900/90 border border-cyan-500/40 shadow-xl animate-in fade-in">
-                            <span class="text-[11px] font-black text-white uppercase tracking-wider leading-tight">La llamada terminó.<br>¿Cierro esta ventana?</span>
+                            <span class="text-[11px] font-black text-white uppercase tracking-wider leading-tight">{{ t('ui_doorbell_ended_question', 'La llamada terminó. ¿Cierro esta ventana?') }}</span>
                             <div class="flex gap-2 shrink-0">
                                 <button @click="closeDoorbellPanel"
-                                    class="px-4 py-2 rounded-xl bg-cyan-500 text-[#020617] text-[11px] font-black uppercase transition-all active:scale-95">Sí, cerrar</button>
+                                    class="px-4 py-2 rounded-xl bg-cyan-500 text-[#020617] text-[11px] font-black uppercase transition-all active:scale-95">{{ t('ui_doorbell_yes_close', 'Sí, cerrar') }}</button>
                                 <button @click="declineDoorbellClose"
-                                    class="px-4 py-2 rounded-xl bg-slate-700 text-white text-[11px] font-black uppercase transition-all active:scale-95">No, dejar</button>
+                                    class="px-4 py-2 rounded-xl bg-slate-700 text-white text-[11px] font-black uppercase transition-all active:scale-95">{{ t('ui_doorbell_no_keep', 'No, dejar') }}</button>
                             </div>
                         </div>
 

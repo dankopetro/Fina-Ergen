@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.19
+  <br>Fina Ergen v3.6.20
 </h1>
 
 <p align="center">
@@ -21,6 +21,11 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.20 («Mostrame el timbre» + auditoría de idiomas completada)
+
+- **Vista en vivo del timbre por voz:** decís *"mostrame el timbre"* (y variantes en los 7 idiomas) dentro de los ~30 s posteriores a un toque, y Fina abre la cámara en grande en el panel navegando la app de Tuya por nodos. Si el timbre ya se durmió, Fina lo dice en tu idioma en vez de dejar un spinner mudo.
+- **Auditoría i18n de lo construido esta semana:** la pregunta de cierre, sus respuestas y el anuncio de toque quedaron en los 7 idiomas (antes en español duro), las respuestas sí/no se aceptan en cualquier idioma (la normalización ya no destruye chino/japonés), y se rellenaron los huecos de `hangup_doorbell`/`close_doorbell_window`/`yes` en fr/de/ja/zh/pt. Regla nueva en AGENTS.md: todo cambio de voz/escucha existe en los 7 idiomas o no se cierra.
 
 ## 🆕 Novedades v3.6.19 (El panel frontal muestra si el aire está encendido)
 

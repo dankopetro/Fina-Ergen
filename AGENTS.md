@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.19`)
+# AGENTS.md — Fina Ergen (`v3.6.20`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -7,6 +7,7 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Cero rutas hardcoded** (`/home/...`), **cero `linuxdeploy`** para AppImage (usar bypass desde `.deb` + `appimagetool --no-appstream --comp xz` con `APPIMAGE_EXTRACT_AND_RUN=1` en `.github/workflows/release.yml`).
 - **Sincronización de versión** al publicar: `package.json`, `src-tauri/tauri.conf.json`, `main.py`, `fina_api.py` (`/api/system/info`), `src/App.vue`, `README.md`, `CHANGELOG.md` y `.github/workflows/release.yml`.
 - **Timbre (Doorbell):** la detección real es por notificaciones de Tuya vía Waydroid/ADB. **La IP del timbre es opcional**; la identidad estable es `TIMBRE_MAC` y la IP se resuelve sola. No condicionar la vigilancia a `TIMBRE_IP`.
+- **Idiomas obligatorios (voz y escucha):** todo texto que Fina hable o muestre al usuario, y todo patrón de escucha/intent nuevo o modificado, debe existir en los 7 idiomas soportados (`es, en, fr, de, ja, zh, pt`): claves completas en `lang.json` (sin relleno en inglés) y patrones en `intents-{idioma}.json`. Antes de cerrar cualquier cambio que toque voz o escucha, verificar cobertura con script (toda clave/patrón nuevo presente en los 7, JSON válido) y `detect_intent` de muestra por idioma.
 
 ## Arquitectura Clave
 - **Frontend (Tauri + Vue 3):** `src/App.vue` (compilar con `npm run build`).
@@ -15,7 +16,12 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.19` — 2026-12-13)
+## Cambios Recientes (`v3.6.20` — 2026-12-14)
+
+### `v3.6.20` — «Mostrame el timbre» + i18n completa (2026-12-14)
+- **Vista en vivo por voz (plugin Doorbell M8 3.5.28):** modo `--liveview` del monitor navega por nodos (`tv_enter_panel` → zona de video) y confirma por captura+dump; solo dentro de la ventana post-toque (dormido no despierta: probado). `utils.show_doorbell_stream` lo lanza con el mensaje de fallo ya localizado y abre el panel.
+- **i18n terminada:** pregunta/respuestas de cierre y anuncio de toque por `i18n()` (`msg_doorbell_*` ×7), `_consume_doorbell_close_pending` multilingüe (sets por idioma + intent `yes`, normalización CJK-safe), barra del panel con `t()`, backfill de intents en fr/de/ja/zh/pt (`hangup_doorbell` estaba vacío, `close_doorbell_window` ausente, `yes` reforzado).
+- **Regla nueva en AGENTS.md:** todo cambio de voz/escucha existe en los 7 idiomas con chequeo de cobertura obligatorio.
 
 ### `v3.6.19` — El panel frontal muestra si el aire está encendido (2026-12-13)
 - **`src/App.vue`:** fila ESTADO (ENCENDIDO/APAGADO) en el widget frontal del clima; el detalle muestra `—` si watts es null. El badge existía solo en la sección de detalle (~línea 5198): en el frente no había forma de saber si el aire estaba prendido salvo PWR≠0.

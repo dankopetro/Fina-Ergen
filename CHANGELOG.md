@@ -10,6 +10,20 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.20] - 2026-12-14 («Mostrame el timbre» + i18n completa)
+
+### 🎥 Vista en vivo del timbre por voz (requiere plugin Doorbell M8 3.5.28)
+- **Intent `show_doorbell_stream` ampliado** en los 7 idiomas (*"mostrame el timbre"* y variantes). El handler ahora lanza el modo `--liveview` del monitor (navegación por nodos: `tv_enter_panel` → zona de video → confirmación por captura + dump), abre el panel y habla el texto localizado. Solo despierta dentro de la ventana posterior a un toque; dormido, Fina avisa que está dormida en tu idioma.
+- **`main.py`:** la pregunta de cierre y sus respuestas pasan por `i18n()` (`msg_doorbell_close_*` ×7); `_consume_doorbell_close_pending` acepta sí/no en los 7 idiomas (sets por idioma + intent `yes` como apoyo) y la normalización preserva CJK.
+- **`fina_plugin_integration.py`:** el anuncio de toque usa `msg_doorbell_someone` localizado.
+
+### 🌍 Backfill de idiomas (regla nueva en AGENTS.md)
+- `lang.json`: claves nuevas del timbre en los 7 idiomas y `msg_doorbell_hangup` corregida en fr/de/ja/zh/pt (antes relleno EN/ES).
+- `intents-{fr,de,ja,zh,pt}.json`: patrones reales para `show_doorbell_stream` (reemplazan stubs), `hangup_doorbell` (estaban vacías), `close_doorbell_window` (ausente) y `yes` reforzado.
+- **`AGENTS.md`:** regla obligatoria — todo texto hablado/visible y todo patrón de escucha nuevo o modificado existe en los 7 idiomas, con chequeo de cobertura antes de cerrar el cambio.
+
+---
+
 ## [v3.6.19] - 2026-12-13 (El panel frontal muestra si el aire está encendido)
 
 ### ❄️ Aire acondicionado: estado y watts visibles

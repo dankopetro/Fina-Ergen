@@ -1930,9 +1930,25 @@ def show_doorbell_image(*args, **kwargs):
     # El timbre M8 se ve a través del streamer local (Waydroid), no por HTTP del equipo.
     send_ui_command("doorbell-ring", {})
 
-def show_doorbell_stream(*args, **kwargs): 
-    # Abre el panel del timbre en la UI y lanza el streamer local.
+def show_doorbell_stream(*args, **kwargs):
+    # Abre el panel del timbre en la UI y navega la app a la vista en vivo
+    # (si el timbre está despierto por un toque reciente). El monitor recibe
+    # el mensaje de fallo ya localizado para hablarlo si no despierta.
+    try:
+        mon = os.path.join(os.path.expanduser("~"), ".config", "Fina", "plugins", "Doorbells", "Tuya", "M8", "monitor_ergen.py")
+        if os.path.isfile(mon):
+            fail_msg = i18n("msg_doorbell_live_asleep", "La cámara del timbre está dormida. Tocá el timbre primero.")
+            subprocess.Popen(
+                [sys.executable, mon, "--liveview", fail_msg],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
+            )
+    except Exception:
+        pass
     send_ui_command("doorbell-ring", {})
+    try:
+        speak(i18n("msg_doorbell_live_showing", "Mostrando la cámara del timbre."))
+    except Exception:
+        pass
 def play_youtube(q=""): 
     subprocess.Popen(["xdg-open", f"https://www.youtube.com/results?search_query={q}"])
     return f"Buscando {q} en YouTube..."

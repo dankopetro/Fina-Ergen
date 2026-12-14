@@ -1,6 +1,6 @@
 import sys
 import os
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 # -------------------------------------------------------------
 # FORZAR CARGA LOCAL Y VENV DEL USUARIO (AppImage/DEB Fix)
@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.19 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.20 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -239,7 +239,7 @@ def _doorbell_panel_is_open() -> bool:
 def _close_doorbell_window(announce: bool = True) -> None:
     send_ui_command("doorbell-close-window", {})
     if announce:
-        speak("Cerrando la ventana del timbre.")
+        speak(i18n("msg_doorbell_close_done", "Cerrando la ventana del timbre."))
 
 
 def _doorbell_close_timeout(token: float) -> None:
@@ -289,30 +289,53 @@ def _on_doorbell_hangup_event(payload=None) -> None:
         )
         _doorbell_close_timer.daemon = True
         _doorbell_close_timer.start()
-    speak("La llamada terminó. ¿Cierro la ventana del timbre?")
+    speak(i18n("msg_doorbell_close_question", "La llamada terminó. ¿Cierro la ventana del timbre?"))
 
 
 def _norm_doorbell_answer(text: str) -> str:
     import unicodedata
 
     t = unicodedata.normalize("NFKD", (text or "").lower())
-    t = "".join(c for c in t if not unicodedata.combining(c))
-    t = re.sub(r"[^a-z0-9 ]+", " ", t)
+    # Solo diacríticos latinos (U+0300–036F): NFKD + quitar combinantes dañaba
+    # el dakuten japonés (じ→し). Las letras CJK quedan intactas.
+    t = "".join(c for c in t if not (0x0300 <= ord(c) <= 0x036F))
+    t = unicodedata.normalize("NFC", t)  # recompone dakuten (じ) antes del regex
+    t = re.sub(r"[^\w]+", " ", t, flags=re.UNICODE)
     return re.sub(r"\s+", " ", t).strip()
 
 
-_DOORBELL_NO_ANSWERS = {
-    "no", "no cierres", "no la cierres", "no lo cierres", "dejalo",
-    "dejalo abierto", "dejalo asi", "dejela", "dejela abierta", "no gracias",
+_DOORBELL_YES_BY_LANG: Dict[str, Any] = {
+    "es": {"si", "claro", "por supuesto", "adelante", "dale", "vale", "seguro", "afirmativo", "esta bien", "si por favor", "cierrala", "cierralo", "cerrala", "cerralo", "cierra", "cierra la", "cierra eso"},
+    "en": {"yes", "yeah", "sure", "ok", "okay", "of course", "please do", "close it", "close", "go ahead"},
+    "fr": {"oui", "bien sur", "d accord", "allez", "ferme", "ferme la", "ferme le", "volontiers"},
+    "de": {"ja", "genau", "klar", "naturlich", "schließen", "schliessen", "schließ", "mach zu"},
+    "ja": {"はい", "うん", "もちろん", "閉じて", "閉める", "お願い", "おねがい"},
+    "zh": {"是", "好的", "关闭", "关掉", "可以", "好"},
+    "pt": {"sim", "claro", "pode fechar", "fecha", "isso mesmo", "por favor"},
 }
-_DOORBELL_YES_ANSWERS = {
-    "si", "claro", "por supuesto", "adelante", "dale", "ok", "okay", "vale",
-    "seguro", "afirmativo", "esta bien", "si por favor", "cierrala",
-    "cierralo", "cerrala", "cerralo", "cierra", "cierra la", "cierra eso",
+_DOORBELL_NO_BY_LANG: Dict[str, Any] = {
+    "es": {"no", "no cierres", "no la cierres", "no lo cierres", "dejalo", "dejalo abierto", "dejalo asi", "dejela", "dejela abierta", "no gracias"},
+    "en": {"no", "dont close", "don t close", "leave it", "keep it open", "no thanks"},
+    "fr": {"non", "ne ferme pas", "laisse", "laisser ouvert", "non merci"},
+    "de": {"nein", "nicht schließen", "nicht schliessen", "lass es offen", "offen lassen", "nein danke"},
+    "ja": {"いいえ", "閉じないで", "開けたまま", "そのまま"},
+    "zh": {"不", "不要关闭", "保持打开", "不用了"},
+    "pt": {"nao", "nao feche", "deixa aberto", "manter aberto", "nao obrigado"},
 }
 
 
-def _consume_doorbell_close_pending(command_text: str) -> bool:
+def _doorbell_answer_sets(lang: str) -> Tuple[Any, Any]:
+    """Sets sí/no del idioma activo más el resto (respuestas en cualquier idioma valen)."""
+    yes: Any = set(_DOORBELL_YES_BY_LANG.get(lang, set()))
+    no: Any = set(_DOORBELL_NO_BY_LANG.get(lang, set()))
+    for _s in _DOORBELL_YES_BY_LANG.values():
+        yes |= _s
+    for _s in _DOORBELL_NO_BY_LANG.values():
+        no |= _s
+    return yes, no
+
+
+def _consume_doorbell_close_pending(command_text: str, intent: Optional[str] = None) -> bool:
     """Resuelve la pregunta de cierre del panel con lo que el usuario dijo.
 
     True si había pregunta pendiente y la respuesta la cerró/dejó abierta
@@ -327,10 +350,23 @@ def _consume_doorbell_close_pending(command_text: str) -> bool:
         return False
 
     t: str = _norm_doorbell_answer(command_text)
+    yes_set, no_set = _doorbell_answer_sets(get_sys_lang())
+    tokens: List[str] = t.split()
     answer: Optional[str] = None
-    if t in _DOORBELL_NO_ANSWERS or t.startswith("no ") or "no cierr" in t:
+    if intent in ("no", "negative") or any(tok in no_set for tok in tokens) or t.startswith("no ") or "no cierr" in t:
         answer = "no"
-    elif t in _DOORBELL_YES_ANSWERS or t.startswith("si ") or "cierra" in t or "cerra" in t:
+    elif (
+        intent == "yes"
+        or any(tok in yes_set for tok in tokens)
+        or t.startswith("si ")
+        or t.startswith("yes")
+        or "cierra" in t
+        or "cerra" in t
+        or "close" in t
+        or "ferme" in t
+        or "schließ" in t
+        or "schliess" in t
+    ):
         answer = "yes"
 
     with _doorbell_close_lock:
@@ -341,7 +377,7 @@ def _consume_doorbell_close_pending(command_text: str) -> bool:
         _close_doorbell_window(announce=True)
         return True
     if answer == "no":
-        speak("Dejo la ventana del timbre abierta.")
+        speak(i18n("msg_doorbell_close_declined", "Dejo la ventana del timbre abierta."))
         return True
     return False
 
@@ -459,7 +495,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.19"
+FINA_VERSION = "Fina Ergen v 3.6.20"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -909,7 +945,7 @@ async def main():
             intent, confidence = detect_intent(command)
 
             # Respuesta a la pregunta del panel del timbre (sin wake word)
-            if _consume_doorbell_close_pending(command):
+            if _consume_doorbell_close_pending(command, intent):
                 continue
 
             # Verificar wake word con sensibilidad original (para que escuche de lejos)
@@ -1227,7 +1263,7 @@ async def main():
                 if panel_open:
                     _close_doorbell_window(announce=True)
                 else:
-                    speak("La ventana del timbre no está abierta.", selected_voice_model)
+                    speak(i18n("msg_doorbell_window_closed", "La ventana del timbre no está abierta."), selected_voice_model)
             
             elif intent == "pause_music":
                 pause_music(selected_voice_model)

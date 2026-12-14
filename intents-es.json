@@ -2399,7 +2399,13 @@
   ],
   "show_doorbell_stream": [
     "ver video del timbre",
-    "muéstrame el video del timbre"
+    "muéstrame el video del timbre",
+    "mostrame el timbre",
+    "mostrar el timbre",
+    "abrí el timbre",
+    "mostrá la cámara del timbre",
+    "ver la cámara del timbre",
+    "mostrame la cámara del timbre"
   ],
   "tv_set_channel": [
     "pon telefe en la televisión",

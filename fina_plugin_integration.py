@@ -224,7 +224,12 @@ class FinaPluginIntegration:
                     logger.info("🔕 Aviso de timbre duplicado ignorado")
                     return
                 self._last_doorbell_ring_ts = now
-                self.speak("Alguien está en la puerta")
+                try:
+                    from utils import i18n as _i18n
+                    _announce = _i18n("msg_doorbell_someone", "Alguien está en la puerta")
+                except Exception:
+                    _announce = "Alguien está en la puerta"
+                self.speak(_announce)
                 logger.info("🔔 Timbre detectado")
             
             elif event_name == 'doorbell-hangup':
