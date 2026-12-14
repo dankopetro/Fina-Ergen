@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.22] - 2026-12-14 (Ver el timbre sin decir «Fina» primero)
+
+### 🎥 Gracia post-llamada para la vista del timbre
+- **`main.py`:** ventana de gracia de 60 s desde el `doorbell-hangup` (`_doorbell_grace_until`). Durante la gracia, los intents de vista del timbre (`show_doorbell_stream`, `close_doorbell_liveview`, `close_doorbell_window`) se ejecutan **sin wake word ni biometría** en el wake-loop, vía `_handle_doorbell_grace_intent` (mismo handler que reutiliza el dispatch normal).
+- **Bonus:** responder "no" a la pregunta de cierre —por voz (`_consume_doorbell_close_pending`) o tocando **No, dejar** en pantalla (detectado por el watcher vía `doorbell_close_declined`)— lanza automáticamente `monitor --liveview` para seguir viendo la puerta en la ventana despierta.
+
+---
+
 ## [v3.6.21] - 2026-12-14 (Cerrar la vista en vivo del timbre por voz)
 
 ### 🎥 Salida limpia de la vista en vivo

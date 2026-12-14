@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.21
+  <br>Fina Ergen v3.6.22
 </h1>
 
 <p align="center">
@@ -21,6 +21,11 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.22 (Ver el timbre sin decir «Fina» primero)
+
+- **Período de gracia de 60 s tras colgar:** apenas Fina pregunta si cierra la ventana del timbre, podés decirle nomás *"mostrame el timbre"* (sin la palabra de activación ni biometría) y abre la cámara en grande mientras el timbre siga despierto. Fuera de esa ventana, rige el flujo normal con «Fina» delante.
+- **Bonus al responder «No»:** si rechazás el cierre —por voz o tocando **No, dejar** en el panel— el panel queda abierto y Fina abre sola la vista en vivo del timbre mientras dure la ventana despierta.
 
 ## 🆕 Novedades v3.6.21 (Cerrar la vista en vivo del timbre por voz)
 

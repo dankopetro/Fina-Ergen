@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.21`)
+# AGENTS.md — Fina Ergen (`v3.6.22`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -16,7 +16,12 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.21` — 2026-12-14)
+## Cambios Recientes (`v3.6.22` — 2026-12-14)
+
+### `v3.6.22` — Ver el timbre sin decir «Fina» primero (2026-12-14)
+- **Gracia post-llamada (60 s, `main.py`):** desde el `doorbell-hangup` se abre `_doorbell_grace_until`; en el wake-loop, `show_doorbell_stream`/`close_doorbell_liveview`/`close_doorbell_window` se ejecutan sin wake word ni biometría vía `_handle_doorbell_grace_intent` (el dispatch normal reutiliza el mismo handler). Motivo: pedir «mostrame el timbre» dentro de la ventana despierta del timbre no puede esperar la activación + autenticación.
+- **Bonus:** responder "no" por voz o tocar **No, dejar** (flanco de `doorbell_close_declined` en el watcher, solo durante la gracia) lanza `monitor --liveview` automáticamente.
+- Sin cambios de plugin en esta vuelta (el monitor 3.5.30 ya trae `--liveview`/`--liveview-close`).
 
 ### `v3.6.21` — Cerrar la vista en vivo del timbre por voz (2026-12-14)
 - **Intent `close_doorbell_liveview`** (patrones ×7, sin «salí de la cámara» genérico — reservado para cámaras IP): dispatch en `main.py` lanza `monitor --liveview-close`, emite `doorbell-close-window` y habla `msg_doorbell_live_closed` (nueva clave ×7).
