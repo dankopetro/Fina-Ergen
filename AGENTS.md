@@ -136,3 +136,6 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
   - `openPluginStore()` usa una sola petición a `git/trees/main?recursive=1` con soporte opcional de `GITHUB_TOKEN` y manejo de errores HTTP.
 - **Actualizar Sistema (`src/App.vue`, `utils.py`):**
   - Feedback directo en la UI además de `zenity` (con escape seguro), soporte de `GITHUB_TOKEN` y comparación numérica de versiones en `update_assistant_code()`.
+
+## Pendientes
+- **Batería del timbre (default cosmético):** `doorbellBattery` en `src/App.vue` arranca en `"90"` de ejemplo; si la consulta de estado falla, la UI muestra ese 90 como si fuera real. Cambiar a `null`/`—` honesto en el próximo bump de core, junto con resolver `refreshDoorbellStatus` por la ruta instalada (`~/.config/Fina/plugins/Doorbells/Tuya/M8/doorbell_status.py`) como ya hacen `hangUp`/`testDoorbell` — hoy busca solo bajo `.local_lab/` del directorio del bundle, que no existe en modo instalado (puente temporal: copia del script en `_up_/.local_lab/Fina-Plugins-Market-Working/Doorbells/Tuya/M8/`, se pierde en cada reinstalación del .deb).
