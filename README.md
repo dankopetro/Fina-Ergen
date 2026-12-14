@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.22
+  <br>Fina Ergen v3.6.23
 </h1>
 
 <p align="center">
@@ -21,6 +21,12 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.23 (Login biométrico que anda + stream en HD nativo)
+
+- **La cara y la voz entran a la cadena de login:** al despertar, Fina avisa *"Mirando a la cámara…"* y te da 8 s reales (antes 3,5 s de corrido, sin aviso); si la cara no confirma, pide *"Decí tu nombre"* y verifica tu perfil de voz enrolado — manos libres antes de llegar a la huella. Con un login exitoso, la sesión queda válida 1 h (las operaciones de administrador —apagar/reiniciar— siempre re-piden biometría).
+- **Gracia del timbre recortada a 30 s**: es la ventana útil real tras colgar; fuera de ella rige el «Fina» de siempre.
+- **Stream del timbre en HD nativo** (plugin 3.5.31): captura a 450×820 @ 1,5 Mbps y MJPEG 15 fps q14, sin el upscale borroso de antes.
 
 ## 🆕 Novedades v3.6.22 (Ver el timbre sin decir «Fina» primero)
 

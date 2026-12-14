@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.22`)
+# AGENTS.md — Fina Ergen (`v3.6.23`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -16,7 +16,12 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.22` — 2026-12-14)
+## Cambios Recientes (`v3.6.23` — 2026-12-14)
+
+### `v3.6.23` — Login biométrico que anda + stream en HD nativo (2026-12-14)
+- **`auth/fingerprint_auth.py`:** paso de voz manos libres (`msg_voice_auth_prompt` ×7) entre cara y huella; cara con aviso hablado (`msg_face_looking` ×7) y 8 s; gracia de sesión de 1 h (`LAST_AUTH_TS`) solo para el wake-gate — exit/shutdown/restart fuerzan (`force=True` en `main.py`).
+- **`main.py`:** gracia post-timbre 60→30 s (ventana útil real tras colgar).
+- **Plugin Doorbell M8 3.5.31:** streamer a 450×820@1,5 Mbps + MJPEG 15 fps q14 (antes 320×576@500k q20 con upscale en el panel).
 
 ### `v3.6.22` — Ver el timbre sin decir «Fina» primero (2026-12-14)
 - **Gracia post-llamada (60 s, `main.py`):** desde el `doorbell-hangup` se abre `_doorbell_grace_until`; en el wake-loop, `show_doorbell_stream`/`close_doorbell_liveview`/`close_doorbell_window` se ejecutan sin wake word ni biometría vía `_handle_doorbell_grace_intent` (el dispatch normal reutiliza el mismo handler). Motivo: pedir «mostrame el timbre» dentro de la ventana despierta del timbre no puede esperar la activación + autenticación.

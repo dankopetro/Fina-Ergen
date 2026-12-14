@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.22 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.23 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -206,10 +206,10 @@ def _clear_doorbell_close_pending() -> None:
 
 
 def _set_doorbell_grace() -> None:
-    """Abre la ventana de gracia (60 s) para ver/cerrar el timbre sin wake word."""
+    """Abre la ventana de gracia (30 s, la ventana útil del timbre) para ver/cerrar sin wake word."""
     global _doorbell_grace_until
     with _doorbell_close_lock:
-        _doorbell_grace_until = time.time() + 60
+        _doorbell_grace_until = time.time() + 30
 
 
 def _doorbell_grace_active() -> bool:
@@ -552,7 +552,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.22"
+FINA_VERSION = "Fina Ergen v 3.6.23"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -1165,7 +1165,7 @@ async def main():
                 # SEGURIDAD: Solo Administrador puede apagar el sistema completo.
                 if not is_admin:
                     speak(i18n("msg_security_protocol_shutdown", "Protocolo de seguridad activo. Valida tu identidad con huella para apagar el sistema."), selected_voice_model)
-                    if not authenticate_user(voice_model=selected_voice_model, speak_func=speak):
+                    if not authenticate_user(voice_model=selected_voice_model, speak_func=speak, force=True):
                         speak(i18n("msg_access_denied_shutdown", "Acceso denegado. No se puede apagar el sistema."), selected_voice_model)
                         continue
                 
@@ -1287,7 +1287,7 @@ async def main():
                 if is_admin:
                     speak(i18n("msg_shutdown_admin", "Apagando el sistema, Administrador."), selected_voice_model)
                     shutdown(selected_voice_model)
-                elif authenticate_user(voice_model=selected_voice_model, speak_func=speak):  # Autenticación con huella fallback
+                elif authenticate_user(voice_model=selected_voice_model, speak_func=speak, force=True):  # Autenticación con huella fallback
                     speak(i18n("msg_shutdown_query", "¿Realmente queres apagar el sistema?"), selected_voice_model)
                     command = listen(model, language=sys_lang)
                     intent , confidence = detect_intent(command)
@@ -1301,7 +1301,7 @@ async def main():
                 if is_admin:
                     speak(i18n("msg_reboot_admin", "Reiniciando el sistema, Administrador."), selected_voice_model)
                     reboot(selected_voice_model)
-                elif authenticate_user(voice_model=selected_voice_model, speak_func=speak):
+                elif authenticate_user(voice_model=selected_voice_model, speak_func=speak, force=True):
                     speak(i18n("msg_reboot_query", "¿Realmente querés reiniciar la computadora?"), selected_voice_model)
                     command = listen(model, language=sys_lang)
                     intent_confirm, _ = detect_intent(command)

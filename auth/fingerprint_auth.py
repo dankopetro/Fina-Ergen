@@ -7,6 +7,9 @@ import subprocess
 import logging
 import getpass
 import time
+import json
+import os
+from pathlib import Path
 
 logger = logging.getLogger("FinaAuth")
 
@@ -215,7 +218,44 @@ def password_fallback(voice_model=None, speak_func=None):
     return False
 
 
-def authenticate_user(voice_model=None, speak_func=None):
+def _t(key: str, fallback: str) -> str:
+    """Texto localizado vía utils.i18n (import diferido para evitar ciclos)."""
+    try:
+        from utils import i18n as _i18n
+        return _i18n(key, fallback)
+    except Exception:
+        return fallback
+
+
+def _settings_path() -> str:
+    _xdg = os.environ.get("XDG_CONFIG_HOME")
+    _base = str(Path(_xdg) / "Fina") if _xdg else str(Path.home() / ".config" / "Fina")
+    return os.path.join(_base, "settings.json")
+
+
+def _recent_auth_ok(max_age_seconds: float = 3600.0) -> bool:
+    """True si hubo login exitoso hace menos de 1 h (gracia de sesión)."""
+    try:
+        with open(_settings_path(), "r", encoding="utf-8") as f:
+            _ts = float(json.load(f).get("apis", {}).get("LAST_AUTH_TS", 0) or 0)
+        return _ts > 0 and (time.time() - _ts) < max_age_seconds
+    except Exception:
+        return False
+
+
+def _mark_auth_ts() -> None:
+    try:
+        _path = _settings_path()
+        with open(_path, "r", encoding="utf-8") as f:
+            _data = json.load(f)
+        _data.setdefault("apis", {})["LAST_AUTH_TS"] = time.time()
+        with open(_path, "w", encoding="utf-8") as f:
+            json.dump(_data, f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
+
+def authenticate_user(voice_model=None, speak_func=None, force: bool = False):
     """
     Función principal de autenticación.
     Intenta primero con huella dactilar, luego con contraseña como respaldo.
@@ -227,6 +267,9 @@ def authenticate_user(voice_model=None, speak_func=None):
     Returns:
         bool: True si cualquier método de autenticación fue exitoso
     """
+    if not force and _recent_auth_ok():
+        logger.info("✓ Sesión reciente válida (gracia de 1 h): se omite la biometría.")
+        return True
     logger.info("=== Iniciando proceso de autenticación ===")
     print("\n" + "="*50)
     print("🔐 SISTEMA DE AUTENTICACIÓN FINA")
@@ -234,23 +277,53 @@ def authenticate_user(voice_model=None, speak_func=None):
     if speak_func:
         speak_func("Esperando autenticación.", voice_model)
     
-    # 1. Intentar reconocimiento facial rápido si hay cámara y rostros registrados
+    # 1. Reconocimiento facial: avisar por voz y dar tiempo a mirar la cámara
+    #    (3,5 s no alcanzaba si el usuario todavía no estaba frente a ella).
+    if speak_func:
+        try:
+            speak_func(_t("msg_face_looking", "Mirando a la cámara…"), voice_model)
+        except Exception:
+            pass
     try:
         from .face_auth import check_face_auth
-        face_ok, face_user = check_face_auth(timeout_seconds=3.5, voice_model=voice_model, speak_func=speak_func)
+        face_ok, face_user = check_face_auth(timeout_seconds=8.0, voice_model=voice_model, speak_func=speak_func)
         if face_ok:
             logger.info(f"✓ Autenticación facial exitosa ({face_user})")
+            _mark_auth_ts()
             return True
     except Exception as e:
         logger.debug(f"Reconocimiento facial omitido: {e}")
 
+    # 1b. Voz manos libres: decir el nombre y verificar contra el perfil enrolado
+    try:
+        from .voice_auth import VoiceAuthenticator
+        _va = VoiceAuthenticator()
+        _va._refresh_profiles_cache()
+        if _va._profiles_cache:
+            if speak_func:
+                speak_func(_t("msg_voice_auth_prompt", "Decí tu nombre para verificar tu voz."), voice_model)
+            _audio, _fs = _va.record_audio(duration=3)
+            if _audio is not None and len(_audio) > 0:
+                _user_v, _score_v = _va.identify_user(_audio, fs=_fs)
+                if _user_v:
+                    logger.info(f"✓ Autenticación por voz exitosa ({_user_v}, score={_score_v:.2f})")
+                    _mark_auth_ts()
+                    return True
+                logger.info(f"Voz no reconocida (mejor score={_score_v:.2f}); siguiendo a huella.")
+    except Exception as e:
+        logger.debug(f"Verificación por voz omitida: {e}")
+
     # 2. Intentar autenticación por huella dactilar
     if check_fingerprint_auth(max_attempts=3, voice_model=voice_model, speak_func=speak_func):
+        _mark_auth_ts()
         return True
     
     # Si falla, intentar con contraseña
     print("\n⚠ Cambiando a autenticación por contraseña...")
     if speak_func:
         speak_func("Cambiando a autenticación por contraseña.", voice_model)
-    return password_fallback(voice_model=voice_model, speak_func=speak_func)
+    _pw_ok: bool = password_fallback(voice_model=voice_model, speak_func=speak_func)
+    if _pw_ok:
+        _mark_auth_ts()
+    return _pw_ok
 

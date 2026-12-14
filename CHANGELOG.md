@@ -10,6 +10,15 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.23] - 2026-12-14 (Login biométrico que anda + stream en HD nativo)
+
+### 🔐 Autenticación al despertar (voz en la cadena + gracia de sesión)
+- **`auth/fingerprint_auth.py`:** paso de **voz manos libres** entre cara y huella (prompt localizado, grabación de 3 s, `identify_user` contra el perfil enrolado con umbral adaptativo para audios cortos); la cara ahora avisa por voz (`msg_face_looking` ×7) y tiene 8 s (antes 3,5 s sin aviso); **gracia de sesión de 1 h** (`LAST_AUTH_TS` en settings) para el wake-gate — apagar/reiniciar/suspender fuerzan biometría completa (`force=True`).
+- **`main.py`:** ventana de gracia post-timbre 60→30 s (la ventana útil real tras colgar).
+- **Plugin Doorbell M8 3.5.31:** streamer a resolución nativa 450×820 @ 1,5 Mbps y MJPEG 15 fps q14 (antes 320×576@500 kbps q20 re-escalado en el panel).
+
+---
+
 ## [v3.6.22] - 2026-12-14 (Ver el timbre sin decir «Fina» primero)
 
 ### 🎥 Gracia post-llamada para la vista del timbre
