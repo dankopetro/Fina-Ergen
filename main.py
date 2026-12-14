@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.25 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.26 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -576,7 +576,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.25"
+FINA_VERSION = "Fina Ergen v 3.6.26"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -866,8 +866,8 @@ async def main():
                 # no llega hasta acá; real 2026-12-13, 13:26: la pregunta de
                 # cierre nunca se disparó con el monitor lanzado a mano).
                 def doorbell_event_watcher():
-                    seen_seqs: Dict[str, Any] = {"doorbell-ring": None, "doorbell-hangup": None}
-                    seq_keys = {"doorbell-ring": "doorbell_ring_seq", "doorbell-hangup": "doorbell_hangup_seq"}
+                    seen_seqs: Dict[str, Any] = {"doorbell-ring": None, "doorbell-hangup": None, "doorbell-connection-failed": None}
+                    seq_keys = {"doorbell-ring": "doorbell_ring_seq", "doorbell-hangup": "doorbell_hangup_seq", "doorbell-connection-failed": "doorbell_conn_failed_seq"}
                     prev_declined: bool = False
                     while True:
                         time.sleep(1.0)

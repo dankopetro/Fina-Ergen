@@ -10,6 +10,21 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.26] - 2026-12-14 (El timbre tiene 50 s para conectar y el panel dice por qué si no llega)
+
+### 🔔 Plugin Doorbell M8 3.5.34
+- **`wait_for_connection` 25→50 s:** re-pautado en vivo 12:22 — la negociación seguía en «Llamando en progreso…» al vencer los 25 s y el monitor colgaba; el panel mostraba esa pantalla sin video y parecía una falla del stream (el MJPEG andaba). Mismo plazo que `--liveview`.
+- **Evento `doorbell-connection-failed`** emitido antes de colgar; contador `doorbell_conn_failed_seq` en `fina_api.py` (estado + `/api/doorbell-panel-state`) y derivado por el watcher de `main.py`.
+
+### 🖥️ Panel del timbre honesto (`src/App.vue`)
+- Banner rojo con `ui_doorbell_conn_failed` (×7) cuando la conexión vence, vía contador del polling (inmune al pending_command de un slot), pending_command y brain-event.
+- Spinner inicial con `ui_doorbell_connecting` (×7): reemplaza el «Iniciando Enlace...» hardcodeado.
+
+### 👆 Taps por nodo más pacientes
+- `tap_node`: timeout ADB 6→10 s + 1 reintento (el tap de colgar de las 12:22:38 había travado los 6 s).
+
+---
+
 ## [v3.6.25] - 2026-12-14 (La vista del timbre no se corta sola)
 
 ### 🎥 Gracia extendida por panel abierto

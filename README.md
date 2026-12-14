@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.25
+  <br>Fina Ergen v3.6.26
 </h1>
 
 <p align="center">
@@ -21,6 +21,12 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.26 (El timbre tiene 50 s para conectar y el panel dice por qué si no llega)
+
+- **Conexión del timbre con plazo real:** si Tuya tarda en negociar («Llamando en progreso…»), Fina espera hasta 50 s antes de colgar — antes cortaba a los 25 s y el panel quedaba sin video sin explicación.
+- **Panel honesto:** si la llamada no llega a conectarse, el panel muestra el motivo al instante (*«La llamada no llegó a conectarse con el timbre. Sin video en vivo.»*, 7 idiomas) en vez de una pantalla muda; y el spinner inicial ahora dice *«Conectando con el timbre…»*.
+- **Taps más pacientes:** timeout de 10 s + reintento en los toques por nodo (ADB se trabó una vez con 6 s).
 
 ## 🆕 Novedades v3.6.25 (La vista del timbre no se corta sola y se puede cerrar sin decir «Fina»)
 

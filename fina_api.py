@@ -274,7 +274,8 @@ current_fina_state = {
     "doorbell_panel_open": False,  # Panel del timbre abierto en la UI (lo publica App.vue)
     "doorbell_close_declined": False,  # Usuario tocó "No, dejar" en el panel: no auto-cerrar por timeout
     "doorbell_ring_seq": 0,      # Contador de doorbell-ring encolados (watcher en main.py)
-    "doorbell_hangup_seq": 0     # Contador de doorbell-hangup encolados (watcher en main.py)
+    "doorbell_hangup_seq": 0,    # Contador de doorbell-hangup encolados (watcher en main.py)
+    "doorbell_conn_failed_seq": 0  # Contador de doorbell-connection-failed (panel honesto en UI)
 }
 
 scan_state = {"active": False, "progress": 0, "last_result": {}}
@@ -349,6 +350,7 @@ async def get_doorbell_panel_state():
         "doorbell_close_declined": bool(current_fina_state.get("doorbell_close_declined", False)),
         "doorbell_ring_seq": int(current_fina_state.get("doorbell_ring_seq", 0)),
         "doorbell_hangup_seq": int(current_fina_state.get("doorbell_hangup_seq", 0)),
+        "doorbell_conn_failed_seq": int(current_fina_state.get("doorbell_conn_failed_seq", 0)),
     }
 
 @app.post("/api/state")
@@ -370,6 +372,8 @@ async def queue_command(command: dict):
         current_fina_state["doorbell_ring_seq"] = int(current_fina_state.get("doorbell_ring_seq", 0)) + 1
     elif command.get("name") == "doorbell-hangup":
         current_fina_state["doorbell_hangup_seq"] = int(current_fina_state.get("doorbell_hangup_seq", 0)) + 1
+    elif command.get("name") == "doorbell-connection-failed":
+        current_fina_state["doorbell_conn_failed_seq"] = int(current_fina_state.get("doorbell_conn_failed_seq", 0)) + 1
     return {"status": "queued"}
 
 @app.get("/api/auth/password")
@@ -471,7 +475,7 @@ async def get_system_info():
         "project_root": PROJECT_ROOT,
         "config_dir": CONFIG_DIR,
         "sys_lang": utils.get_sys_lang(),
-        "version": "3.6.25"
+        "version": "3.6.26"
     }
 
 @app.get("/api/system/stats")

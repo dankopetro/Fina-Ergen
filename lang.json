@@ -635,7 +635,9 @@
     "ui_doorbell_no_keep": "No, dejar",
     "msg_doorbell_live_closed": "Cerrando la vista en vivo del timbre.",
     "msg_face_looking": "Mirando a la cámara…",
-    "msg_voice_auth_prompt": "Decí tu nombre para verificar tu voz."
+    "msg_voice_auth_prompt": "Decí tu nombre para verificar tu voz.",
+    "ui_doorbell_connecting": "Conectando con el timbre…",
+    "ui_doorbell_conn_failed": "La llamada no llegó a conectarse con el timbre. Sin video en vivo."
   },
   "en": {
     "novice_alert": "HELLO! I NEED MY MODELS (SEE MANUAL)",
@@ -1270,7 +1272,9 @@
     "ui_doorbell_no_keep": "No, keep",
     "msg_doorbell_live_closed": "Closing the doorbell live view.",
     "msg_face_looking": "Looking at the camera…",
-    "msg_voice_auth_prompt": "Say your name to verify your voice."
+    "msg_voice_auth_prompt": "Say your name to verify your voice.",
+    "ui_doorbell_connecting": "Connecting to the doorbell…",
+    "ui_doorbell_conn_failed": "The call could not connect to the doorbell. No live video."
   },
   "fr": {
     "novice_alert": "SALUT ! J'AI BESOIN DE MES MODÈLES (VOIR MANUEL)",
@@ -1731,7 +1735,9 @@
     "ui_doorbell_no_keep": "Non, laisser",
     "msg_doorbell_live_closed": "Fermeture de la vue en direct de la sonnette.",
     "msg_face_looking": "Je regarde la caméra…",
-    "msg_voice_auth_prompt": "Dites votre nom pour vérifier votre voix."
+    "msg_voice_auth_prompt": "Dites votre nom pour vérifier votre voix.",
+    "ui_doorbell_connecting": "Connexion à la sonnette…",
+    "ui_doorbell_conn_failed": "L'appel n'a pas pu se connecter à la sonnette. Pas de vidéo en direct."
   },
   "de": {
     "novice_alert": "HALLO! ICH BRAUCHE MEINE MODELLE (SIEHE HANDBUCH)",
@@ -2192,7 +2198,9 @@
     "ui_doorbell_no_keep": "Nein, offen lassen",
     "msg_doorbell_live_closed": "Ich schließe die Liveansicht der Türklingel.",
     "msg_face_looking": "Ich schaue in die Kamera…",
-    "msg_voice_auth_prompt": "Sagen Sie Ihren Namen, um Ihre Stimme zu verifizieren."
+    "msg_voice_auth_prompt": "Sagen Sie Ihren Namen, um Ihre Stimme zu verifizieren.",
+    "ui_doorbell_connecting": "Verbindung zur Türklingel wird aufgebaut…",
+    "ui_doorbell_conn_failed": "Der Anruf konnte sich nicht mit der Türklingel verbinden. Kein Live-Video."
   },
   "ja": {
     "novice_alert": "こんにちは！モデルが必要です（マニュアルを参照してください）",
@@ -2653,7 +2661,9 @@
     "ui_doorbell_no_keep": "いいえ、そのまま",
     "msg_doorbell_live_closed": "ドアベルのライブビューを閉じます。",
     "msg_face_looking": "カメラを見ています…",
-    "msg_voice_auth_prompt": "声を確認するために名前を言ってください。"
+    "msg_voice_auth_prompt": "声を確認するために名前を言ってください。",
+    "ui_doorbell_connecting": "ドアベルに接続中…",
+    "ui_doorbell_conn_failed": "通話がドアベルに接続できませんでした。ライブ映像はありません。"
   },
   "zh": {
     "novice_alert": "你好！我需要我的模型（请看手册）",
@@ -3114,7 +3124,9 @@
     "ui_doorbell_no_keep": "不，保持打开",
     "msg_doorbell_live_closed": "正在关闭门铃实时画面。",
     "msg_face_looking": "正在看向摄像头…",
-    "msg_voice_auth_prompt": "请说出您的名字以验证声纹。"
+    "msg_voice_auth_prompt": "请说出您的名字以验证声纹。",
+    "ui_doorbell_connecting": "正在连接门铃…",
+    "ui_doorbell_conn_failed": "通话无法连接到门铃。没有实时画面。"
   },
   "pt": {
     "novice_alert": "¡HOLA! NECESITO MIS MODELOS (VER MANUAL)",
@@ -3742,6 +3754,8 @@
     "ui_doorbell_no_keep": "Não, deixar",
     "msg_doorbell_live_closed": "Fechando a visualização ao vivo da campainha.",
     "msg_face_looking": "Olhando para a câmera…",
-    "msg_voice_auth_prompt": "Diga seu nome para verificar sua voz."
+    "msg_voice_auth_prompt": "Diga seu nome para verificar sua voz.",
+    "ui_doorbell_connecting": "Conectando com a campainha…",
+    "ui_doorbell_conn_failed": "A chamada não conseguiu se conectar com a campainha. Sem vídeo ao vivo."
   }
 }

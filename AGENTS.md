@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.25`)
+# AGENTS.md — Fina Ergen (`v3.6.26`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -16,7 +16,11 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.25` — 2026-12-14)
+## Cambios Recientes (`v3.6.26` — 2026-12-14)
+
+### `v3.6.26` — El timbre tiene 50 s para conectar y el panel dice por qué si no llega (2026-12-14)
+- **Plugin Doorbell M8 3.5.34:** `wait_for_connection` 25→50 s (real 12:22: «Llamando en progreso…» al vencer 25 s → colgado con panel sin video; el streamer andaba, faltaba el canal de Tuya); evento `doorbell-connection-failed` antes de colgar; `tap_node` timeout 10 s + reintento.
+- **Core:** contador `doorbell_conn_failed_seq` en `fina_api.py` (estado/panel-state) + watcher en `main.py`; `App.vue` muestra banner `ui_doorbell_conn_failed` ×7 y el spinner inicial pasa a `ui_doorbell_connecting` ×7 (fin del «Iniciando Enlace...» hardcodeado).
 
 ### `v3.6.25` — La vista del timbre no se corta sola (2026-12-14)
 - **`main.py`:** `_doorbell_bypass_wake()` — la gracia sin wake-word dura 40 s desde el hangup **o mientras `doorbell_panel_open`** (consulta solo si el intent es de vista del timbre). Cubre mirar minutos y cerrar sin decir «Fina» (antes: «Intente de nuevo» con la gracia vencida y el panel abierto).

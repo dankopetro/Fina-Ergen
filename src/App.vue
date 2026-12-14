@@ -199,6 +199,8 @@ const audioIntensity = ref(0.2);
 const speechAnimationInterval = ref(null);
 const showDoorbell = ref(false);
 const doorbellEnded = ref(false); // llamada terminada con el panel abierto: mostrar la pregunta de cierre
+const doorbellConnFailed = ref(false); // la llamada no llegó a conectarse: mostrar el motivo en vez de pantalla muda
+let lastDoorbellConnFailedSeq = null; // baseline del contador doorbell_conn_failed_seq (polling /api/state)
 const streamUrl = ref("");
 const streamKey = ref(0);
 const streamRetries = ref(0);
@@ -218,7 +220,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.25 (14/12/2026 11:54)";
+const version = "Fina Ergen v 3.6.26 (14/12/2026 18:26)";
 const buildDate = "Sáb 12 Dic 2026 14:12";
 
 const showOptInModal = ref(false);
@@ -1748,12 +1750,22 @@ const onDoorbellCallEnded = () => {
     if (showDoorbell.value) doorbellEnded.value = true;
 };
 
+const onDoorbellConnectionFailed = () => {
+    // La negociación calló vencida sin conectar (p.ej. "Llamando en
+    // progreso..." a los 50 s): el streamer de Fina anda, lo que falta es
+    // el canal de Tuya. Mostrar el motivo honesto en el panel.
+    if (!showDoorbell.value) return;
+    doorbellConnFailed.value = true;
+    finaState.value.process = t("ui_doorbell_conn_failed", "La llamada no llegó a conectarse con el timbre. Sin video en vivo.");
+};
+
 // Panel del timbre: un único punto de entrada para el toque real y el sondeo,
 // así el video siempre arranca (antes quedaba en "Iniciando Enlace...").
 let doorbellStreamTimer = null;
 const openDoorbellPanel = () => {
     showDoorbell.value = true;
     doorbellEnded.value = false;
+    doorbellConnFailed.value = false;
     reportDoorbellPanelState(true);
     streamRetries.value = 0;
     finaState.value.process = t("proc_answering_door", "Atendiendo Timbre");
@@ -1788,6 +1800,7 @@ const openDoorbellPanel = () => {
 const closeDoorbellPanel = () => {
     showDoorbell.value = false;
     doorbellEnded.value = false;
+    doorbellConnFailed.value = false;
     reportDoorbellPanelState(false);
     streamUrl.value = "";
     streamRetries.value = 0;
@@ -2675,6 +2688,17 @@ onMounted(() => {
                 if (s.uptime) systemStats.value.uptime = s.uptime;
             }
 
+            // Conexión fallida del timbre (contador persistente: no depende de
+            // que el pending_command de un solo slot no sea tapado por el hangup)
+            if (typeof data.doorbell_conn_failed_seq === 'number') {
+                if (lastDoorbellConnFailedSeq === null) {
+                    lastDoorbellConnFailedSeq = data.doorbell_conn_failed_seq;
+                } else if (data.doorbell_conn_failed_seq !== lastDoorbellConnFailedSeq) {
+                    lastDoorbellConnFailedSeq = data.doorbell_conn_failed_seq;
+                    onDoorbellConnectionFailed();
+                }
+            }
+
             // Command Bridge
             if (data.pending_command) {
                 const cmd = data.pending_command;
@@ -2684,6 +2708,9 @@ onMounted(() => {
                 }
                 if (cmd.name === 'doorbell-hangup') {
                     onDoorbellCallEnded();
+                }
+                if (cmd.name === 'doorbell-connection-failed') {
+                    onDoorbellConnectionFailed();
                 }
                 if (cmd.name === 'doorbell-close-window') {
                     closeDoorbellPanel();
@@ -2752,6 +2779,8 @@ onMounted(() => {
                 openDoorbellPanel();
             } else if (data.name === 'doorbell-hangup' || (data.type === 'event' && data.name === 'doorbell-hangup')) {
                 onDoorbellCallEnded();
+            } else if (data.name === 'doorbell-connection-failed' || (data.type === 'event' && data.name === 'doorbell-connection-failed')) {
+                onDoorbellConnectionFailed();
             } else if (data.name === 'doorbell-close-window' || (data.type === 'event' && data.name === 'doorbell-close-window')) {
                 closeDoorbellPanel();
             }
@@ -5417,6 +5446,12 @@ const selectFolder = async (settingKey) => {
                         </div>
 
                         <!-- PREGUNTA DE CIERRE TRAS COLGAR (Fina también la hace por voz) -->
+                        <div v-if="doorbellConnFailed && !doorbellEnded"
+                            class="w-full max-w-[420px] flex items-center gap-3 mb-4 px-4 py-3 rounded-2xl bg-red-950/90 border border-red-500/50 shadow-xl animate-in fade-in">
+                            <i class="fa-solid fa-triangle-exclamation text-red-400 text-sm shrink-0"></i>
+                            <span class="text-[11px] font-black text-red-200 uppercase tracking-wider leading-tight">{{ t('ui_doorbell_conn_failed', 'La llamada no llegó a conectarse con el timbre. Sin video en vivo.') }}</span>
+                        </div>
+
                         <div v-if="doorbellEnded"
                             class="w-full max-w-[420px] flex items-center justify-between gap-3 mb-4 px-4 py-3 rounded-2xl bg-slate-900/90 border border-cyan-500/40 shadow-xl animate-in fade-in">
                             <span class="text-[11px] font-black text-white uppercase tracking-wider leading-tight">{{ t('ui_doorbell_ended_question', 'La llamada terminó. ¿Cierro esta ventana?') }}</span>
@@ -5438,8 +5473,7 @@ const selectFolder = async (settingKey) => {
                                 class="w-full h-full flex flex-col items-center justify-center gap-6 bg-slate-950">
                                 <i class="fa-solid fa-spinner fa-spin text-5xl text-cyan-500"></i>
                                 <span
-                                    class="text-[12px] font-black text-slate-500 uppercase tracking-widest animate-pulse">Iniciando
-                                    Enlace...</span>
+                                    class="text-[12px] font-black text-slate-500 uppercase tracking-widest animate-pulse">{{ t('ui_doorbell_connecting', 'Conectando con el timbre…') }}</span>
                             </div>
                         </div>
 
