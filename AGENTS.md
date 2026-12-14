@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.24`)
+# AGENTS.md — Fina Ergen (`v3.6.25`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -16,7 +16,11 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.24` — 2026-12-14)
+## Cambios Recientes (`v3.6.25` — 2026-12-14)
+
+### `v3.6.25` — La vista del timbre no se corta sola (2026-12-14)
+- **`main.py`:** `_doorbell_bypass_wake()` — la gracia sin wake-word dura 40 s desde el hangup **o mientras `doorbell_panel_open`** (consulta solo si el intent es de vista del timbre). Cubre mirar minutos y cerrar sin decir «Fina» (antes: «Intente de nuevo» con la gracia vencida y el panel abierto).
+- **Plugin Doorbell M8 3.5.33:** `--liveview` con plazo de 60 s, chequeos por dump sin «en reposo» cada ~8 s y **sin BACK al fallar** (el BACK de timeout cortaba la sesión en vivo — visto 11:42); `screenrecord` queda en 180 s (600 probado y rechazado por Android/Waydroid: máx. [1,180]).
 
 ### `v3.6.24` — Cerrar la vista del timbre se escucha como lo digas (2026-12-14)
 - **Patrones `close_doorbell_liveview` ×7 ampliados:** formas de tú, «cerrar la vista en vivo del timbre» y cortas («cerrá timbre»); «salí de la cámara» genérico sigue reservado para cámaras IP.

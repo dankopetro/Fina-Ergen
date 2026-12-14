@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.24 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.25 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -215,6 +215,19 @@ def _set_doorbell_grace() -> None:
 def _doorbell_grace_active() -> bool:
     with _doorbell_close_lock:
         return time.time() < _doorbell_grace_until
+
+
+def _doorbell_bypass_wake(intent: str) -> bool:
+    """True si el intent del timbre puede ejecutarse sin wake word.
+
+    Cubre la ventana de gracia post-llamada (40 s) y todo el tiempo que el
+    panel del timbre siga abierto en la UI (mirando video sin apuro).
+    """
+    if intent not in ("show_doorbell_stream", "close_doorbell_liveview", "close_doorbell_window"):
+        return False
+    if _doorbell_grace_active():
+        return True
+    return _doorbell_panel_is_open()
 
 
 def _launch_liveview() -> None:
@@ -563,7 +576,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.24"
+FINA_VERSION = "Fina Ergen v 3.6.25"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -1024,9 +1037,10 @@ async def main():
             if _consume_doorbell_close_pending(command, intent):
                 continue
 
-            # Gracia post-timbre (60 s): ver/cerrar el timbre sin wake word.
+            # Gracia post-timbre: ver/cerrar el timbre sin wake word mientras
+            # dure la ventana post-llamada o el panel siga abierto.
             # "Salí de la cámara" genérico queda reservado para las cámaras IP.
-            if _doorbell_grace_active() and intent in ("show_doorbell_stream", "close_doorbell_liveview", "close_doorbell_window"):
+            if _doorbell_bypass_wake(intent):
                 _handle_doorbell_grace_intent(intent, selected_voice_model)
                 continue
 

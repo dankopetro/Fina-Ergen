@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.24
+  <br>Fina Ergen v3.6.25
 </h1>
 
 <p align="center">
@@ -21,6 +21,11 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.25 (La vista del timbre no se corta sola y se puede cerrar sin decir «Fina»)
+
+- **Gracia extendida por panel abierto:** además de los 40 s post-llamada, mientras el panel del timbre siga abierto en la UI los comandos de ver/cerrar el timbre no necesitan la palabra de activación. Mirás el video dos minutos y decís *"cerrá la cámara del timbre"* nomás.
+- **Arreglo del corte intempestivo (plugin Doorbell M8 3.5.33):** el proceso que abre la vista en vivo ya no sale con BACK si Tuya tarda en conectar — era él quien cortaba la sesión que estabas mirando. Y el streamer se mantiene en flujos de 180 s (el máximo que acepta Android/Waydroid, verificado en vivo).
 
 ## 🆕 Novedades v3.6.24 (Cerrar la vista del timbre se escucha como lo digas)
 

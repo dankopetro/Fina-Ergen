@@ -10,6 +10,17 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.25] - 2026-12-14 (La vista del timbre no se corta sola)
+
+### 🎥 Gracia extendida por panel abierto
+- **`main.py`:** `_doorbell_bypass_wake()` — además de la ventana de 40 s desde el hangup, los intents de vista del timbre se ejecutan sin wake word **mientras el panel siga abierto** en la UI (consulta de estado solo cuando el intent matchea). Cubre el caso real: mirar dos minutos y decir *"cerrá la cámara del timbre"* sin decir «Fina» antes (antes: «Intente de nuevo» por gracia vencida).
+
+### 🔔 Plugin Doorbell M8 3.5.33
+- **`--liveview` sin BACK al fallar:** plazo de confirmación 25→60 s con chequeos por dump cada ~8 s (sin «en reposo» en la página del dispositivo = conectado). El BACK de timeout cortaba la sesión que el usuario estaba mirando cuando Tuya tardaba en conectar (visto en vivo 11:42).
+- **`streamer.py`:** se evaluó `--time-limit 600` y **no va**: probado en el dispositivo, Android/Waydroid lo rechaza («outside acceptable range [1,180]») y el flujo quedaba muerto (visto en vivo al verificar). Se mantiene 180 s con reinicio suave.
+
+---
+
 ## [v3.6.24] - 2026-12-14 (Cerrar la vista del timbre se escucha como lo digas)
 
 ### 🎥 Cierre de vista en vivo robusto a la frase
