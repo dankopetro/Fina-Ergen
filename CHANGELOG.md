@@ -10,6 +10,15 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.27] - 2026-12-14 (La vista en vivo espera el canal cifrado y avisa si el timbre se duerme)
+
+### 🔔 Plugin Doorbell M8 3.5.35
+- **`liveview_doorbell` consciente de la negociación:** los dumps con `canal cifrado`/`configurando`/`recuperando`/`conectando` ya no confirman éxito en falso (el chequeo «sin en reposo» lo hacía mientras Tuya construía el canal); cuentan como en curso, con re-toque único del centro de video si persisten >20 s.
+- **Detección de sueño:** si el dump dice «en reposo» durante la negociación, el intento corta ahí.
+- **Salida honesta `_liveview_fail_exit`:** mensaje de falla localizado hablado + `doorbell-close-window` (cierra el panel con aviso) en todo camino de falla — fin del spinner eterno visto en vivo 20:42–20:43.
+
+---
+
 ## [v3.6.26] - 2026-12-14 (El timbre tiene 50 s para conectar y el panel dice por qué si no llega)
 
 ### 🔔 Plugin Doorbell M8 3.5.34

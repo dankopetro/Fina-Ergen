@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.26
+  <br>Fina Ergen v3.6.27
 </h1>
 
 <p align="center">
@@ -21,6 +21,10 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.27 (La vista en vivo espera el canal cifrado y avisa si el timbre se duerme)
+
+- **Arreglo del spinner eterno post-llamada (plugin Doorbell M8 3.5.35):** tras colgar, Tuya renegocia el canal de video de la vista en vivo (*«Está construyendo un canal cifrado…»*). Ahora esa negociación se espera como tal (con un re-toque único si persiste), y si el timbre se duerme a mitad de camino Fina lo dice por voz y cierra el panel — nada de pantallas mudas en «en reposo» para siempre.
 
 ## 🆕 Novedades v3.6.26 (El timbre tiene 50 s para conectar y el panel dice por qué si no llega)
 
