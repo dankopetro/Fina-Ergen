@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.23 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.24 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -206,10 +206,10 @@ def _clear_doorbell_close_pending() -> None:
 
 
 def _set_doorbell_grace() -> None:
-    """Abre la ventana de gracia (30 s, la ventana útil del timbre) para ver/cerrar sin wake word."""
+    """Abre la ventana de gracia (40 s) para ver/cerrar el timbre sin wake word."""
     global _doorbell_grace_until
     with _doorbell_close_lock:
-        _doorbell_grace_until = time.time() + 30
+        _doorbell_grace_until = time.time() + 40
 
 
 def _doorbell_grace_active() -> bool:
@@ -232,6 +232,21 @@ def _launch_liveview() -> None:
         logger.error(f"Error lanzando vista en vivo del timbre: {e}")
 
 
+def _launch_liveview_close() -> None:
+    """Lanza el cierre de la vista en vivo del timbre (monitor --liveview-close).
+
+    Inofensivo si no hay vista abierta: el monitor verifica la actividad
+    enfocada y no hace nada si no es la página del dispositivo.
+    """
+    try:
+        subprocess.Popen(
+            [sys.executable, os.path.join(os.path.expanduser("~"), ".config", "Fina", "plugins", "Doorbells", "Tuya", "M8", "monitor_ergen.py"), "--liveview-close"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
+        )
+    except Exception as e:
+        logger.error(f"Error cerrando vista en vivo del timbre: {e}")
+
+
 def _handle_doorbell_grace_intent(intent: str, voice_model=None) -> None:
     """Ejecuta un intent de vista del timbre (también usado sin wake word en gracia).
 
@@ -241,17 +256,13 @@ def _handle_doorbell_grace_intent(intent: str, voice_model=None) -> None:
         show_doorbell_stream(voice_model)
     elif intent == "close_doorbell_liveview":
         _clear_doorbell_close_pending()
-        try:
-            subprocess.Popen(
-                [sys.executable, os.path.join(os.path.expanduser("~"), ".config", "Fina", "plugins", "Doorbells", "Tuya", "M8", "monitor_ergen.py"), "--liveview-close"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
-            )
-        except Exception as e:
-            logger.error(f"Error cerrando vista en vivo del timbre: {e}")
+        _launch_liveview_close()
         send_ui_command("doorbell-close-window", {})
         speak(i18n("msg_doorbell_live_closed", "Cerrando la vista en vivo del timbre."), voice_model)
     elif intent == "close_doorbell_window":
         _clear_doorbell_close_pending()
+        # También salir de la vista en vivo si estaba abierta (si no, no hace nada)
+        _launch_liveview_close()
         if _doorbell_panel_is_open():
             _close_doorbell_window(announce=True)
         else:
@@ -552,7 +563,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.23"
+FINA_VERSION = "Fina Ergen v 3.6.24"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 

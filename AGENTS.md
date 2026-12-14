@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.23`)
+# AGENTS.md — Fina Ergen (`v3.6.24`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -16,7 +16,12 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.23` — 2026-12-14)
+## Cambios Recientes (`v3.6.24` — 2026-12-14)
+
+### `v3.6.24` — Cerrar la vista del timbre se escucha como lo digas (2026-12-14)
+- **Patrones `close_doorbell_liveview` ×7 ampliados:** formas de tú, «cerrar la vista en vivo del timbre» y cortas («cerrá timbre»); «salí de la cámara» genérico sigue reservado para cámaras IP.
+- **`_handle_doorbell_grace_intent`:** `close_doorbell_window` también lanza `--liveview-close` (inofensivo si no hay vista abierta): cualquier «cierra…timbre» por voz termina la vista en vivo + cierra el panel.
+- **Gracia post-timbre 60→40 s.**
 
 ### `v3.6.23` — Login biométrico que anda + stream en HD nativo (2026-12-14)
 - **`auth/fingerprint_auth.py`:** paso de voz manos libres (`msg_voice_auth_prompt` ×7) entre cara y huella; cara con aviso hablado (`msg_face_looking` ×7) y 8 s; gracia de sesión de 1 h (`LAST_AUTH_TS`) solo para el wake-gate — exit/shutdown/restart fuerzan (`force=True` en `main.py`).

@@ -730,6 +730,7 @@
   "close_doorbell_liveview": [
     "schließe die Türklingelkamera",
     "Türklingelkamera schließen",
-    "schalte die Türklingelkamera aus"
+    "schalte die Türklingelkamera aus",
+    "schließe die Liveansicht der Türklingel"
   ]
 }

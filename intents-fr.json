@@ -743,6 +743,7 @@
   "close_doorbell_liveview": [
     "ferme la caméra de la sonnette",
     "fermer la caméra de la porte",
-    "éteins la vue de la sonnette"
+    "éteins la vue de la sonnette",
+    "ferme la vue de la sonnette"
   ]
 }

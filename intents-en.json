@@ -2400,6 +2400,10 @@
     "close the doorbell camera",
     "close the doorbell live view",
     "turn off the doorbell camera view",
-    "exit the doorbell camera"
+    "exit the doorbell camera",
+    "close the doorbell camera view",
+    "close doorbell view",
+    "shut the doorbell camera",
+    "turn off the doorbell camera"
   ]
 }

@@ -10,6 +10,15 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.24] - 2026-12-14 (Cerrar la vista del timbre se escucha como lo digas)
+
+### 🎥 Cierre de vista en vivo robusto a la frase
+- **Patrones ampliados** en `close_doorbell_liveview` (×7 idiomas): formas de tú (*cierra/apaga la cámara del timbre*), *"cerrar la vista en vivo del timbre"* y cortas (*"cerrá timbre"*). La frase genérica «salí de la cámara» sigue reservada para las cámaras IP.
+- **`_handle_doorbell_grace_intent`:** `close_doorbell_window` ahora también lanza `--liveview-close` (inofensivo si no hay vista abierta, el monitor verifica la actividad): cualquier «cierra…timbre» escuchado termina la vista en vivo + cierra el panel.
+- **Gracia post-timbre 60→40 s** (ventana útil real tras colgar; fuera de ella rige el wake-word normal).
+
+---
+
 ## [v3.6.23] - 2026-12-14 (Login biométrico que anda + stream en HD nativo)
 
 ### 🔐 Autenticación al despertar (voz en la cadena + gracia de sesión)
