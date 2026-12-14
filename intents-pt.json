@@ -412,5 +412,10 @@
     "fecha a janela da campainha",
     "fechar a janela do timbre",
     "fecha a campainha"
+  ],
+  "close_doorbell_liveview": [
+    "fecha a câmera da campainha",
+    "fechar a câmera do timbre",
+    "desligar a vista da campainha"
   ]
 }

@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.20`)
+# AGENTS.md — Fina Ergen (`v3.6.21`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -16,7 +16,11 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.20` — 2026-12-14)
+## Cambios Recientes (`v3.6.21` — 2026-12-14)
+
+### `v3.6.21` — Cerrar la vista en vivo del timbre por voz (2026-12-14)
+- **Intent `close_doorbell_liveview`** (patrones ×7, sin «salí de la cámara» genérico — reservado para cámaras IP): dispatch en `main.py` lanza `monitor --liveview-close`, emite `doorbell-close-window` y habla `msg_doorbell_live_closed` (nueva clave ×7).
+- **Plugin Doorbell M8 3.5.30:** `close_liveview()` (BACK + verificación de foco a home) reutilizado por `hang_up_doorbell()` cuando la actividad enfocada es la página del dispositivo.
 
 ### `v3.6.20` — «Mostrame el timbre» + i18n completa (2026-12-14)
 - **Vista en vivo por voz (plugin Doorbell M8 3.5.28):** modo `--liveview` del monitor navega por nodos (`tv_enter_panel` → zona de video) y confirma por captura+dump; solo dentro de la ventana post-toque (dormido no despierta: probado). `utils.show_doorbell_stream` lo lanza con el mensaje de fallo ya localizado y abre el panel.

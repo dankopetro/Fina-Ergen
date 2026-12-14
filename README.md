@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.20
+  <br>Fina Ergen v3.6.21
 </h1>
 
 <p align="center">
@@ -21,6 +21,11 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.21 (Cerrar la vista en vivo del timbre por voz)
+
+- **Intent nuevo `close_doorbell_liveview`** en los 7 idiomas (*"cerrá la cámara del timbre"* y equivalentes): sale de la vista en vivo de Waydroid, cierra el panel y lo confirma por voz. La frase genérica *"salí de la cámara"* queda reservada para las futuras cámaras IP de la grilla CCTV.
+- El botón **COLGAR/CERRAR** del panel, si estás en vista en vivo, también sale propiamente al home (antes solo cerraba el panel y la sesión seguía abierta en Waydroid). Requiere **plugin Doorbell M8 3.5.30**.
 
 ## 🆕 Novedades v3.6.20 («Mostrame el timbre» + auditoría de idiomas completada)
 

@@ -726,5 +726,10 @@
     "schließe das Fenster der Türklingel",
     "Türklingelfenster schließen",
     "schließ das Türklingelfenster"
+  ],
+  "close_doorbell_liveview": [
+    "schließe die Türklingelkamera",
+    "Türklingelkamera schließen",
+    "schalte die Türklingelkamera aus"
   ]
 }

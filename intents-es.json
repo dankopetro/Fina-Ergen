@@ -2600,5 +2600,12 @@
     "cambia la señal del decovisión",
     "ajustar entrada del deco",
     "cambiar fuente del decovisión"
+  ],
+  "close_doorbell_liveview": [
+    "cerrá la cámara del timbre",
+    "cerrar la cámara del timbre",
+    "apagá la cámara del timbre",
+    "cerrá la vista del timbre",
+    "apagar la vista del timbre"
   ]
 }

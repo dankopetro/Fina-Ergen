@@ -632,7 +632,8 @@
     "msg_doorbell_live_asleep": "La cámara del timbre está dormida. Tocá el timbre primero.",
     "ui_doorbell_ended_question": "La llamada terminó. ¿Cierro esta ventana?",
     "ui_doorbell_yes_close": "Sí, cerrar",
-    "ui_doorbell_no_keep": "No, dejar"
+    "ui_doorbell_no_keep": "No, dejar",
+    "msg_doorbell_live_closed": "Cerrando la vista en vivo del timbre."
   },
   "en": {
     "novice_alert": "HELLO! I NEED MY MODELS (SEE MANUAL)",
@@ -1264,7 +1265,8 @@
     "msg_doorbell_live_asleep": "The doorbell camera is asleep. Ring the doorbell first.",
     "ui_doorbell_ended_question": "The call ended. Close this window?",
     "ui_doorbell_yes_close": "Yes, close",
-    "ui_doorbell_no_keep": "No, keep"
+    "ui_doorbell_no_keep": "No, keep",
+    "msg_doorbell_live_closed": "Closing the doorbell live view."
   },
   "fr": {
     "novice_alert": "SALUT ! J'AI BESOIN DE MES MODÈLES (VOIR MANUEL)",
@@ -1722,7 +1724,8 @@
     "msg_doorbell_live_asleep": "La caméra de la sonnette est en veille. Sonnez d'abord à la porte.",
     "ui_doorbell_ended_question": "L'appel est terminé. Fermer cette fenêtre ?",
     "ui_doorbell_yes_close": "Oui, fermer",
-    "ui_doorbell_no_keep": "Non, laisser"
+    "ui_doorbell_no_keep": "Non, laisser",
+    "msg_doorbell_live_closed": "Fermeture de la vue en direct de la sonnette."
   },
   "de": {
     "novice_alert": "HALLO! ICH BRAUCHE MEINE MODELLE (SIEHE HANDBUCH)",
@@ -2180,7 +2183,8 @@
     "msg_doorbell_live_asleep": "Die Türklingelkamera schläft. Bitte zuerst die Türklingel betätigen.",
     "ui_doorbell_ended_question": "Anruf beendet. Dieses Fenster schließen?",
     "ui_doorbell_yes_close": "Ja, schließen",
-    "ui_doorbell_no_keep": "Nein, offen lassen"
+    "ui_doorbell_no_keep": "Nein, offen lassen",
+    "msg_doorbell_live_closed": "Ich schließe die Liveansicht der Türklingel."
   },
   "ja": {
     "novice_alert": "こんにちは！モデルが必要です（マニュアルを参照してください）",
@@ -2638,7 +2642,8 @@
     "msg_doorbell_live_asleep": "ドアベルのカメラはスリープ中です。まずドアベルを鳴らしてください。",
     "ui_doorbell_ended_question": "通話が終了しました。このウィンドウを閉じますか？",
     "ui_doorbell_yes_close": "はい、閉じる",
-    "ui_doorbell_no_keep": "いいえ、そのまま"
+    "ui_doorbell_no_keep": "いいえ、そのまま",
+    "msg_doorbell_live_closed": "ドアベルのライブビューを閉じます。"
   },
   "zh": {
     "novice_alert": "你好！我需要我的模型（请看手册）",
@@ -3096,7 +3101,8 @@
     "msg_doorbell_live_asleep": "门铃摄像头正在休眠。请先按响门铃。",
     "ui_doorbell_ended_question": "通话已结束。要关闭此窗口吗？",
     "ui_doorbell_yes_close": "是的，关闭",
-    "ui_doorbell_no_keep": "不，保持打开"
+    "ui_doorbell_no_keep": "不，保持打开",
+    "msg_doorbell_live_closed": "正在关闭门铃实时画面。"
   },
   "pt": {
     "novice_alert": "¡HOLA! NECESITO MIS MODELOS (VER MANUAL)",
@@ -3721,6 +3727,7 @@
     "msg_doorbell_live_asleep": "A câmera da campainha está dormindo. Toque a campainha primeiro.",
     "ui_doorbell_ended_question": "A chamada terminou. Fecho esta janela?",
     "ui_doorbell_yes_close": "Sim, fechar",
-    "ui_doorbell_no_keep": "Não, deixar"
+    "ui_doorbell_no_keep": "Não, deixar",
+    "msg_doorbell_live_closed": "Fechando a visualização ao vivo da campainha."
   }
 }

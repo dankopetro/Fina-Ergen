@@ -2395,5 +2395,11 @@
     "could you decoder set input",
     "can you decoder set input please",
     "can you decoder set input for me"
+  ],
+  "close_doorbell_liveview": [
+    "close the doorbell camera",
+    "close the doorbell live view",
+    "turn off the doorbell camera view",
+    "exit the doorbell camera"
   ]
 }

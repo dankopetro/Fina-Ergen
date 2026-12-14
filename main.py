@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.20 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.21 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -495,7 +495,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.20"
+FINA_VERSION = "Fina Ergen v 3.6.21"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -1265,6 +1265,19 @@ async def main():
                 else:
                     speak(i18n("msg_doorbell_window_closed", "La ventana del timbre no está abierta."), selected_voice_model)
             
+            elif intent == "close_doorbell_liveview":
+                # Salir de la vista en vivo del timbre (página del dispositivo) y cerrar el panel.
+                # "Salí de la cámara" queda reservado para las cámaras IP de la grilla CCTV.
+                try:
+                    subprocess.Popen(
+                        [sys.executable, os.path.join(os.path.expanduser("~"), ".config", "Fina", "plugins", "Doorbells", "Tuya", "M8", "monitor_ergen.py"), "--liveview-close"],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
+                    )
+                except Exception as e:
+                    logger.error(f"Error cerrando vista en vivo del timbre: {e}")
+                send_ui_command("doorbell-close-window", {})
+                speak(i18n("msg_doorbell_live_closed", "Cerrando la vista en vivo del timbre."), selected_voice_model)
+
             elif intent == "pause_music":
                 pause_music(selected_voice_model)
             

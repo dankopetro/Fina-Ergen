@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.21] - 2026-12-14 (Cerrar la vista en vivo del timbre por voz)
+
+### 🎥 Salida limpia de la vista en vivo
+- **Intent `close_doorbell_liveview`** (patrones en los 7 idiomas, sin la frase genérica «salí de la cámara», reservada para las cámaras IP): lanza `monitor --liveview-close`, cierra el panel y confirma por voz (`msg_doorbell_live_closed` ×7).
+- **Plugin Doorbell M8 3.5.30:** `close_liveview()` sale por BACK desde `TRCTSmartCameraPanelActivity` y verifica el foco en home; `hang_up_doorbell()` lo reutiliza cuando se cuelga desde la vista en vivo en vez de buscar el nodo de llamada.
+
+---
+
 ## [v3.6.20] - 2026-12-14 («Mostrame el timbre» + i18n completa)
 
 ### 🎥 Vista en vivo del timbre por voz (requiere plugin Doorbell M8 3.5.28)

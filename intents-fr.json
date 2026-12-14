@@ -739,5 +739,10 @@
     "ferme la fenêtre de la sonnette",
     "fermer la fenêtre du timbre",
     "ferme la sonnette"
+  ],
+  "close_doorbell_liveview": [
+    "ferme la caméra de la sonnette",
+    "fermer la caméra de la porte",
+    "éteins la vue de la sonnette"
   ]
 }
