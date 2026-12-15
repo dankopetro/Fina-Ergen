@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.30] - 2026-12-14 (El widget de batería del timbre ya no inventa un 90%)
+
+### 🔋 Frontend (`src/App.vue`)
+- `doorbellBattery` arranca en `null`: sin lectura exitosa muestra **—** (ícono neutro) en vez del 90% de ejemplo. Verificado en vivo: el script devuelve el valor real de la nube (89% al momento de la verificación).
+- `refreshDoorbellStatus` prioriza la ruta instalada `~/.config/Fina/plugins/Doorbells/Tuya/M8/doorbell_status.py` (mismo criterio que `hangUp`/`testDoorbell`); el `find` bajo `.local_lab` queda solo como respaldo. **Pendiente histórico cerrado** — la sección "Pendientes" de AGENTS.md queda vacía/sin ítems.
+
+---
+
 ## [v3.6.29] - 2026-12-14 (Contador regresivo de vistas + setpoint del aire conservado al apagar)
 
 ### 🔔 Plugin Doorbell M8 3.5.37 + core

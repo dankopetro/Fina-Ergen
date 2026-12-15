@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.29`)
+# AGENTS.md — Fina Ergen (`v3.6.30`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -16,7 +16,10 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.29` — 2026-12-14)
+## Cambios Recientes (`v3.6.30` — 2026-12-14)
+
+### `v3.6.30` — El widget de batería del timbre ya no inventa un 90% (2026-12-14)
+- **`src/App.vue`:** `doorbellBattery` arranca en `null` (muestra **—** hasta la primera lectura real; ícono neutro sin datos); `refreshDoorbellStatus` prioriza la ruta instalada `~/.config/Fina/plugins/Doorbells/Tuya/M8/doorbell_status.py` (como `hangUp`/`testDoorbell`) con `.local_lab` solo de respaldo. **Pendiente de batería cerrado** (la lectura real ya andaba — 89% verificado en vivo por ambos caminos; quedaba el default cosmético y la dependencia del puente `_up_/.local_lab`).
 
 ### `v3.6.29` — Contador regresivo de vistas en vivo (límite aprendido) + setpoint del aire conservado (2026-12-14)
 - **Plugin Doorbell M8 3.5.37:** contador diario persistente `~/.config/Fina/doorbell_preview_state.json` — presupuesto asumido 10 (solo display, sin bloqueo); el -23 fija `limite_aprendido` y gatea intentos por el resto del día (evento `doorbell-preview-quota`); publica `doorbell-preview-state`. Verificado en platform.tuya.com: el cupo -23 **no** está en IoT Core (sin servicio de preview entre las 74 APIs) — es de la app de consumo, se aprende en uso.
@@ -174,6 +177,3 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
   - `openPluginStore()` usa una sola petición a `git/trees/main?recursive=1` con soporte opcional de `GITHUB_TOKEN` y manejo de errores HTTP.
 - **Actualizar Sistema (`src/App.vue`, `utils.py`):**
   - Feedback directo en la UI además de `zenity` (con escape seguro), soporte de `GITHUB_TOKEN` y comparación numérica de versiones en `update_assistant_code()`.
-
-## Pendientes
-- **Batería del timbre (default cosmético):** `doorbellBattery` en `src/App.vue` arranca en `"90"` de ejemplo; si la consulta de estado falla, la UI muestra ese 90 como si fuera real. Cambiar a `null`/`—` honesto en el próximo bump de core, junto con resolver `refreshDoorbellStatus` por la ruta instalada (`~/.config/Fina/plugins/Doorbells/Tuya/M8/doorbell_status.py`) como ya hacen `hangUp`/`testDoorbell` — hoy busca solo bajo `.local_lab/` del directorio del bundle, que no existe en modo instalado (puente temporal: copia del script en `_up_/.local_lab/Fina-Plugins-Market-Working/Doorbells/Tuya/M8/`, se pierde en cada reinstalación del .deb).

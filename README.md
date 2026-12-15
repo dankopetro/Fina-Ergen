@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.29
+  <br>Fina Ergen v3.6.30
 </h1>
 
 <p align="center">
@@ -21,6 +21,10 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.30 (El widget de batería del timbre ya no inventa un 90%)
+
+- **Pendiente cerrado:** hasta la primera lectura real, el widget muestra **—** en vez de un 90% cosmético de ejemplo; y `refreshDoorbellStatus` resuelve el script por la **ruta instalada** (`~/.config/Fina/plugins/...`, como `hangUp`/`testDoorbell`) con el `.local_lab` del bundle solo como respaldo — ya no depende del puente temporal en `_up_`.
 
 ## 🆕 Novedades v3.6.29 (Contador de vistas en vivo con límite aprendido + el aire ya no muestra 17° apagado)
 

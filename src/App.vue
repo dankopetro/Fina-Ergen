@@ -221,7 +221,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.29 (14/12/2026 21:23)";
+const version = "Fina Ergen v 3.6.30 (14/12/2026 22:13)";
 const buildDate = "Sáb 12 Dic 2026 14:12";
 
 const showOptInModal = ref(false);
@@ -265,7 +265,7 @@ const weatherForecast = ref([]);
 const weatherCode = ref(0);
 const isDay = ref(1);
 const activeCasaView = ref("main");
-const doorbellBattery = ref("90");
+const doorbellBattery = ref(null); // null hasta la primera lectura real (nada de 90% cosmetico de ejemplo)
 
 const acState = ref({
     power: false,
@@ -1945,12 +1945,20 @@ const refreshAcStatus = async (silent = false) => {
 
 const refreshDoorbellStatus = async () => {
     const pyPath = pythonExecutable.value;
-    const findScript = `find "${projectRoot.value}/.local_lab/Fina-Plugins-Market-Working/Doorbells" -name "doorbell_status.py" | head -n 1`;
+    // Prioridad: plugin instalado en .config (como hangUp/testDoorbell);
+    // respaldo: .local_lab del bundle/desarrollo (puente historico).
+    let scriptPath = "";
+    try {
+        const installedPath = `${configDir.value}/plugins/Doorbells/Tuya/M8/doorbell_status.py`;
+        const check = await invoke("execute_shell_command", { command: `ls "${installedPath}"` }).catch(() => "");
+        if (check.trim()) scriptPath = installedPath;
+    } catch (e) { /* sigue al respaldo */ }
+    if (!scriptPath) {
+        const findScript = `find "${projectRoot.value}/.local_lab/Fina-Plugins-Market-Working/Doorbells" -name "doorbell_status.py" | head -n 1`;
+        scriptPath = (await invoke("execute_shell_command", { command: findScript })).trim();
+    }
 
     try {
-        const scriptPath = (await invoke("execute_shell_command", { command: findScript })).trim();
-        if (!scriptPath) return;
-
         const output = await invoke("execute_shell_command", { command: `${pyPath} "${scriptPath}"` });
         if (output && output.trim() !== "" && !isNaN(parseInt(output))) {
             doorbellBattery.value = output.trim();
@@ -3364,8 +3372,8 @@ const selectFolder = async (settingKey) => {
                                 <div
                                     class="bg-slate-800/80 px-4 py-2 rounded-xl border border-white/5 shrink-0 flex items-center gap-2">
                                     <i class="fa-solid fa-battery-three-quarters"
-                                        :class="parseInt(doorbellBattery) > 20 ? 'text-green-500' : 'text-red-500'"></i>
-                                    <span class="text-[10px] font-black text-slate-300 uppercase leading-none">{{ doorbellBattery }}% {{ t('ui_battery', 'BATERÍA') }}</span>
+                                        :class="doorbellBattery === null ? 'text-slate-500' : (parseInt(doorbellBattery) > 20 ? 'text-green-500' : 'text-red-500')"></i>
+                                    <span class="text-[10px] font-black text-slate-300 uppercase leading-none">{{ doorbellBattery === null ? '—' : doorbellBattery + '%' }} {{ t('ui_battery', 'BATERÍA') }}</span>
                                 </div>
                             </div>
                         </div>
