@@ -10,6 +10,13 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.28] - 2026-12-14 (Si Tuya limita la vista previa, Fina avisa y no insiste)
+
+### 🔔 Plugin Doorbell M8 3.5.36
+- **Detección del límite de vista previa de Tuya (-23):** el bucle de confirmación de `liveview_doorbell` busca `límite máximo` / `vista previa` / `(-23)` en los dumps y corta el intento de inmediato con la salida honesta (voz localizada + cierre del panel), **sin re-tocar** el centro de video (re-tocar abriría otra sesión de preview contra el mismo límite). Visto en vivo 20:54 tras 7 lanzamientos de vista en vivo en el día; las llamadas por timbre no se ven afectadas (cupo solo de la página del dispositivo).
+
+---
+
 ## [v3.6.27] - 2026-12-14 (La vista en vivo espera el canal cifrado y avisa si el timbre se duerme)
 
 ### 🔔 Plugin Doorbell M8 3.5.35

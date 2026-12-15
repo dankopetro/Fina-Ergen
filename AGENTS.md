@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.27`)
+# AGENTS.md — Fina Ergen (`v3.6.28`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -16,7 +16,10 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.27` — 2026-12-14)
+## Cambios Recientes (`v3.6.28` — 2026-12-14)
+
+### `v3.6.28` — Si Tuya limita la vista previa, Fina avisa y no insiste (2026-12-14)
+- **Plugin Doorbell M8 3.5.36:** `liveview_doorbell` detecta `límite máximo`/`vista previa`/`(-23)` en dumps y corta con salida honesta sin re-tocar (el re-toque abriría otra sesión contra el mismo cupo). Real 20:54: «límite máximo de vista previa actual (-23)» tras 7 lanzamientos en el día; **las llamadas no se ven afectadas** (la de las 20:53 conectó/PTT/colgò OK), el cupo es solo de la vista previa de la página del dispositivo.
 
 ### `v3.6.27` — La vista en vivo espera el canal cifrado y avisa si el timbre se duerme (2026-12-14)
 - **Plugin Doorbell M8 3.5.35:** `liveview_doorbell` trata `canal cifrado/configurando/recuperando/conectando` como negociación en curso (antes el chequeo «sin en reposo» confirmaba en falso y el proceso terminaba en silencio); re-toque único del centro de video si persiste >20 s; dump «en reposo» = equipo dormido; salida honesta `_liveview_fail_exit` (voz localizada + `doorbell-close-window`). Real 20:42: canal cifrado → reposo a mitad de negociación (presupuesto de vigilia ~101 s desde el toque).
