@@ -10,6 +10,17 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.29] - 2026-12-14 (Contador regresivo de vistas + setpoint del aire conservado al apagar)
+
+### 🔔 Plugin Doorbell M8 3.5.37 + core
+- **Contador diario de vistas previas con límite aprendido:** estado persistente `~/.config/Fina/doorbell_preview_state.json`; presupuesto asumido 10/día (solo display) hasta conocer el real; el -23 fija `limite_aprendido` y bloquea intentos por el resto del día (evento `doorbell-preview-quota` → `msg_doorbell_preview_quota` ×7 hablado por el core) sin tocar la página del dispositivo. `doorbell-preview-state` alimenta el badge `ui_doorbell_previews_today` ×7 del panel (vía `doorbell_preview` en `/api/state` y `/api/doorbell-panel-state`).
+- Verificado en la consola de desarrollador de Tuya: el cupo -23 no aparece en IoT Core (packs 0/0,2 USD, Device Pool 0/50, 74 APIs sin servicio de preview) — es cuota de la app de consumo; por eso se aprende empíricamente.
+
+### 🌡️ Frontend (`src/App.vue`)
+- **Fix 17° al apagar:** ambas fusiones de `ac_status` (polling y brain-event) solo aceptan `temp` cuando el payload trae `power: true`; apagado se conserva la última temperatura de encendido (el registro de setpoint en standby trae 17 sin significado).
+
+---
+
 ## [v3.6.28] - 2026-12-14 (Si Tuya limita la vista previa, Fina avisa y no insiste)
 
 ### 🔔 Plugin Doorbell M8 3.5.36

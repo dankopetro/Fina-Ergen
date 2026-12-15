@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.28`)
+# AGENTS.md — Fina Ergen (`v3.6.29`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -16,7 +16,12 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.28` — 2026-12-14)
+## Cambios Recientes (`v3.6.29` — 2026-12-14)
+
+### `v3.6.29` — Contador regresivo de vistas en vivo (límite aprendido) + setpoint del aire conservado (2026-12-14)
+- **Plugin Doorbell M8 3.5.37:** contador diario persistente `~/.config/Fina/doorbell_preview_state.json` — presupuesto asumido 10 (solo display, sin bloqueo); el -23 fija `limite_aprendido` y gatea intentos por el resto del día (evento `doorbell-preview-quota`); publica `doorbell-preview-state`. Verificado en platform.tuya.com: el cupo -23 **no** está en IoT Core (sin servicio de preview entre las 74 APIs) — es de la app de consumo, se aprende en uso.
+- **Core:** `doorbell_preview_quota_seq` + `doorbell_preview` en `fina_api.py`; listener `_on_preview_quota_event` en `main.py` (`msg_doorbell_preview_quota` ×7); badge `ui_doorbell_previews_today` ×7 en el panel.
+- **`App.vue`:** badge regresivo en el panel del timbre; fusiones de `ac_status` solo aceptan `temp` con `power:true` (apagado el setpoint de standby es 17 y pisaba la última temperatura real, ej. 24).
 
 ### `v3.6.28` — Si Tuya limita la vista previa, Fina avisa y no insiste (2026-12-14)
 - **Plugin Doorbell M8 3.5.36:** `liveview_doorbell` detecta `límite máximo`/`vista previa`/`(-23)` en dumps y corta con salida honesta sin re-tocar (el re-toque abriría otra sesión contra el mismo cupo). Real 20:54: «límite máximo de vista previa actual (-23)» tras 7 lanzamientos en el día; **las llamadas no se ven afectadas** (la de las 20:53 conectó/PTT/colgò OK), el cupo es solo de la vista previa de la página del dispositivo.

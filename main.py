@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.28 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.29 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -371,6 +371,12 @@ def _on_doorbell_hangup_event(payload=None) -> None:
     speak(i18n("msg_doorbell_close_question", "La llamada terminó. ¿Cierro la ventana del timbre?"))
 
 
+def _on_preview_quota_event(payload=None) -> None:
+    """Listener de doorbell-preview-quota: aviso hablado localizado del cupo diario de vistas."""
+    logger.info("🚪 doorbell-preview-quota: avisando el limite de vistas en vivo por hoy.")
+    speak(i18n("msg_doorbell_preview_quota", "Alcanzaste por hoy el límite estimado de vistas en vivo del timbre."))
+
+
 def _norm_doorbell_answer(text: str) -> str:
     import unicodedata
 
@@ -576,7 +582,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.28"
+FINA_VERSION = "Fina Ergen v 3.6.29"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -860,14 +866,15 @@ async def main():
                 plugin_integration.register_event_listener("ac-status-update", handle_ac_update)
                 # Panel del timbre: al colgar, preguntar si cerrar la ventana
                 plugin_integration.register_event_listener("doorbell-hangup", _on_doorbell_hangup_event)
+                plugin_integration.register_event_listener("doorbell-preview-quota", _on_preview_quota_event)
 
                 # Watcher por API: deriva los eventos del timbre a la integración
                 # aunque el monitor no sea hijo de plugin_manager (su stdout
                 # no llega hasta acá; real 2026-12-13, 13:26: la pregunta de
                 # cierre nunca se disparó con el monitor lanzado a mano).
                 def doorbell_event_watcher():
-                    seen_seqs: Dict[str, Any] = {"doorbell-ring": None, "doorbell-hangup": None, "doorbell-connection-failed": None}
-                    seq_keys = {"doorbell-ring": "doorbell_ring_seq", "doorbell-hangup": "doorbell_hangup_seq", "doorbell-connection-failed": "doorbell_conn_failed_seq"}
+                    seen_seqs: Dict[str, Any] = {"doorbell-ring": None, "doorbell-hangup": None, "doorbell-connection-failed": None, "doorbell-preview-quota": None}
+                    seq_keys = {"doorbell-ring": "doorbell_ring_seq", "doorbell-hangup": "doorbell_hangup_seq", "doorbell-connection-failed": "doorbell_conn_failed_seq", "doorbell-preview-quota": "doorbell_preview_quota_seq"}
                     prev_declined: bool = False
                     while True:
                         time.sleep(1.0)

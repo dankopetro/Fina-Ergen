@@ -200,6 +200,7 @@ const speechAnimationInterval = ref(null);
 const showDoorbell = ref(false);
 const doorbellEnded = ref(false); // llamada terminada con el panel abierto: mostrar la pregunta de cierre
 const doorbellConnFailed = ref(false); // la llamada no llegó a conectarse: mostrar el motivo en vez de pantalla muda
+const doorbellPreview = ref(null); // contador regresivo de vistas en vivo hoy (lo publica el monitor vía /api/state)
 let lastDoorbellConnFailedSeq = null; // baseline del contador doorbell_conn_failed_seq (polling /api/state)
 const streamUrl = ref("");
 const streamKey = ref(0);
@@ -220,7 +221,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.28 (14/12/2026 20:55)";
+const version = "Fina Ergen v 3.6.29 (14/12/2026 21:23)";
 const buildDate = "Sáb 12 Dic 2026 14:12";
 
 const showOptInModal = ref(false);
@@ -2658,7 +2659,9 @@ onMounted(() => {
             if (data.ac_status) {
                 const ac = data.ac_status;
                 if (ac.power !== undefined) acState.value.power = ac.power;
-                if (ac.temp) acState.value.temp = ac.temp;
+                // Con el equipo apagado el registro de setpoint trae 17 (standby,
+                // sin significado): no pisar la ultima temperatura de encendido.
+                if (ac.temp && acState.value.power) acState.value.temp = ac.temp;
                 if (ac.indoor) acState.value.indoor = ac.indoor;
                 if (ac.outdoor) acState.value.outdoor = ac.outdoor;
                 if (ac.mode) acState.value.mode = ac.mode.toLowerCase();
@@ -2686,6 +2689,11 @@ onMounted(() => {
                 if (s.disk) systemStats.value.disk = { ...systemStats.value.disk, ...s.disk };
                 if (s.net) systemStats.value.net = { ...systemStats.value.net, ...s.net };
                 if (s.uptime) systemStats.value.uptime = s.uptime;
+            }
+
+            // Contador regresivo de vistas en vivo del timbre (badge del panel)
+            if (data.doorbell_preview && typeof data.doorbell_preview === 'object' && typeof data.doorbell_preview.attempts === 'number') {
+                doorbellPreview.value = data.doorbell_preview;
             }
 
             // Conexión fallida del timbre (contador persistente: no depende de
@@ -2737,7 +2745,8 @@ onMounted(() => {
                 if (p.ac_status) {
                     const ac = p.ac_status;
                     if (ac.power !== undefined) acState.value.power = ac.power;
-                    if (ac.temp) acState.value.temp = ac.temp;
+                    // Igual que en el polling: apagado, el setpoint 17 de standby no pisa el ultimo de encendido.
+                    if (ac.temp && acState.value.power) acState.value.temp = ac.temp;
                     if (ac.mode) acState.value.mode = ac.mode?.toLowerCase() || acState.value.mode;
                     if (ac.indoor) acState.value.indoor = ac.indoor;
                     if (ac.outdoor) acState.value.outdoor = ac.outdoor;
@@ -5450,6 +5459,12 @@ const selectFolder = async (settingKey) => {
                             class="w-full max-w-[420px] flex items-center gap-3 mb-4 px-4 py-3 rounded-2xl bg-red-950/90 border border-red-500/50 shadow-xl animate-in fade-in">
                             <i class="fa-solid fa-triangle-exclamation text-red-400 text-sm shrink-0"></i>
                             <span class="text-[11px] font-black text-red-200 uppercase tracking-wider leading-tight">{{ t('ui_doorbell_conn_failed', 'La llamada no llegó a conectarse con el timbre. Sin video en vivo.') }}</span>
+                        </div>
+
+                        <div v-if="doorbellPreview && showDoorbell"
+                            class="w-full max-w-[420px] flex items-center justify-center gap-2 mb-4 px-4 py-2 rounded-full bg-slate-900/80 border border-slate-600/50 animate-in fade-in">
+                            <i class="fa-solid fa-video text-cyan-400 text-[11px]"></i>
+                            <span class="text-[11px] font-black text-slate-300 uppercase tracking-wider leading-tight">{{ t('ui_doorbell_previews_today', 'Vistas en vivo hoy: {n} · restantes est.: ~{r}').replace('{n}', doorbellPreview.attempts).replace('{r}', doorbellPreview.remaining_est) }}</span>
                         </div>
 
                         <div v-if="doorbellEnded"

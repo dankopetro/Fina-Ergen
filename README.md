@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.28
+  <br>Fina Ergen v3.6.29
 </h1>
 
 <p align="center">
@@ -21,6 +21,11 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.29 (Contador de vistas en vivo con límite aprendido + el aire ya no muestra 17° apagado)
+
+- **Regresiva de vistas en vivo del timbre (plugin Doorbell M8 3.5.37):** el panel muestra cuántas vistas llevás hoy y cuántas quedan estimadas; el sistema **aprende el límite real de Tuya** cuando aparece el -23 y deja de intentar por hoy (con aviso hablado), en vez de quemar cupo a ciegas.
+- **Arreglo del 17° fantasma:** apagado, el aire reporta 17 en el registro de setpoint y pisaba tu última temperatura (24). Ahora la UI conserva la última temperatura de encendido frente a frames de equipo apagado.
 
 ## 🆕 Novedades v3.6.28 (Si Tuya limita la vista previa, Fina avisa y no insiste)
 
