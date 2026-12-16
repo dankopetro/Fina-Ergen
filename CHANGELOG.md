@@ -10,6 +10,17 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.31] - 2026-12-16 (La pregunta de cierre sale al instante y el «No» por voz funciona)
+
+### 🔔 Plugin Doorbell M8 3.5.38
+- **Aviso de colgado temprano:** `hang_up_doorbell(notify_early=True)` emite `doorbell-hangup` apenas sale el tap de colgar (nodo rápido/encontrado/notificación/respaldo), antes del chequeo ANR post-tap y del cleanup. Flag `_HANGUP_NOTIFIED` para no duplicar al final del flujo (éxito y conexión fallida). Medido antes: tap 20:47:36,2 → pregunta 20:47:42,7 (6,5 s); objetivo ~2 s.
+
+### 🗣️ Core (`main.py`)
+- **`_consume_doorbell_close_pending` ya no cancela en silencio:** el eco de la propia pregunta («…¿Cierro la ventana…?», con «cierro») se traga sin cancelar ni procesar; cualquier otro texto ajeno deja la pregunta pendiente hasta su timeout de 20 s. Cada respuesta recibida queda logueada (`🚪 Respuesta a la pregunta de cierre: ... -> no/yes/otra`). Causa del «le digo NO y no hace nada» del 2026-12-16: un texto ajeno (eco) mataba la pregunta antes del «No» del usuario; solo funcionaba el botón en pantalla.
+- Pedir la vista (`show_doorbell_stream`, gracia y conversación) limpia la pregunta pendiente: el timer ya no cierra el panel mientras mirás.
+
+---
+
 ## [v3.6.30] - 2026-12-14 (El widget de batería del timbre ya no inventa un 90%)
 
 ### 🔋 Frontend (`src/App.vue`)

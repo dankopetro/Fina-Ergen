@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.30
+  <br>Fina Ergen v3.6.31
 </h1>
 
 <p align="center">
@@ -21,6 +21,11 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.31 (La pregunta de cierre sale al instante y el «No» por voz funciona)
+
+- **Colgar → pregunta en ~2 s (plugin Doorbell M8 3.5.38):** el aviso de colgado sale apenas se toca el botón, antes de los chequeos posteriores — antes la pregunta tardaba 6,5 s medidos.
+- **Arreglo del «No» que «no hacía nada»:** la pregunta ya no muere con textos ajenos (ni con su propio eco en el micrófono): si decís «No», Fina deja el panel abierto y lanza la vista en vivo al momento, con el timbre todavía despierto.
 
 ## 🆕 Novedades v3.6.30 (El widget de batería del timbre ya no inventa un 90%)
 

@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.30 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.31 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -266,6 +266,8 @@ def _handle_doorbell_grace_intent(intent: str, voice_model=None) -> None:
     "Salí de la cámara" (genérico) queda reservado para las cámaras IP de la grilla.
     """
     if intent == "show_doorbell_stream":
+        # Mirar la cámara = respuesta implícita: que el timer no cierre el panel.
+        _clear_doorbell_close_pending()
         show_doorbell_stream(voice_model)
     elif intent == "close_doorbell_liveview":
         _clear_doorbell_close_pending()
@@ -424,8 +426,10 @@ def _consume_doorbell_close_pending(command_text: str, intent: Optional[str] = N
     """Resuelve la pregunta de cierre del panel con lo que el usuario dijo.
 
     True si había pregunta pendiente y la respuesta la cerró/dejó abierta
-    (el llamador debe seguir escuchando). Si dijo otra cosa, cancela la
-    pregunta en silencio y devuelve False (el panel queda como está).
+    (el llamador debe seguir escuchando). Si dijo otra cosa (ruido, TV,
+    eco de la propia pregunta), la pregunta SIGUE pendiente hasta su
+    timeout de 20 s, que la resuelve solo — antes cualquier texto ajeno
+    la cancelaba en silencio y el «No» llegaba con la pregunta muerta.
     """
     global _doorbell_close_pending_until
     with _doorbell_close_lock:
@@ -435,6 +439,13 @@ def _consume_doorbell_close_pending(command_text: str, intent: Optional[str] = N
         return False
 
     t: str = _norm_doorbell_answer(command_text)
+    # Eco de la propia pregunta: el micrófono suele escuchar el TTS de Fina
+    # («…¿Cierro la ventana del timbre?»). Tragar el eco SIN cancelar la
+    # pregunta ni procesarlo como comando (real 2026-12-16: el «No» por voz
+    # «no hacía nada» porque un texto ajeno ya había matado la pregunta).
+    if "cierro" in t and ("ventana" in t or "llamada" in t):
+        logger.info(f"🚪 Eco de la pregunta de cierre ignorado (sigue pendiente): {command_text!r}")
+        return True
     yes_set, no_set = _doorbell_answer_sets(get_sys_lang())
     tokens: List[str] = t.split()
     answer: Optional[str] = None
@@ -453,6 +464,11 @@ def _consume_doorbell_close_pending(command_text: str, intent: Optional[str] = N
         or "schliess" in t
     ):
         answer = "yes"
+
+    logger.info(f"🚪 Respuesta a la pregunta de cierre: {command_text!r} -> {answer or 'otra (sigue pendiente)'}")
+    if answer is None:
+        # Otra cosa: NO cancelar. La pregunta vive hasta su timeout (20 s).
+        return False
 
     with _doorbell_close_lock:
         if _doorbell_close_pending_until == token:
@@ -582,7 +598,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.30"
+FINA_VERSION = "Fina Ergen v 3.6.31"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -1926,6 +1942,7 @@ async def main():
             elif intent == "show_doorbell_camera":
                 show_doorbell_image(selected_voice_model)
             elif intent == "show_doorbell_stream":
+                _clear_doorbell_close_pending()
                 show_doorbell_stream(selected_voice_model)
             
             elif intent == "tv_set_channel":

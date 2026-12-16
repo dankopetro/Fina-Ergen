@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.30`)
+# AGENTS.md — Fina Ergen (`v3.6.31`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -16,7 +16,11 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.30` — 2026-12-14)
+## Cambios Recientes (`v3.6.31` — 2026-12-16)
+
+### `v3.6.31` — La pregunta de cierre sale al instante y el «No» por voz funciona (2026-12-16)
+- **Plugin Doorbell M8 3.5.38:** `hang_up_doorbell(notify_early=True)` avisa `doorbell-hangup` apenas sale el tap (antes: tras ANR post-tap + sleep + cleanup = 6,5 s medidos 20:47:36→42,7). Flag `_HANGUP_NOTIFIED` anti-doble-aviso en éxito y conexión fallida; `--hangup` manual sin cambios.
+- **Core:** `_consume_doorbell_close_pending` — eco de la pregunta («cierro…ventana/llamada») se traga sin cancelar; textos ajenos ya NO cancelan (pendiente hasta timeout 20 s) con log de la respuesta recibida; `show_doorbell_stream` limpia la pendiente (gracia + dispatch conversación). Causa raíz del «No no hace nada» (real 20:47: sin rastro de consumo por voz; solo anduvo el botón a las 20:48:01 y el timbre se durmió a mitad de negociación).
 
 ### `v3.6.30` — El widget de batería del timbre ya no inventa un 90% (2026-12-14)
 - **`src/App.vue`:** `doorbellBattery` arranca en `null` (muestra **—** hasta la primera lectura real; ícono neutro sin datos); `refreshDoorbellStatus` prioriza la ruta instalada `~/.config/Fina/plugins/Doorbells/Tuya/M8/doorbell_status.py` (como `hangUp`/`testDoorbell`) con `.local_lab` solo de respaldo. **Pendiente de batería cerrado** (la lectura real ya andaba — 89% verificado en vivo por ambos caminos; quedaba el default cosmético y la dependencia del puente `_up_/.local_lab`).
