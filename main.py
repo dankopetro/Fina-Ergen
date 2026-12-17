@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.34 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.35 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -616,7 +616,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.34"
+FINA_VERSION = "Fina Ergen v 3.6.35"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -935,6 +935,12 @@ async def main():
                         prev_declined = _declined_now
 
                 threading.Thread(target=doorbell_event_watcher, daemon=True, name="doorbell-watcher").start()
+                threading.Thread(
+                    target=run_schedule_loop,
+                    kwargs={"speak_func": lambda t: speak(t, get_current_voice_info()[0])},
+                    daemon=True, name="agenda-scheduler",
+                ).start()
+                logger.info("📅 Scheduler de agenda iniciado")
                 logger.info("🚪 Watcher de eventos del timbre por API iniciado")
                 
                 # Forzar actualización inicial

@@ -185,6 +185,22 @@ const detectedAndroidVersion = ref(0);
 const qrCodeDataURL = ref('');
 const contacts = ref({}); // { "Nombre": "Numero" }
 const userData = ref({ notes: [], reminders: [] });
+const agendaDay = ref({ items: [], sources: [], calendar_found: false, date: "" });
+const agendaProgress = () => {
+    const now = new Date();
+    return Math.min(100, Math.max(0, (now.getHours() * 60 + now.getMinutes()) / 14.4));
+};
+const formatAgendaTime = (ev) => {
+    if (ev.all_day) return t('ui_all_day', 'Todo el día');
+    if (ev.start) return ev.start.slice(11, 16);
+    return ev.start_label || "";
+};
+const fetchAgendaDay = async () => {
+    try {
+        const resp = await fetch("http://127.0.0.1:18000/api/agenda/day");
+        if (resp.ok) agendaDay.value = await resp.json();
+    } catch (e) { /* sin agenda: la vista muestra el estado vacio */ }
+};
 const showUniversalPinModal = ref(false);
 const universalPinData = ref({ title: "Configuración", device: "Dispositivo", plugin_id: "", ip: "" });
 const universalPinInput = ref("");
@@ -221,7 +237,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.34 (16/12/2026 21:37)";
+const version = "Fina Ergen v 3.6.35 (16/12/2026 22:03)";
 const buildDate = "Sáb 12 Dic 2026 14:12";
 
 const showOptInModal = ref(false);
@@ -2042,6 +2058,7 @@ const fetchUserData = async () => {
         if (response.ok) {
             userData.value = await response.json();
             console.log("📝 Datos de usuario cargados:", userData.value);
+            fetchAgendaDay();
         }
     } catch (e) {
         console.error("Error loading user data:", e);
@@ -2199,7 +2216,7 @@ const installLocalPlugin = async (event) => {
 
         if (!done) {
             // Último recurso: spawn shell con unzip (requiere que la app tenga permisos)
-            await invoke("spawn_shell_command", { command: `cp /tmp/fina_plugin_tmp.zip /tmp/${file.name} 2>/dev/null; mkdir -p ~/.config/Fina/plugins && unzip -o /tmp/${file.name} -d ~/.config/Fina/plugins/ && zenity --info --title="Plugin Instalado" --text="Plugin ${file.name} extraído en plugins/" 2>/dev/null` });
+            await invoke("spawn_shell_command", { command: `cp /tmp/fina_plugin_tmp.zip /tmp/${file.name} 2>/dev/null; mkdir -p ~/.config/Fina/plugins && unzip -o /tmp/${file.name} -d ~/.config/Fina/plugins/ && zenity --info --title="${t('ui_plugin_installed', 'Plugin Instalado')}" --text="Plugin ${file.name} extraído en plugins/" 2>/dev/null` });
             finaState.value.process = t("proc_inst_done", "INSTALACIÓN COMPLETADA");
             addChatMessage(`✅ Plugin "${file.name}" extraído en ~/.config/Fina/plugins/`);
         }
@@ -2223,10 +2240,10 @@ const updateSystem = async () => {
         addChatMessage(`🔄 Actualización: ${result.message}`);
         if (result.status === "success") {
             finaState.value.process = t("proc_update_done", "SISTEMA ACTUALIZADO");
-            invoke("spawn_shell_command", { command: `zenity --info --title="Actualización" --text="${safeMsg}"` }).catch(() => {});
+            invoke("spawn_shell_command", { command: `zenity --info --title="${t('ui_update_title', 'Actualización')}" --text="${safeMsg}"` }).catch(() => {});
         } else {
             finaState.value.process = t("proc_err_update", "ERROR AL ACTUALIZAR");
-            invoke("spawn_shell_command", { command: `zenity --error --title="Actualización" --text="${safeMsg}"` }).catch(() => {});
+            invoke("spawn_shell_command", { command: `zenity --error --title="${t('ui_update_title', 'Actualización')}" --text="${safeMsg}"` }).catch(() => {});
         }
     } catch (e) {
         console.error("Update error:", e);
@@ -2503,6 +2520,7 @@ const syncAllDevices = async (force = false, silent = false) => {
 
 const setTab = (tab) => {
     activeTab.value = tab;
+    if (tab === 'agenda') fetchAgendaDay();
     // Eliminado refreshAcStatus(true) para evitar bloqueo de UI al cambiar pestaña
     showDoorbell.value = false;
     // Reset sub-vistas para siempre empezar desde el inicio
@@ -3334,8 +3352,8 @@ const selectFolder = async (settingKey) => {
                                 <div class="flex flex-col items-end gap-1">
                                     <span class="text-3xl font-black text-white leading-none">{{ acState.temp }}°</span>
                                     <div class="grid grid-cols-[55px_auto] gap-x-2 mt-3 items-center leading-none">
-                                        <span class="text-right text-[12.5px] font-black uppercase mt-1" :class="acState.power ? 'text-emerald-500' : 'text-slate-500'">ESTADO:</span>
-                                        <span class="text-left text-[12.5px] font-black uppercase mt-1" :class="acState.power ? 'text-emerald-400' : 'text-slate-400'">{{ acState.power ? 'ENCENDIDO' : 'APAGADO' }}</span>
+                                        <span class="text-right text-[12.5px] font-black uppercase mt-1" :class="acState.power ? 'text-emerald-500' : 'text-slate-500'">{{ t('ui_status', 'ESTADO') }}:</span>
+                                        <span class="text-left text-[12.5px] font-black uppercase mt-1" :class="acState.power ? 'text-emerald-400' : 'text-slate-400'">{{ acState.power ? t('ui_on', 'ENCENDIDO') : t('ui_off', 'APAGADO') }}</span>
 
                                         <span class="text-right text-[15px] font-black text-cyan-500 uppercase">{{ t('ui_ext', 'EXT') }}:</span>
                                         <span class="text-left text-[15px] font-black text-cyan-400 uppercase">{{ acState.outdoor }}°</span>
@@ -3527,7 +3545,7 @@ const selectFolder = async (settingKey) => {
                                                 class="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-purple-400 transition-colors pointer-events-none">
                                                 <i class="fa-solid fa-magnifying-glass"></i>
                                             </div>
-                                            <input v-model="activeTvSearch" type="text" placeholder="Search"
+                                            <input v-model="activeTvSearch" type="text" :placeholder="t('ui_search', 'Buscar...')"
                                                 class="w-full bg-white/5 border border-white/10 rounded-[25px] py-5 pl-16 pr-8 text-xs font-bold uppercase tracking-widest outline-none focus:border-purple-500/50 focus:bg-white/10 transition-all backdrop-blur-xl shadow-inner placeholder:text-slate-600">
                                         </div>
 
@@ -3646,15 +3664,15 @@ const selectFolder = async (settingKey) => {
                                         <!-- Mini Stats in Detail Panel -->
                                         <div class="mt-6 flex flex-col gap-2 w-full px-4">
                                             <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
-                                                <span class="text-purple-500">TOT:</span>
+                                                <span class="text-purple-500">{{ t('ui_tot', 'TOT') }}:</span>
                                                 <span class="text-white">{{ acState.total_kwh }} kWh</span>
                                             </div>
                                             <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
-                                                <span class="text-pink-500">MES:</span>
+                                                <span class="text-pink-500">{{ t('ui_mes', 'MES') }}:</span>
                                                 <span class="text-white">{{ acState.monthly_kwh }} kWh</span>
                                             </div>
                                             <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
-                                                <span class="text-yellow-500">PWR:</span>
+                                                <span class="text-yellow-500">{{ t('ui_pwr', 'PWR') }}:</span>
                                                 <span class="text-white">{{ acState.watts !== null && acState.watts !== undefined ? acState.watts : '—' }} W</span>
                                             </div>
                                         </div>
@@ -3928,7 +3946,7 @@ const selectFolder = async (settingKey) => {
                                 </div>
                             </div>
 
-                            <!-- MIDDLE SECTION: MI DÍA (HORIZONTAL TIMELINE) -->
+                            <!-- MIDDLE SECTION: MI DÍA (LINEA DE TIEMPO REAL) -->
                             <div
                                 class="w-full max-w-7xl bg-black/40 backdrop-blur-xl border border-white/10 rounded-[40px] p-10 flex flex-col relative overflow-hidden group shadow-2xl shrink-0">
                                 <div class="flex items-center justify-between mb-12 z-10">
@@ -3940,95 +3958,39 @@ const selectFolder = async (settingKey) => {
                                         <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">{{ currentDate }}</span>
                                     </div>
                                     <div class="flex items-center gap-4">
-                                        <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">{{ t('ui_today_events', '3 Eventos Hoy') }}</span>
-
+                                        <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">{{ t('ui_today_events_count', '{n} eventos hoy').replace('{n}', agendaDay.items.length) }}</span>
                                         <i class="fa-solid fa-calendar-day text-slate-500"></i>
                                     </div>
                                 </div>
 
                                 <div class="relative py-12 z-10">
-                                    <!-- Background line -->
                                     <div class="absolute top-[80px] left-8 right-8 h-[4px] bg-white/5 rounded-full">
                                     </div>
-                                    <!-- Progress line -->
-                                    <div
-                                        class="absolute top-[80px] left-8 w-[65%] h-[4px] bg-gradient-to-r from-cyan-500 via-purple-500 to-pink-500 rounded-full shadow-[0_0_10px_rgba(6,182,212,0.5)]">
+                                    <div class="absolute top-[80px] left-8 h-[4px] bg-gradient-to-r from-cyan-500 via-purple-500 to-pink-500 rounded-full shadow-[0_0_10px_rgba(6,182,212,0.5)]"
+                                        :style="{ width: `calc((100% - 4rem) * ${agendaProgress() / 100})` }">
                                     </div>
 
-                                    <div class="flex justify-between items-start relative px-8">
-                                        <!-- Point 1 -->
-                                        <div class="flex flex-col items-center gap-6 w-1/4 group/item cursor-pointer">
-                                            <div
-                                                class="w-14 h-14 rounded-2xl bg-slate-900 border border-cyan-500/50 flex items-center justify-center text-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.2)] group-hover/item:scale-110 transition-transform">
-                                                <i class="fa-solid fa-laptop-code text-xl"></i>
+                                    <div class="flex gap-4 overflow-x-auto items-start relative px-2 pb-2">
+                                        <div v-for="ev in agendaDay.items" :key="ev.id"
+                                            class="flex flex-col items-center gap-6 min-w-[170px] max-w-[170px] group/item cursor-pointer">
+                                            <div class="w-14 h-14 rounded-2xl bg-slate-900 border flex items-center justify-center shadow-[0_0_20px_rgba(34,211,238,0.15)] group-hover/item:scale-110 transition-transform"
+                                                :class="ev.source === 'fina' ? 'border-cyan-500/50 text-cyan-400' : 'border-purple-500/50 text-purple-400'">
+                                                <i class="fa-solid text-xl" :class="ev.source === 'fina' ? 'fa-bell' : 'fa-calendar-day'"></i>
                                             </div>
-                                            <div
-                                                class="w-5 h-5 rounded-full bg-cyan-500 border-4 border-slate-950 z-10 shadow-[0_0_15px_cyan]">
-                                            </div>
-                                            <div
-                                                class="text-center group-hover/item:-translate-y-1 transition-transform">
-                                                <span
-                                                    class="text-[12px] font-black text-white uppercase tracking-widest">9:00
-                                                    AM</span>
-                                                <p
-                                                    class="text-[10px] text-cyan-200 mt-2 font-bold uppercase tracking-tight">
-                                                    {{ t('ui_dev_fina', 'Desarrollo Fina V3') }}
-                                                </p>
-                                                <span class="text-[9px] text-slate-500 font-bold uppercase">{{ t('ui_sprint_coding', 'Sprint Coding') }}</span>
-
+                                            <div class="w-5 h-5 rounded-full border-4 border-slate-950 z-10"
+                                                :class="ev.source === 'fina' ? 'bg-cyan-500 shadow-[0_0_15px_cyan]' : 'bg-purple-500 shadow-[0_0_15px_purple]'"></div>
+                                            <div class="text-center group-hover/item:-translate-y-1 transition-transform">
+                                                <span class="text-[12px] font-black text-white uppercase tracking-widest">{{ formatAgendaTime(ev) }}</span>
+                                                <p class="text-[10px] text-cyan-200 mt-2 font-bold uppercase tracking-tight">{{ ev.title }}</p>
+                                                <span class="text-[9px] text-slate-500 font-bold uppercase">{{ ev.calendar_name }}</span>
+                                                <p v-if="ev.location" class="text-[9px] text-slate-400 mt-1">{{ ev.location }}</p>
                                             </div>
                                         </div>
-
-                                        <!-- Point 2 -->
-                                        <div class="flex flex-col items-center gap-6 w-1/4 group/item cursor-pointer">
-                                            <div
-                                                class="w-14 h-14 rounded-2xl bg-slate-900 border border-purple-500/50 flex items-center justify-center text-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.2)] group-hover/item:scale-110 transition-transform">
-                                                <i class="fa-solid fa-server text-xl"></i>
-                                            </div>
-                                            <div
-                                                class="w-5 h-5 rounded-full bg-purple-500 border-4 border-slate-950 z-10 shadow-[0_0_15px_purple]">
-                                            </div>
-                                            <div
-                                                class="text-center group-hover/item:-translate-y-1 transition-transform">
-                                                <div class="flex items-center justify-center">
-                                                    <span
-                                                        class="text-[12px] font-black text-white uppercase tracking-widest">13:30
-                                                        PM</span>
-                                                    <i
-                                                        class="fa-solid fa-bell text-[8px] text-orange-400 ml-2 animate-bounce"></i>
-                                                </div>
-                                                <p
-                                                    class="text-[10px] text-purple-200 mt-2 font-bold uppercase tracking-tight">
-                                                    {{ t('ui_server_maint', 'Mantenimiento Server') }}
-                                                </p>
-                                                <span class="text-[9px] text-slate-500 font-bold uppercase">{{ t('ui_update_logs', 'Update Logs') }}</span>
-
-                                            </div>
-                                        </div>
-
-                                        <!-- Point 3 -->
-                                        <div class="flex flex-col items-center gap-6 w-1/4 group/item cursor-pointer">
-                                            <div
-                                                class="w-14 h-14 rounded-2xl bg-slate-900 border border-pink-500/50 flex items-center justify-center text-pink-400 shadow-[0_0_20px_rgba(236,72,153,0.2)] group-hover/item:scale-110 transition-transform">
-                                                <i class="fa-solid fa-rocket text-xl"></i>
-                                            </div>
-                                            <div
-                                                class="w-5 h-5 rounded-full bg-pink-500/20 border-4 border-white/5 z-10">
-                                            </div>
-                                            <div
-                                                class="text-center group-hover/item:-translate-y-1 transition-transform">
-                                                <div class="flex items-center justify-center">
-                                                    <span
-                                                        class="text-[12px] font-black text-white uppercase tracking-widest">18:00
-                                                        PM</span>
-                                                    <i class="fa-solid fa-bell text-[8px] text-slate-600 ml-2"></i>
-                                                </div>
-                                                <p
-                                                    class="text-[10px] text-pink-200 mt-2 font-bold uppercase tracking-tight">
-                                                    {{ t('ui_prod_deploy', 'Deploy Producción') }}
-                                                </p>
-                                                <span class="text-[9px] text-slate-500 font-bold uppercase">{{ t('ui_release', 'Release') }}</span>
-                                            </div>
+                                    </div>
+                                    <div v-if="!agendaDay.items.length" class="text-center text-[11px] font-black text-slate-500 uppercase tracking-widest py-6">
+                                        {{ t('ui_agenda_empty', 'Sin eventos para hoy') }}
+                                        <div v-if="!agendaDay.calendar_found" class="mt-2 text-[9px] text-slate-600 normal-case tracking-normal font-bold">
+                                            {{ t('ui_agenda_no_calendar', 'Sin calendario del sistema detectado (se muestran solo tus recordatorios)') }}
                                         </div>
                                     </div>
                                 </div>
@@ -4515,7 +4477,7 @@ const selectFolder = async (settingKey) => {
                                                             class="text-[9px] font-black text-slate-500 uppercase tracking-widest px-2">{{ label }}</label>
                                                         <div class="flex gap-2">
                                                             <input type="text" v-model="userSettings.apis[key]"
-                                                                placeholder="Ej: /home/usuario/voces/"
+                                                                :placeholder="t('ui_voices_path_placeholder', 'Ej: /home/usuario/voces/')"
                                                                 class="flex-1 bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs font-mono focus:border-indigo-500 outline-none transition-all" />
                                                             <button @click="selectFolder(key)"
                                                                 class="px-5 py-4 bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-300 rounded-2xl border border-indigo-500/30 transition-all font-black">
@@ -4701,7 +4663,7 @@ const selectFolder = async (settingKey) => {
                                                                         <label
                                                                             class="text-[8px] font-black text-slate-500 uppercase ml-2">{{ t('ui_custom_name', 'Nombre Personalizado') }}</label>
                                                                         <input type="text" v-model="customDeviceName"
-                                                                            placeholder="Ej: Celular Principal"
+                                                                            :placeholder="t('ui_main_phone_placeholder', 'Ej: Celular Principal')"
                                                                             class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2 text-[10px] font-bold text-white outline-none focus:border-indigo-500 placeholder-slate-600" />
                                                                     </div>
                                                                     <div class="space-y-1">
@@ -4758,7 +4720,7 @@ const selectFolder = async (settingKey) => {
                                                         <input type="file" accept=".zip" ref="pluginFileInput" @change="installLocalPlugin" class="hidden" />
                                                         <button
                                                             @click="pluginFileInput.click()"
-                                                            title="Seleccionar archivo .zip local"
+                                                            :title="t('ui_select_local_zip', 'Seleccionar archivo .zip local')"
                                                             class="absolute right-3 top-3 w-10 h-10 bg-indigo-500 rounded-xl text-white hover:scale-105 hover:bg-indigo-400 transition-all"><i
                                                                 class="fa-solid fa-floppy-disk"></i></button>
                                                     </div>
@@ -4960,7 +4922,7 @@ const selectFolder = async (settingKey) => {
                                                     class="text-[9px] font-black text-slate-500 uppercase tracking-widest px-1">IP
                                                     del Timbre (opcional)</label>
                                                 <input type="text" v-model="userSettings.apis.TIMBRE_IP"
-                                                    placeholder="Se resuelve sola por MAC"
+                                                    :placeholder="t('ui_ip_auto_mac_hint', 'Se resuelve sola por MAC')"
                                                     class="bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-xs font-mono focus:border-purple-500 outline-none transition-all" />
                                             </div>
                                             <div class="flex flex-col gap-2">
@@ -5114,7 +5076,7 @@ const selectFolder = async (settingKey) => {
                                                     <div
                                                         class="absolute inset-0 bg-red-500/5 opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-4">
                                                         <button
-                                                            class="text-[10px] font-bold text-red-400 bg-red-900/80 px-4 py-2 rounded-full">CONFIGURAR</button>
+                                                            class="text-[10px] font-bold text-red-400 bg-red-900/80 px-4 py-2 rounded-full">{{ t('ui_configure_btn', 'CONFIGURAR') }}</button>
                                                     </div>
                                                 </div>
                                             </div>
@@ -5242,9 +5204,9 @@ const selectFolder = async (settingKey) => {
                                                     <div
                                                         class="flex justify-between items-center border-b border-emerald-500/10 pb-2">
                                                         <span
-                                                            class="text-[9px] font-black text-slate-500 uppercase tracking-widest">Energía</span>
+                                                            class="text-[9px] font-black text-slate-500 uppercase tracking-widest">{{ t('ui_power', 'Energía') }}</span>
                                                         <span class="text-xs font-black"
-                                                            :class="acState.power ? 'text-emerald-500' : 'text-red-500'">{{ acState.power ? 'ENCENDIDO' : 'APAGADO' }}</span>
+                                                            :class="acState.power ? 'text-emerald-500' : 'text-red-500'">{{ acState.power ? t('ui_on', 'ENCENDIDO') : t('ui_off', 'APAGADO') }}</span>
                                                     </div>
                                                     <div
                                                         class="flex justify-between items-center border-b border-emerald-500/10 pb-2">
@@ -5266,21 +5228,21 @@ const selectFolder = async (settingKey) => {
                                             <div
                                                 class="p-8 bg-white/5 rounded-[40px] border border-white/10 flex flex-col items-center justify-center gap-6 text-center">
                                                 <i class="fa-solid fa-table-cells text-6xl text-emerald-500/40"></i>
-                                                <h4 class="text-xl font-black text-white uppercase tracking-tighter">Ventanas Inteligentes</h4>
-                                                <p class="text-[10px] text-slate-500 uppercase tracking-widest">Protocolo: Somfy RTS / Zigbee (4C:C2:06)</p>
+                                                <h4 class="text-xl font-black text-white uppercase tracking-tighter">{{ t('ui_smart_windows', 'Ventanas Inteligentes') }}</h4>
+                                                <p class="text-[10px] text-slate-500 uppercase tracking-widest">{{ t('ui_protocol_somfy', 'Protocolo: Somfy RTS / Zigbee (4C:C2:06)') }}</p>
                                                 <div class="w-full space-y-4 mt-4">
                                                     <div class="flex flex-col gap-2 text-left">
-                                                        <label class="text-[9px] font-black text-slate-500 uppercase ml-2">IP del Hub Somfy/Lutron</label>
+                                                        <label class="text-[9px] font-black text-slate-500 uppercase ml-2">{{ t('ui_hub_ip_somfy', 'IP del Hub Somfy/Lutron') }}</label>
                                                         <input type="text" v-model="userSettings.apis.VENTANAS_IP" placeholder="Ej: 192.168.1.XX"
                                                             class="bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs font-mono focus:border-emerald-500 outline-none transition-all" />
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="p-8 bg-white/5 rounded-[40px] border border-white/10 flex flex-col justify-center">
-                                                <span class="text-[10px] font-black text-emerald-400 uppercase tracking-widest block mb-4">Sensores Somfy Detectados</span>
+                                                <span class="text-[10px] font-black text-emerald-400 uppercase tracking-widest block mb-4">{{ t('ui_somfy_sensors_detected', 'Sensores Somfy Detectados') }}</span>
                                                 <ul class="space-y-3">
                                                     <li class="flex items-center justify-between p-4 bg-black/20 rounded-2xl border border-white/5">
-                                                        <span class="text-xs font-bold text-slate-400"> Persianas Living</span>
+                                                        <span class="text-xs font-bold text-slate-400">{{ t('ui_blinds_living', 'Persianas Living') }}</span>
                                                         <span class="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-[9px] font-black rounded-lg uppercase">Online</span>
                                                     </li>
                                                 </ul>
@@ -5292,18 +5254,18 @@ const selectFolder = async (settingKey) => {
                                             <div
                                                 class="p-8 bg-white/5 rounded-[40px] border border-white/10 flex flex-col items-center justify-center gap-6 text-center">
                                                 <i class="fa-solid fa-droplet text-6xl text-blue-500/40"></i>
-                                                <h4 class="text-xl font-black text-white uppercase tracking-tighter">Sistema de Riego</h4>
-                                                <p class="text-[10px] text-slate-500 uppercase tracking-widest">Protocolo: Rain Bird / Rachio (4C:A1:61)</p>
+                                                <h4 class="text-xl font-black text-white uppercase tracking-tighter">{{ t('ui_irrigation_system', 'Sistema de Riego') }}</h4>
+                                                <p class="text-[10px] text-slate-500 uppercase tracking-widest">{{ t('ui_protocol_rainbird', 'Protocolo: Rain Bird / Rachio (4C:A1:61)') }}</p>
                                                 <div class="w-full space-y-4 mt-4">
                                                     <div class="flex flex-col gap-2 text-left">
-                                                        <label class="text-[9px] font-black text-slate-500 uppercase ml-2">IP del Controlador de Riego</label>
+                                                        <label class="text-[9px] font-black text-slate-500 uppercase ml-2">{{ t('ui_irrigation_controller_ip', 'IP del Controlador de Riego') }}</label>
                                                         <input type="text" v-model="userSettings.apis.RIEGO_IP" placeholder="Ej: 192.168.1.XX"
                                                             class="bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs font-mono focus:border-blue-500 outline-none transition-all" />
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="p-8 bg-white/5 rounded-[40px] border border-white/10 flex items-center justify-center opacity-40 italic">
-                                                <span class="text-[10px] font-black text-slate-600 uppercase">Sin Actividad Programada</span>
+                                                <span class="text-[10px] font-black text-slate-600 uppercase">{{ t('ui_no_scheduled_activity', 'Sin Actividad Programada') }}</span>
                                             </div>
                                         </div>
 
@@ -5312,11 +5274,11 @@ const selectFolder = async (settingKey) => {
                                             <div
                                                 class="p-8 bg-white/5 rounded-[40px] border border-white/10 flex flex-col items-center justify-center gap-6 text-center">
                                                 <i class="fa-solid fa-broom text-6xl text-amber-500/40"></i>
-                                                <h4 class="text-xl font-black text-white uppercase tracking-tighter">Robots de Limpieza</h4>
-                                                <p class="text-[10px] text-slate-500 uppercase tracking-widest">Protocolo: iRobot / Roborock (50:14:79)</p>
+                                                <h4 class="text-xl font-black text-white uppercase tracking-tighter">{{ t('ui_cleaning_robots', 'Robots de Limpieza') }}</h4>
+                                                <p class="text-[10px] text-slate-500 uppercase tracking-widest">{{ t('ui_protocol_robovac', 'Protocolo: iRobot/ Roborock (50:14:79)') }}</p>
                                                 <div class="w-full space-y-4 mt-4">
                                                     <div class="flex flex-col gap-2 text-left">
-                                                        <label class="text-[9px] font-black text-slate-500 uppercase ml-2">IP de la Estación de Carga</label>
+                                                        <label class="text-[9px] font-black text-slate-500 uppercase ml-2">{{ t('ui_charging_station_ip', 'IP de la Estación de Carga') }}</label>
                                                         <input type="text" v-model="userSettings.apis.LIMPIEZA_IP" placeholder="Ej: 192.168.1.XX"
                                                             class="bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs font-mono focus:border-amber-500 outline-none transition-all" />
                                                     </div>
@@ -5327,7 +5289,7 @@ const selectFolder = async (settingKey) => {
                                                     <i class="fa-solid fa-battery-half text-amber-400"></i>
                                                     <div class="flex flex-col">
                                                         <span class="text-[10px] font-black text-white uppercase">iRobot "Fina-Helper"</span>
-                                                        <span class="text-[9px] font-black text-slate-500 uppercase">Cargando 45%</span>
+                                                        <span class="text-[9px] font-black text-slate-500 uppercase">{{ t('ui_loading_percent', 'Cargando {n}%').replace('{n}', '45') }}</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -5338,11 +5300,11 @@ const selectFolder = async (settingKey) => {
                                             <div
                                                 class="p-8 bg-white/5 rounded-[40px] border border-white/10 flex flex-col items-center justify-center gap-6 text-center">
                                                 <i class="fa-solid fa-temperature-empty text-6xl text-cyan-400/40"></i>
-                                                <h4 class="text-xl font-black text-white uppercase tracking-tighter">Line-up Smart (Samsung/LG)</h4>
-                                                <p class="text-[10px] text-slate-500 uppercase tracking-widest">Protocolo: ThinQ / SmartThings (E8:7D:66)</p>
+                                                <h4 class="text-xl font-black text-white uppercase tracking-tighter">{{ t('ui_smart_lineup', 'Line-up Smart (Samsung/LG)') }}</h4>
+                                                <p class="text-[10px] text-slate-500 uppercase tracking-widest">{{ t('ui_protocol_smartthings', 'Protocolo: ThinQ / SmartThings (E8:7D:66)') }}</p>
                                                 <div class="w-full space-y-4 mt-4">
                                                     <div class="flex flex-col gap-2 text-left">
-                                                        <label class="text-[9px] font-black text-slate-500 uppercase ml-2">IP de la Heladera Inteligente</label>
+                                                        <label class="text-[9px] font-black text-slate-500 uppercase ml-2">{{ t('ui_fridge_ip', 'IP de la Heladera Inteligente') }}</label>
                                                         <input type="text" v-model="userSettings.apis.HELADERA_IP" placeholder="Ej: 192.168.1.XX"
                                                             class="bg-black/40 border border-white/10 rounded-2xl px-6 py-4 text-xs font-mono focus:border-cyan-500 outline-none transition-all" />
                                                     </div>
@@ -5350,14 +5312,14 @@ const selectFolder = async (settingKey) => {
                                             </div>
                                             <div class="p-8 bg-white/5 rounded-[40px] border border-white/10 flex flex-col justify-center gap-6">
                                                 <div class="flex justify-between items-center text-[10px] font-black uppercase text-slate-500">
-                                                    <span>Refrigerador</span>
+                                                    <span>{{ t('ui_fridge_label', 'Refrigerador') }}</span>
                                                     <span class="text-cyan-400">3°C</span>
                                                 </div>
                                                 <div class="h-1 bg-white/10 rounded-full">
                                                     <div class="w-1/4 h-full bg-cyan-500 rounded-full"></div>
                                                 </div>
                                                 <div class="flex justify-between items-center text-[10px] font-black uppercase text-slate-500">
-                                                    <span>Freezer</span>
+                                                    <span>{{ t('ui_freezer_label', 'Freezer') }}</span>
                                                     <span class="text-cyan-600">-18°C</span>
                                                 </div>
                                                 <div class="h-1 bg-white/10 rounded-full">
@@ -5611,7 +5573,7 @@ const selectFolder = async (settingKey) => {
                                     <i class="fa-solid fa-chart-pie"></i>
                                     {{ t('ui_threat_analysis_label', 'Análisis de Amenazas') }}
                                 </h4>
-                                <span class="text-[11px] font-mono text-slate-600">INT: 500ms</span>
+                                <span class="text-[11px] font-mono text-slate-600">{{ t('ui_int', 'INT') }}: 500ms</span>
                             </div>
 
                             <!-- Histogram -->
@@ -5796,14 +5758,14 @@ const selectFolder = async (settingKey) => {
                                 <div class="relative">
                                     <i
                                         class="fa-solid fa-address-book absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-                                    <input type="text" v-model="commTarget" placeholder="Número o Contacto"
+                                    <input type="text" v-model="commTarget" :placeholder="t('ui_number_or_contact_placeholder', 'Número o Contacto')"
                                         class="w-full bg-black/40 border border-white/10 rounded-2xl pl-10 pr-4 py-4 text-sm font-bold text-white outline-none focus:border-cyan-500/50 transition-all placeholder-slate-700 font-mono" />
                                 </div>
                             </div>
 
                             <div v-if="commMode === 'sms'" class="space-y-2">
                                 <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">{{ t('ui_message', 'Mensaje') }}</label>
-                                <textarea v-model="commBody" rows="4" placeholder="Escribe tu mensaje aquí..."
+                                <textarea v-model="commBody" rows="4" :placeholder="t('ui_write_message_placeholder', 'Escribe tu mensaje aquí...')"
                                     class="w-full bg-black/40 border border-white/10 rounded-2xl px-5 py-4 text-sm font-medium text-slate-300 outline-none focus:border-cyan-500/50 transition-all placeholder-slate-700 resize-none"></textarea>
                             </div>
                         </div>
@@ -5859,7 +5821,7 @@ const selectFolder = async (settingKey) => {
                         <!-- QR Code Display -->
                         <div class="flex flex-col items-center gap-4 relative z-10">
                             <div v-if="qrCodeDataURL" class="bg-white p-4 rounded-3xl shadow-2xl">
-                                <img :src="qrCodeDataURL" alt="QR Code" class="w-64 h-64">
+                                <img :src="qrCodeDataURL" :alt="t('ui_qr_code', 'Código QR')" class="w-64 h-64">
                             </div>
                             <div v-else
                                 class="w-64 h-64 bg-white/5 rounded-3xl flex items-center justify-center border border-white/10">
@@ -6147,7 +6109,7 @@ const selectFolder = async (settingKey) => {
                                 <p class="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">{{ universalPinData.device }}</p>
                             </div>
                             <div class="w-full space-y-4">
-                                <label class="text-[10px] font-black text-cyan-400/50 uppercase tracking-[0.3em]">Ingresa los 6 dígitos</label>
+                                <label class="text-[10px] font-black text-cyan-400/50 uppercase tracking-[0.3em]">{{ t('ui_enter_6_digits', 'Ingresa los 6 dígitos') }}</label>
                                 <input v-model="universalPinInput" type="text" maxlength="6"
                                     placeholder="000000"
                                     @keyup.enter="submitUniversalPin"

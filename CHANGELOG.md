@@ -10,6 +10,23 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.35] - 2026-12-16 (Mi Día con tu calendario real + textos de la UI cableados)
+
+### 📅 Agenda multi-distro (`utils.py` + `fina_api.py` + `main.py`)
+- **Proveedores autodetectados (sin asumir escritorio):** EDS — caché sqlite `~/.cache/evolution/calendar/*/cache.db` (`ECacheObjects`, `occur_start/end` en texto `YYYYMMDDHHMMSS`, expansión RRULE propia acotada a la ventana) con nombres desde `~/.config/evolution/sources/*.source`; respaldo `.ics` locales de EDS; ICS conocidos (Orage, KOrganizer); configurables por el usuario `AGENDA_ICS_PATHS`/`AGENDA_ICS_URLS` (export/subscripción de Google, Stremio, Nextcloud) con caché horaria. Akonadi (KDE) queda best-effort experimental para validación en máquina KDE. Eventos externos: **solo lectura, jamás se modifican**.
+- **Scheduler real** (reemplaza el stub `run_schedule_loop: pass`): hilo en `main()` cada 20 s — recordatorios de Fina vencidos se **anuncian por voz y se eliminan**; eventos de calendario se anuncian a su hora (o `AGENDA_LEAD_MIN` antes) una sola vez por ocurrencia. Los recordatorios guardan además `datetime` ISO parseado de la hora hablada (14:30 / 3 pm); los legacy se parsean y persisten al primer tick.
+- **API:** `GET /api/agenda/day?date=` fusiona calendario + recordatorios Fina ordenados (`source`, `calendar_name`, `deletable`).
+- **UI «Mi Día»:** reemplazada la línea de tiempo decorativa hardcodeada por eventos reales del día (hora, título, fuente, lugar, progreso del día, conteo real y estados vacíos cableados). Verificado en esta máquina: Dexter (21/12, feed de series), cumpleaños recurrente (expansión RRULE) y Navidad (Google) leen bien; hoy sin eventos muestra las fuentes presentes sin el aviso engañoso.
+
+### 🧩 Textos de UI cableados (`src/App.vue`)
+- ~36 textos fijos del template (títulos zenity, placeholders, etiquetas ESTADO/TOT/MES/PWR, encabezados de dominios, «Ingresa los 6 dígitos», ternarios ENCENDIDO/APAGADO) pasan a `t()` con claves ×7 nuevas; `placeholder="Search"` usa `ui_search` existente. Nombres propios (Dankopetro, Somfy, iRobot…) e idiomas nativos quedan como excepción deliberada.
+- **5 claves de Python inexistentes creadas ×7:** `msg_deco_channel_query`, `msg_feature_not_supported`, `msg_iot_not_configured`, `systems_ready_no_conf`, `ui_loading_data` (antes caían siempre al fallback en español).
+
+### 📏 Regla nueva en AGENTS.md
+- **Multi-distro permanente:** toda capacidad dependiente del entorno se detecta vía proveedores con degradación elegante; nunca se asume un único escritorio/ruta/servicio fijo.
+
+---
+
 ## [v3.6.34] - 2026-12-16 (Barrido i18n completo: ningún flujo queda solo en español)
 
 ### 🌍 Core (`main.py` + `utils.py` + `lang.json`)

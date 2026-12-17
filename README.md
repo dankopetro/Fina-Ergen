@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.34
+  <br>Fina Ergen v3.6.35
 </h1>
 
 <p align="center">
@@ -21,6 +21,11 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.35 (Mi Día con tu calendario real + textos de la UI por fin cableados)
+
+- **Agenda conectada con el calendario de tu distro:** la vista «Mi Día» ahora muestra los eventos reales del día (en esta PC: tu Google y el feed de series vía Evolution Data Server; en cualquier otra distro, por proveedores autodetectados — EDS, archivos ICS de Orage/KOrganizer, URLs ICS configurables — con degradación elegante). Fina **avisa por voz** los eventos a su hora (anticipación configurable) y tus recordatorios por voz ahora **disparan de verdad**: suenan y se borran solos de la lista.
+- **Textos de la pantalla cableados:** los títulos, placeholders y etiquetas que estaban fijos en español/inglés en la interfaz ahora usan `t()` con claves ×7, y se crearon las 5 claves de Python que faltaban en `lang.json`.
 
 ## 🆕 Novedades v3.6.34 (Barrido i18n completo: ningún flujo queda solo en español)
 

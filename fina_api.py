@@ -357,6 +357,16 @@ async def get_doorbell_panel_state():
         "doorbell_preview": current_fina_state.get("doorbell_preview"),
     }
 
+@app.get("/api/agenda/day")
+async def get_agenda_day(date: str = None):
+    # Agenda del día fusionada: calendario del sistema (proveedores
+    # autodetectados por distro) + recordatorios propios de Fina.
+    try:
+        return utils.get_day_agenda(date)
+    except Exception as e:
+        print(f"❌ Error agenda: {e}", flush=True)
+        return {"date": date, "items": [], "sources": [], "calendar_found": False}
+
 @app.post("/api/state")
 async def update_fina_state(state: StateUpdate):
     global current_fina_state
@@ -485,7 +495,7 @@ async def get_system_info():
         "project_root": PROJECT_ROOT,
         "config_dir": CONFIG_DIR,
         "sys_lang": utils.get_sys_lang(),
-        "version": "3.6.34"
+        "version": "3.6.35"
     }
 
 @app.get("/api/system/stats")

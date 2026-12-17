@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.34`)
+# AGENTS.md — Fina Ergen (`v3.6.35`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -7,6 +7,7 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Cero rutas hardcoded** (`/home/...`), **cero `linuxdeploy`** para AppImage (usar bypass desde `.deb` + `appimagetool --no-appstream --comp xz` con `APPIMAGE_EXTRACT_AND_RUN=1` en `.github/workflows/release.yml`).
 - **Sincronización de versión** al publicar: `package.json`, `src-tauri/tauri.conf.json`, `main.py`, `fina_api.py` (`/api/system/info`), `src/App.vue`, `README.md`, `CHANGELOG.md` y `.github/workflows/release.yml`.
 - **Timbre (Doorbell):** la detección real es por notificaciones de Tuya vía Waydroid/ADB. **La IP del timbre es opcional**; la identidad estable es `TIMBRE_MAC` y la IP se resuelve sola. No condicionar la vigilancia a `TIMBRE_IP`.
+- **Multi-distro permanente:** Fina es para cualquier usuario de Linux, no importa la distro/escritorio. Toda capacidad dependiente del entorno (calendario, notificaciones, audio, escritorio) se **detecta** en tiempo de ejecución vía proveedores, con degradación elegante si falta — nunca se asume un único escritorio ni una ruta/servicio fijo.
 - **Idiomas obligatorios (voz y escucha):** todo texto que Fina hable o muestre al usuario, y todo patrón de escucha/intent nuevo o modificado, debe existir en los 7 idiomas soportados (`es, en, fr, de, ja, zh, pt`): claves completas en `lang.json` (sin relleno en inglés) y patrones en `intents-{idioma}.json`. Antes de cerrar cualquier cambio que toque voz o escucha, verificar cobertura con script (toda clave/patrón nuevo presente en los 7, JSON válido) y `detect_intent` de muestra por idioma.
 
 ## Arquitectura Clave
@@ -16,7 +17,12 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.34` — 2026-12-16)
+## Cambios Recientes (`v3.6.35` — 2026-12-16)
+
+### `v3.6.35` — Mi Día con tu calendario real + textos de la UI cableados (2026-12-16)
+- **Agenda multi-distro:** proveedores autodetectados en `utils.py` — EDS (caché sqlite `ECacheObjects` con `occur_*` en texto, expansión RRULE acotada propia; nombres desde `.source`), respaldo ICS locales EDS, ICS conocidos (Orage/KOrganizer), configurables `AGENDA_ICS_PATHS`/`AGENDA_ICS_URLS` con caché horaria; Akonadi experimental pendiente de máquina KDE. Solo lectura de externos. Scheduler real en `main()` (recordatorios Fina: anunciar + **borrar** al disparar, con `datetime` ISO parseado de la hora hablada y legacy persistido al primer tick; eventos externos: anunciar 1 vez por ocurrencia, `AGENDA_LEAD_MIN` configurable). Endpoint `GET /api/agenda/day`. UI «Mi Día» deja de ser decorativa: eventos reales + conteo real + estados vacíos.
+- **Textos UI cableados:** ~36 literales del template de `App.vue` a `t()` (zenity titles, placeholders, ESTADO/TOT/MES/PWR, encabezados de dominio) + 5 claves Python inexistentes creadas ×7 (`msg_deco_channel_query`, `msg_feature_not_supported`, `msg_iot_not_configured`, `systems_ready_no_conf`, `ui_loading_data`). Las 265 claves huérfanas de lang.json se conservan (riesgo con plugins instalados; deuda menor anotada).
+- **Regla nueva:** multi-distro permanente (detección por proveedores con degradación elegante, nunca un único escritorio asumido).
 
 ### `v3.6.34` — Barrido i18n completo: ningún flujo queda solo en español (2026-12-16)
 - **Deuda de la 3.6.33 cerrada:** 19 literales `speak` en `main.py` + 54 en `utils.py` a claves `msg_*` ×7; ~75 plantillas `return` de utils (clima unificado sin ramas en/pt/es — `i18n(..., lang=)` nuevo —, noticias, notas/recordatorios/backup, moneda, puertos, aprender, cámara/Reel/actualizaciones/autodestrucción, estado del timbre, portapapeles, errores IA/PDF/imagen) a claves con placeholders consistentes entre idiomas.
