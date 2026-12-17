@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.38`)
+# AGENTS.md — Fina Ergen (`v3.6.39`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -17,7 +17,10 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.38` — 2026-12-16)
+## Cambios Recientes (`v3.6.39` — 2026-12-16)
+
+### `v3.6.39` — Un «no» suelto ya no duerme a Fina (2026-12-16)
+- **Guardia anti-sueño accidental:** regla determinística en `intent_classifier.py` (sí/ok/dale/bueno/ajá/claro/perfecto/exacto → `yes`; no/nop/nope/nada → `negative`, 0,95) + descarte silencioso de fragmentos ≤2 palabras `yes`/`negative` en el bucle de conversación. Causa raíz real 23:35:58: fragmento «no» de Vosk → intent `sleep` (0,75) → `sleep_now` → «no me escucha» hasta decirle el nombre. (La respuesta sí/no a la pregunta del timbre se consume antes y no se afecta.)
 
 ### `v3.6.38` — Wake + comando en un enunciado: directo, estilo Alexa (2026-12-16)
 - **`_wake_content()` en main:** si el enunciado trae «fina» + comando clasificable (conf > 0,6, ≠ wake_up), se encola el texto sin el nombre (`queued_command`) y la conversación lo ejecuta en la primera iteración — sin «Esperando Comando…» ni briefing previo (el briefing se posterga a la próxima activación). «Fina» sola mantiene saludo + espera.

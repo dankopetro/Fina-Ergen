@@ -96,6 +96,16 @@ def detect_intent(text, confidence_threshold=0.55):
     if text.strip(" .!?¿¡") in _thanks:
         return "thanks", 0.99
 
+    # Regla específica: afirmación/negación de una palabra.
+    # Sin esto, un fragmento suelto "no" (Vosk suele cortar así el final de
+    # una frase) clasificaba sleep (0,75) y Fina se dormía sola en plena
+    # conversación (real 2026-12-16 23:35:58 -> "no me escucha").
+    _clean = text.strip(" .!?¿¡")
+    if _clean in {"si", "sí", "ok", "dale", "bueno", "ajá", "claro", "perfecto", "exacto"}:
+        return "yes", 0.95
+    if _clean in {"no", "nop", "nope", "nada"}:
+        return "negative", 0.95
+
     # Regla específica: "noticias" vs noticias de internet
     news_words = ["noticia", "news", "nouvelles", "nachrichten", "ニュース", "新闻"]
     if any(w in text for w in news_words):

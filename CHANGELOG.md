@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.39] - 2026-12-16 (Un «no» suelto ya no duerme a Fina)
+
+### 🛡️ Core (`intent_classifier.py` + `main.py`)
+- **Guardia anti-sueño accidental:** regla determinística de afirmación/negación corta (`sí/ok/dale/bueno/ajá/claro/perfecto/exacto -> yes`; `no/nop/nope/nada -> negative`, 0,95) antes de los embeddings. Causa raíz real 23:35:58: Vosk devolvió el fragmento «no» -> `sleep` (0,75) -> Fina entró en `sleep_now` y «no escuchaba» hasta decirle el nombre.
+- **Fragmentos cortos ignorados:** en el bucle de conversación, `yes`/`negative` de ≤2 palabras se descartan en silencio y se sigue escuchando (la respuesta a la pregunta del timbre se consume antes, no se ve afectada).
+
+---
+
 ## [v3.6.38] - 2026-12-16 (Wake + comando en un enunciado: directo, estilo Alexa)
 
 ### ⚡ Core (`main.py` + `utils.py`)

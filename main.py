@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.38 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.39 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -616,7 +616,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.38"
+FINA_VERSION = "Fina Ergen v 3.6.39"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -1249,6 +1249,12 @@ async def main():
                     speak(i18n("msg_voice_mismatch", "Tu voz no coincide con ningún perfil registrado. Acceso denegado."), selected_voice_model)
                 continue
             # -------------------------------------------
+
+            # Fragmentos cortos de afirmación/negación sueltos: no son comandos
+            # (Vosk los devuelve al cortar frases largas). Se ignoran en silencio
+            # y se sigue escuchando; jamás deben dormir ni apagar a Fina.
+            if _pre_intent in ("yes", "negative") and len(commandFinal.split()) <= 2:
+                continue
 
             # --- VERIFICAR PLUGINS ---
             if plugin_integration:
