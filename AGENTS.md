@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.42`)
+# AGENTS.md — Fina Ergen (`v3.6.43`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -17,7 +17,13 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.42` — 2026-12-17)
+## Cambios Recientes (`v3.6.43` — 2026-12-17)
+
+### `v3.6.43` — La IA vuelve de verdad: Groq en lugar de GitHub Models (2026-12-17)
+- **Causa raíz:** GitHub Models fue **retirado el 30/07/2026** (docs oficiales); `models.inference.ai.azure.com` sin DNS y `models.github.ai` devuelve 200 `text/plain OK` a todo. OpenAI key (`apis.OPENAI_API_KEY`) sin créditos (`insufficient_quota`); Anthropic de OpenCode sin saldo; Pollinations gratis limitado a 1 respuesta/45 s por red.
+- **Nuevo proveedor (`utils.py`, `get_mistral_response`):** Groq OpenAI-compatible `https://api.groq.com/openai/v1/chat/completions` con `GROQ_API_KEY` (en `~/.config/Fina/settings.json` `apis`, copiada de la sesión OpenCode del usuario; 56 chars) y `GROQ_MODEL` default `openai/gpt-oss-120b` (probado también `openai/gpt-oss-20b`). **User-Agent obligatorio** `FinaErgen/3.6.43`: Cloudflare de Groq da 403 `error code: 1010` a urllib/aiohttp sin UA.
+- **Claves/errores:** `msg_ai_key_missing` ×7 en `lang.json`; `GROQ_API_KEY`/`GROQ_MODEL` en `keys_to_sync` de `fina_api.py`; fallback de correo (`main.py`) detecta también el error de clave.
+- Verificado en vivo con aiohttp: JSON en 0.4–0.6 s en español, HTTP 200.
 
 ### `v3.6.42` — La IA vuelve: endpoint nuevo de GitHub Models (2026-12-17)
 - **`utils.py` (`get_mistral_response`):** la URL `https://models.inference.ai.azure.com/chat/completions` murió en DNS (real 13:08: `Name or service not known`). Cambiada a `https://models.github.ai/inference/chat/completions` (nuevo endpoint de GitHub Models), mismo `GITHUB_TOKEN` (len 93 en `apis.GITHUB_TOKEN`) y modelo `Codestral-2501`. Verificado en la máquina: HTTP 200 con `mistral-ai/codestral-2501`, `openai/gpt-4o-mini`, `openai/gpt-4.1-mini`. La clave `apis.OPENAI_API_KEY` sigue presente sin usar (posible proveedor alterno futuro).

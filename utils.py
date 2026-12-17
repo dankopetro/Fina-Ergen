@@ -1798,12 +1798,22 @@ def ensure_tv_is_on(m):
 # --- AI & TOOLS ---
 async def get_mistral_response(prompt):
     import aiohttp
-    github_token = get_unified_config("GITHUB_TOKEN")
-    if not github_token: return i18n("msg_ai_github_token_missing", "No tengo token de GitHub configurado para la IA.")
-    url = "https://models.github.ai/inference/chat/completions"
-    headers = {"Authorization": f"Bearer {github_token}", "Content-Type": "application/json"}
+    # GitHub Models fue retirado el 30/07/2026 (su endpoint ya no existe).
+    # Proveedor actual: Groq (API compatible con OpenAI) usando GROQ_API_KEY
+    # de los ajustes (apis); modelo configurable con GROQ_MODEL.
+    groq_key = get_unified_config("GROQ_API_KEY")
+    if not groq_key:
+        return i18n("msg_ai_key_missing", "No tengo clave de IA configurada (GROQ_API_KEY).")
+    url = "https://api.groq.com/openai/v1/chat/completions"
+    model = get_unified_config("GROQ_MODEL") or "openai/gpt-oss-120b"
+    headers = {
+        "Authorization": f"Bearer {groq_key}",
+        "Content-Type": "application/json",
+        # User-Agent propio: Cloudflare de Groq bloquea clientes sin UA (error 1010).
+        "User-Agent": "FinaErgen/3.6.43",
+    }
     payload = {
-        "model": "Codestral-2501",
+        "model": model,
         "messages": [
             {"role": "system", "content": "Eres Fina. Responde en español."},
             {"role": "user", "content": prompt}

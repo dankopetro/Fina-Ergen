@@ -307,7 +307,7 @@ def load_settings_data():
     try:
         import utils
         keys_to_sync = [
-            "MISTRAL_API_KEY", "OPENAI_API_KEY", "WEATHER_API_KEY", "USER_NAME",
+            "MISTRAL_API_KEY", "OPENAI_API_KEY", "GROQ_API_KEY", "GROQ_MODEL", "WEATHER_API_KEY", "USER_NAME",
             "HUE_BRIDGE_IP", "HUE_USERNAME", "EMAIL_USER", "EMAIL_PASSWORD",
             "WEATHER_CITY_ID", "WEATHER_UNITS", "GITHUB_TOKEN", "GITHUB_REPO", "GITHUB_USER"
         ]
@@ -495,7 +495,7 @@ async def get_system_info():
         "project_root": PROJECT_ROOT,
         "config_dir": CONFIG_DIR,
         "sys_lang": utils.get_sys_lang(),
-        "version": "3.6.42"
+        "version": "3.6.43"
     }
 
 @app.get("/api/system/stats")

@@ -10,6 +10,16 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.43] - 2026-12-17 (La IA vuelve de verdad: Groq en lugar de GitHub Models)
+
+### 🤖 IA (`utils.py`, `main.py`, `fina_api.py`, `lang.json`)
+- **Proveedor nuevo:** GitHub Models fue retirado oficialmente el 30/07/2026 (endpoint `models.inference.ai.azure.com` sin DNS; `models.github.ai` devuelve `text/plain OK`). `get_mistral_response` ahora llama a **Groq** (`https://api.groq.com/openai/v1/chat/completions`, API compatible OpenAI) con `GROQ_API_KEY` de `settings.json` (apis) y modelo `GROQ_MODEL` (por defecto `openai/gpt-oss-120b`; también disponible `openai/gpt-oss-20b`).
+- **User-Agent propio** (`FinaErgen/3.6.43`): Cloudflare de Groq devuelve 403 `error code: 1010` a clientes sin UA (python-urllib); con UA normal responde 200 JSON.
+- **Clave nueva:** `GROQ_API_KEY`/`GROQ_MODEL` agregadas a `keys_to_sync` de `fina_api.py`; `msg_ai_key_missing` ×7 en `lang.json`. El fallback de correo sin IA detecta también este error.
+- Verificado en la máquina: Groq respondió JSON en 0.4–0.6 s con `openai/gpt-oss-20b` y `openai/gpt-oss-120b` en español. OpenAI está sin créditos (`insufficient_quota`) y Anthropic sin saldo (no usados).
+
+---
+
 ## [v3.6.42] - 2026-12-17 (La IA vuelve: endpoint nuevo de GitHub Models)
 
 ### 🤖 Fix (`utils.py`)

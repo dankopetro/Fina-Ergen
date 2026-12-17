@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.42
+  <br>Fina Ergen v3.6.43
 </h1>
 
 <p align="center">
@@ -21,6 +21,11 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.43 (La IA vuelve de verdad: Groq en lugar de GitHub Models)
+
+- **GitHub Models fue retirado el 30/07/2026:** su endpoint ya no existe (`models.inference.ai.azure.com` no resuelve en DNS y `models.github.ai` solo devuelve `OK` en texto plano). La IA de Fina ahora usa **Groq** (API compatible OpenAI, plan gratuito) con la clave `GROQ_API_KEY` de Ajustes y modelo `GROQ_MODEL` (por defecto `openai/gpt-oss-120b`). Verificado: respuestas JSON en ~0.5 s en español.
+- **User-Agent propio** en la petición (`FinaErgen/3.6.43`) porque Cloudflare de Groq bloquea clientes sin UA (error 1010). Si no hay clave, Fina avisa con `msg_ai_key_missing` ×7 y el correo se sigue leyendo con el fallback de v3.6.41.
 
 ## 🆕 Novedades v3.6.42 (La IA vuelve: endpoint nuevo de GitHub Models)
 
