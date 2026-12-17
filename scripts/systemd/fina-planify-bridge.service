@@ -1,7 +1,0 @@
-[Unit]
-Description=Fina bridge Planify -> ICS (calendario del escritorio via EDS)
-After=network.target
-
-[Service]
-Type=oneshot
-ExecStart=/usr/bin/python3 %h/.local/bin/fina-planify-bridge.py
