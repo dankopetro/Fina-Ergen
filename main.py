@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.31 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.32 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -485,6 +485,24 @@ def _consume_doorbell_close_pending(command_text: str, intent: Optional[str] = N
     return False
 
 
+def _doorbell_close_pending_active() -> bool:
+    with _doorbell_close_lock:
+        return _doorbell_close_pending_until > time.time()
+
+
+def _consume_doorbell_answer_for_sleep(text: str, intent: Optional[str] = None) -> bool:
+    """Consume para sleep_now: True solo si resolvió la pregunta (sí/no).
+
+    El eco de la propia pregunta devuelve True en _consume (para tragarlo
+    en los bucles normales) pero acá NO debe despertar a Fina: si la
+    pregunta sigue pendiente, era eco -> seguir durmiendo. Sin pregunta
+    pendiente o con texto ajeno devuelve False y sleep_now sigue su curso.
+    """
+    if not _consume_doorbell_close_pending(text, intent):
+        return False
+    return not _doorbell_close_pending_active()
+
+
 # Las variables EMAIL, MISTRAL, etc. ya usan el get_unified_config importado de utils
 
 # Credenciales de Email (Prioridad UI)
@@ -598,7 +616,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.31"
+FINA_VERSION = "Fina Ergen v 3.6.32"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -1111,7 +1129,11 @@ async def main():
                 response = listen(model, language=sys_lang)
                 if response:
                     intent_response, _ = detect_intent(response.lower())
-                    if intent_response == "yes":
+                    # Respuesta a la pregunta del timbre si sonó durante el alta:
+                    # se consume acá y no se dispara el briefing de noticias.
+                    if _consume_doorbell_close_pending(response, intent_response):
+                        pass
+                    elif intent_response == "yes":
                         update_ui_state("idle", i18n("ui_system_ready_diga_fina", "SISTEMA LISTO. Diga Fina."))
                         update_ui_state("speaking", i18n("ui_preparing_news", "Preparando noticias..."))
                         # Usar la nueva función robusta
@@ -1318,7 +1340,7 @@ async def main():
                 continue
             elif intent == "sleep":
                 # Dormir ahora no requiere autenticación según pedido del usuario
-                sleep_now(selected_voice_model, detect_intent_func=detect_intent)
+                sleep_now(selected_voice_model, detect_intent_func=detect_intent, answer_consumer=_consume_doorbell_answer_for_sleep)
                 continue
 
             elif intent == "train_voice":

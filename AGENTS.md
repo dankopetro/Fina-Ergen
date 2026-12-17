@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.31`)
+# AGENTS.md — Fina Ergen (`v3.6.32`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -16,7 +16,11 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.31` — 2026-12-16)
+## Cambios Recientes (`v3.6.32` — 2026-12-16)
+
+### `v3.6.32` — El «No» al timbre también se escucha con Fina dormida (2026-12-16)
+- **`utils.sleep_now`:** parámetro `answer_consumer` — cada utterance dormida se consume antes del chequeo de wake-word; `_consume_doorbell_answer_for_sleep` (main) devuelve True solo si resolvió sí/no (eco -> sigue dormida con la pregunta pendiente; sin pendiente -> comportamiento normal). Caller en main pasa el consumer. Causa raíz: dormida desde 21:00:37, el «No» de 21:02 cayó en sleep_now (solo miraba wake/fina), timer cerró solo 21:02:32, despertó 21:02:39 al decir «Fina».
+- **Briefing:** la respuesta de alta también consume la pregunta del timbre antes del briefing.
 
 ### `v3.6.31` — La pregunta de cierre sale al instante y el «No» por voz funciona (2026-12-16)
 - **Plugin Doorbell M8 3.5.38:** `hang_up_doorbell(notify_early=True)` avisa `doorbell-hangup` apenas sale el tap (antes: tras ANR post-tap + sleep + cleanup = 6,5 s medidos 20:47:36→42,7). Flag `_HANGUP_NOTIFIED` anti-doble-aviso en éxito y conexión fallida; `--hangup` manual sin cambios.

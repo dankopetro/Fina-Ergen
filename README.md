@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.31
+  <br>Fina Ergen v3.6.32
 </h1>
 
 <p align="center">
@@ -21,6 +21,10 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.32 (El «No» al timbre también se escucha con Fina dormida)
+
+- **Arreglo del «No» ignorado en descanso:** si Fina estaba descansando («descansá»), la pregunta de cierre del timbre no se podía responder por voz — el bucle de descanso solo escuchaba la palabra de activación. Ahora consume la respuesta sí/no dormida (sin despertar con saludo ni por el eco de la propia pregunta): decís «No» y abre la vista en vivo.
 
 ## 🆕 Novedades v3.6.31 (La pregunta de cierre sale al instante y el «No» por voz funciona)
 

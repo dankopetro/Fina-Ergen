@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.32] - 2026-12-16 (El «No» al timbre también se escucha con Fina dormida)
+
+### 💤 Core (`main.py` + `utils.py`)
+- **`sleep_now` consume la pregunta del timbre:** nuevo parámetro `answer_consumer`; cada utterance dormida pasa primero por `_consume_doorbell_answer_for_sleep` (wrapper tri-estado: eco -> sigue dormida y pendiente viva; sí/no -> resuelve, habla su confirmación y sale SIN el modismo welcome; sin pendiente/ajeno -> False y el despertar normal no cambia). Causa raíz real 21:02: Fina dormida desde las 21:00:37 ignoró el «No» (capturado solo por el chequeo de wake-word), el timer de 20 s cerró solo a las 21:02:32 y recién despertó a las 21:02:39 cuando se dijo «Fina».
+- **Briefing de noticias:** la respuesta de alta también pasa por `_consume_doorbell_close_pending` antes de disparar el briefing.
+
+---
+
 ## [v3.6.31] - 2026-12-16 (La pregunta de cierre sale al instante y el «No» por voz funciona)
 
 ### 🔔 Plugin Doorbell M8 3.5.38

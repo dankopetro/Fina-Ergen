@@ -1039,19 +1039,27 @@ def trim_response(t, m=300):
 
 def clean_input(t): return t.strip().lower() if t else ""
 
-def sleep_now(model, detect_intent_func=None):
+def sleep_now(model, detect_intent_func=None, answer_consumer=None):
     speak(get_idiom("sleep"), model)
     update_ui_state("sleeping")
     while True:
         # Escuchamos usando el idioma base detectado
         audio = listen(language=get_sys_lang())
         if audio and isinstance(audio, str):
+            intent = None
             if detect_intent_func:
                 intent, conf = detect_intent_func(audio)
-                if intent == "wake_up":
-                    speak(get_idiom("welcome"), model)
-                    return
-            
+            # Respuesta a la pregunta de cierre del panel del timbre: sin
+            # decir "Fina" primero. El consumidor resuelve sí/no (y habla);
+            # el eco de la propia pregunta no resuelve y se sigue durmiendo.
+            # Sin esto, dormida Fina ignoraba el «No» y el timer cerraba solo
+            # (real 2026-12-16 21:02: dormida desde las 21:00:37).
+            if answer_consumer and answer_consumer(audio, intent):
+                return
+            if intent == "wake_up":
+                speak(get_idiom("welcome"), model)
+                return
+
             # Fallback por palabra clave si falla el clasificador o no se provee
             if "fina" in audio.lower():
                 speak(get_idiom("welcome"), model)
