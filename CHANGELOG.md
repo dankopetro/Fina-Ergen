@@ -10,6 +10,15 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.40] - 2026-12-17 (Fina escucha limpio con el ventilador prendido: RNNoise interno)
+
+### 🔇 Core (`utils.py` + `binaries/librnnoise/`)
+- **RNNoise interno en `listen()`:** streamer ctypes sobre `librnnoise.so` (empaquetada en el `.deb` vía `resources`, con candidatos `~/.local/lib`, árbol del paquete y sistema; toggle `RNNOISE_DENOISE` en ajustes, default activo si hay librería). Upsample lineal 16k→48k, frames de `rnnoise_get_frame_size()`, downsample por promedio; sin gate por probabilidad (salida denoised pura, amable con voz baja). Degrada a escucha cruda si la librería no carga.
+- **Por qué interno y no PipeWire:** el nodo filter-chain/LADSPA en PipeWire 1.2.4 no arranca (−95) pese a DSP verificado por `applyplugin`, y el echo-cancel persistido por servicio entregaba silencio (degradó la escucha a cero en la máquina de prueba). Interno = solo afecta lo que Fina escucha, en cualquier distro, sin tocar el sistema ni la cadena de guitarra (nodo crudo en qpwgraph).
+- Verificado: ventilador real −20,9 → **−28,7 dBFS** a través del streamer (muestras conservadas ±1 bloque), `listen()` smoke sin excepciones.
+
+---
+
 ## [v3.6.39] - 2026-12-16 (Un «no» suelto ya no duerme a Fina)
 
 ### 🛡️ Core (`intent_classifier.py` + `main.py`)

@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.39
+  <br>Fina Ergen v3.6.40
 </h1>
 
 <p align="center">
@@ -21,6 +21,10 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.40 (Fina escucha limpio con el ventilador prendido: RNNoise interno)
+
+- **Supresión de ruido adentro de Fina:** `listen()` ahora procesa lo que escucha con **RNNoise** (16k→48k→RNNoise→16k→Vosk) antes de reconocer — ventilador en −28,7 dBFS medidos en esta PC vs −20,9 crudo, con la voz intacta. No toca el sistema de audio: tu guitarra por el nodo crudo en qpwgraph queda intacta, y si la librería falta o se apaga el toggle `RNNOISE_DENOISE`, Fina escucha crudo como siempre. La librería viaja empaquetada en el `.deb` (`binaries/librnnoise/`).
 
 ## 🆕 Novedades v3.6.39 (Un «no» suelto ya no duerme a Fina)
 

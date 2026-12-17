@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.39`)
+# AGENTS.md — Fina Ergen (`v3.6.40`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -17,7 +17,11 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.39` — 2026-12-16)
+## Cambios Recientes (`v3.6.40` — 2026-12-17)
+
+### `v3.6.40` — Fina escucha limpio con el ventilador prendido: RNNoise interno (2026-12-17)
+- **`utils.listen()` con RNNoise interno (ctypes):** streamer 16k→48k (interp. lineal con continuidad)→frames `rnnoise_get_frame_size()`→downsample ×3 promedio→Vosk; sin gate por probabilidad (denoised puro). Toggle `RNNOISE_DENOISE` (default activo si hay librería; candidatos: env `FINA_RNNOISE_LIB`, `~/.local/lib`, `binaries/librnnoise/` del paquete — librnnoise.so 0.4.1 empaquetada vía `resources` en tauri.conf —, sistema). Sin librería → crudo como siempre.
+- **Por qué interno:** el nodo filter-chain/LADSPA de PipeWire no arranca (−95) en esta máquina pese a DSP verificado (applyplugin: ventilador −20,9→−28,5 dBFS) y el echo-cancel persistido por servicio quedó mudo (RMS 0 por el camino de Fina); medido crudo vs echo-cancel manual −41,5 dBFS. Interno = solo lo que Fina escucha, sin tocar sistema ni guitarra (nodo crudo en qpwgraph). En vivo por streamer: −20,9 → −28,7 dBFS.
 
 ### `v3.6.39` — Un «no» suelto ya no duerme a Fina (2026-12-16)
 - **Guardia anti-sueño accidental:** regla determinística en `intent_classifier.py` (sí/ok/dale/bueno/ajá/claro/perfecto/exacto → `yes`; no/nop/nope/nada → `negative`, 0,95) + descarte silencioso de fragmentos ≤2 palabras `yes`/`negative` en el bucle de conversación. Causa raíz real 23:35:58: fragmento «no» de Vosk → intent `sleep` (0,75) → `sleep_now` → «no me escucha» hasta decirle el nombre. (La respuesta sí/no a la pregunta del timbre se consume antes y no se afecta.)
