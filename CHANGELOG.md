@@ -10,6 +10,15 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.38] - 2026-12-16 (Wake + comando en un enunciado: directo, estilo Alexa)
+
+### ⚡ Core (`main.py` + `utils.py`)
+- **Wake+comando en el mismo enunciado:** nuevo helper `_wake_content()` — si el enunciado contiene «fina» y el resto clasifica como comando real (confianza > 0,6, distinto de `wake_up`), el texto sin el nombre queda **encolado** (`queued_command`) y el bucle de conversación lo ejecuta en su primera iteración, sin pasar por el «Esperando Comando…». El briefing de noticias se posterga cuando hay comando encolado.
+- **Saliendo de `sleep_now`:** la función devuelve el texto que despertó (sin saludo welcome cuando trae comando) y el caller lo pasa por el mismo `_wake_content` para encolarlo. «Fina» sola mantiene el flujo clásico de saludo + espera.
+- Causa raíz: «fina qué hora es» clasifica `wake_up` (0,83) y el contenido se descartaba; «fina subí el volumen» ni activaba. Verificado por clasificador: hora→`current_datetime` 0,99, chiste→`joke` 0,96, volumen→comando válido; sin «fina» no hay encolado (despierta sigue como siempre).
+
+---
+
 ## [v3.6.37] - 2026-12-16 («Gracias» responde al instante: «De nada, capo»)
 
 ### ⚡ Core (`intent_classifier.py` + `main.py` + `lang.json` + `modismos.json` + `intents-*.json`)

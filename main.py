@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.37 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.38 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -616,7 +616,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.37"
+FINA_VERSION = "Fina Ergen v 3.6.38"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -710,6 +710,25 @@ logger = logging.getLogger("FinaPlugins")
 logger.setLevel(logging.DEBUG)
  # Ya importado arriba
 logger.info(f"--- FINA ERGEN MAIN INICIADO ---")
+
+def _wake_content(command: str):
+    """Comando que acompaña a 'fina' en el mismo enunciado, si lo hay.
+
+    Devuelve (intent, confianza, texto_sin_fina). Solo si el enunciado
+    contiene la wake word y el resto clasifica como comando real distinto
+    de wake_up: así "Fina, ¿qué hora es?" se ejecuta directo al despertar
+    (estilo Alexa) en vez de perderse tras el "Esperando comando...".
+    """
+    if "fina" not in (command or ""):
+        return None, 0.0, ""
+    content = command.replace("fina", "").strip(" .,")
+    if not content:
+        return None, 0.0, content
+    ci, cc = detect_intent(content)
+    if ci != "wake_up" and cc > 0.6:
+        return ci, cc, content
+    return None, 0.0, content
+
 
 async def main():
     """Main interaction loop"""
@@ -1062,6 +1081,7 @@ async def main():
         update_ui_state("idle", i18n("ui_startup_error", "ERROR EN ARRANQUE"))
 
     proactive_briefing_given = False
+    queued_command = None  # comando escuchado junto al wake word: se ejecuta al entrar, directo
     user_is_authenticated = False
     # ----------------------------------------
 
@@ -1091,8 +1111,11 @@ async def main():
                 _handle_doorbell_grace_intent(intent, selected_voice_model)
                 continue
 
-            # Verificar wake word con sensibilidad original (para que escuche de lejos)
-            if intent == "wake_up" and confidence > 0.6:
+            # Wake word con sensibilidad original (para que escuche de lejos).
+            # "Fina" solo -> espera comando. "Fina + comando" en el mismo
+            # enunciado -> ejecuta directo al entrar (sin "Esperando comando").
+            _wc_intent, _wc_conf, _wc_text = _wake_content(command)
+            if (intent == "wake_up" and confidence > 0.6) or _wc_intent is not None:
                 if not user_is_authenticated:
                     update_ui_state("authenticating", utils.i18n("auth_waiting", "Esperando autenticación..."))
                     temp_voice_model, _ = get_current_voice_info()
@@ -1104,12 +1127,16 @@ async def main():
                     else:
                         speak(i18n("msg_auth_failed", "Autenticación fallida."), temp_voice_model)
                         continue
-                
-                # Si ya está autenticado o acaba de autenticarse con éxito
-                wait_msg = i18n("ui_waiting_command", "Esperando Comando...")
-                update_ui_state("speaking", wait_msg)
-                speak(wait_msg, selected_voice_model)
-                break 
+
+                if _wc_intent is not None:
+                    queued_command = _wc_text
+                    logger.info(f"⚡ Wake+comando directo: {command!r} -> {queued_command!r} ({_wc_intent})")
+                else:
+                    # Si ya está autenticado o acaba de autenticarse con éxito
+                    wait_msg = i18n("ui_waiting_command", "Esperando Comando...")
+                    update_ui_state("speaking", wait_msg)
+                    speak(wait_msg, selected_voice_model)
+                break
             else:
                 # Si se detectó ruido pero no fue la palabra clave con confianza
                 if len(command.split()) > 0:
@@ -1124,7 +1151,7 @@ async def main():
         # speak(get_time_based_greeting(), selected_voice_model)
         
         # Proactive briefing (Restaurado y limpiado)
-        if not proactive_briefing_given:
+        if not proactive_briefing_given and not queued_command:
             try:
                 # Eliminada la actualización redundante previa.
                 # update_ui_state("speaking", "¿Querés las noticias?") <- ESTA ERA LA DUPLICADA
@@ -1157,17 +1184,20 @@ async def main():
             # Mantener el texto anterior (respuesta de Fina) mientras escuchamos
             update_ui_state("listening", None)
             
-            # Listen WITH audio capture for verification
-            listen_result = listen(model, language=sys_lang, timeout=20, return_audio=True)
-            
-            if not listen_result or listen_result[0] is None:
-                # Si no hay comando (timeout), volvemos al estado idle (Azul Profundo)
-                # update_ui_state("speaking", "Me quedo atenta")
-                speak(i18n("msg_resting_listening", "Descanso el oido pero me quedo atenta por si me necesitás. Hasta luego."), selected_voice_model)
-                update_ui_state("idle", None)
-                break # Rompemos el bucle de conversación para volver al wake_word loop
-            
-            command, audio_data = listen_result
+            # Listen WITH audio capture for verification (salvo comando encolado del wake)
+            if queued_command:
+                command = queued_command
+                queued_command = None
+                audio_data = None
+                logger.info(f"⚡ Ejecutando comando directo del wake: {command!r}")
+            else:
+                listen_result = listen(model, language=sys_lang, timeout=20, return_audio=True)
+                if not listen_result or listen_result[0] is None:
+                    # Si no hay comando (timeout), volvemos al estado idle (Azul Profundo)
+                    speak(i18n("msg_resting_listening", "Descanso el oido pero me quedo atenta por si me necesitás. Hasta luego."), selected_voice_model)
+                    update_ui_state("idle", None)
+                    break # Rompemos el bucle de conversación para volver al wake_word loop
+                command, audio_data = listen_result
             
             # LOG: Mostrar lo que Fina escuchó (FLUSH IMPORTANTE PARA TEE)
             logger.info(f"🎤 ESCUCHÉ: '{command}'")
@@ -1177,7 +1207,7 @@ async def main():
             # Identify Speaker (Passive)
             identified_user = None
             score = 0.0
-            if voice_auth:
+            if voice_auth and audio_data is not None:
                 try:
                     # Identificar entre todos los perfiles disponibles
                     identified_user, score = voice_auth.identify_user(audio_data)
@@ -1358,7 +1388,12 @@ async def main():
                 continue
             elif intent == "sleep":
                 # Dormir ahora no requiere autenticación según pedido del usuario
-                sleep_now(selected_voice_model, detect_intent_func=detect_intent, answer_consumer=_consume_doorbell_answer_for_sleep)
+                _woke_text = sleep_now(selected_voice_model, detect_intent_func=detect_intent, answer_consumer=_consume_doorbell_answer_for_sleep)
+                if _woke_text:
+                    _ci, _cc, _ct = _wake_content(_woke_text.lower())
+                    if _ci is not None:
+                        queued_command = _ct
+                        logger.info(f"⚡ Wake desde sueño con comando directo: {_ct!r} ({_ci})")
                 continue
 
             elif intent == "train_voice":

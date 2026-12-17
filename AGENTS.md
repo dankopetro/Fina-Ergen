@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.37`)
+# AGENTS.md — Fina Ergen (`v3.6.38`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -17,7 +17,11 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.37` — 2026-12-16)
+## Cambios Recientes (`v3.6.38` — 2026-12-16)
+
+### `v3.6.38` — Wake + comando en un enunciado: directo, estilo Alexa (2026-12-16)
+- **`_wake_content()` en main:** si el enunciado trae «fina» + comando clasificable (conf > 0,6, ≠ wake_up), se encola el texto sin el nombre (`queued_command`) y la conversación lo ejecuta en la primera iteración — sin «Esperando Comando…» ni briefing previo (el briefing se posterga a la próxima activación). «Fina» sola mantiene saludo + espera.
+- **`sleep_now` devuelve el texto despertador** (sin welcome cuando trae comando); el caller lo encola vía el mismo helper. Causa raíz: «fina qué hora es» → `wake_up` 0,83 y el contenido se perdía; pedido del usuario: dormida se le habla nombre+comando, despierta directo sin nombre.
 
 ### `v3.6.37` — «Gracias» responde al instante: «De nada, capo» (2026-12-16)
 - **Intent `thanks`:** regla determinística en `intent_classifier.py` (frases exactas ×7) + patrones en los 7 `intents-{idioma}.json` (antes «gracias» → `increase_volume` 0.91 por embeddings). Handler directo con modismo regional: categoría nueva `thanks` en `modismos.json` (es_AR «De nada, capo» + es_UY/es_ES/es_MX/fr/de/ja/zh/default) y fallback `msg_thanks_reply` ×7.

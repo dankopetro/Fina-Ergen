@@ -1056,14 +1056,13 @@ def sleep_now(model, detect_intent_func=None, answer_consumer=None):
             # (real 2026-12-16 21:02: dormida desde las 21:00:37).
             if answer_consumer and answer_consumer(audio, intent):
                 return
-            if intent == "wake_up":
+            if intent == "wake_up" or "fina" in audio.lower():
+                # ¿Trae comando en el mismo enunciado ("fina qué hora es")?
+                # Devolver el texto para ejecutarlo directo, sin saludo welcome.
+                if intent not in (None, "wake_up"):
+                    return audio
                 speak(get_idiom("welcome"), model)
-                return
-
-            # Fallback por palabra clave si falla el clasificador o no se provee
-            if "fina" in audio.lower():
-                speak(get_idiom("welcome"), model)
-                return
+                return audio
 
 # --- EMAIL ---
 def get_date_n_days_ago(n=7): 

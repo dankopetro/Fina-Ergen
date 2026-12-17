@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.37
+  <br>Fina Ergen v3.6.38
 </h1>
 
 <p align="center">
@@ -21,6 +21,10 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.38 («Fina, ¿qué hora es?» ejecuta directo, estilo Alexa)
+
+- **Wake + comando en el mismo enunciado:** si decís el nombre y el pedido juntos («Fina, ¿qué hora es?», «Fina, contame un chiste»), Fina despierta **y lo ejecuta en el acto**, sin el «Esperando comando…» intermedio. Si está despierta (en conversación) seguís hablando directo sin el nombre, como siempre. Aplica también saliendo del descanso («descansá» → «Fina, …»).
 
 ## 🆕 Novedades v3.6.37 («Gracias» responde al instante: «De nada, capo»)
 
