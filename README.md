@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.36
+  <br>Fina Ergen v3.6.37
 </h1>
 
 <p align="center">
@@ -21,6 +21,10 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.37 («Gracias» responde al instante: «De nada, capo»)
+
+- **Vía rápida para lo simple:** decir «Gracias» ahora responde directo con su modismo regional («De nada, capo» y equivalentes) — sin el preámbulo de «estoy pensando» ni búsquedas. Causa raíz: no existía intent de agradecimiento y «gracias» caía por embeddings a *subir volumen*. Los intents instantáneos (hora/fecha, chiste, saludo, batería, uptime) también saltean el modismo de pensamiento; lo que busca o procesa (web, IA, correo) sigue avisando como siempre.
 
 ## 🆕 Novedades v3.6.36 (Tus tareas de Planify también aparecen en Mi Día, vía CalDAV local)
 

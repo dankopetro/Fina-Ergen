@@ -2405,5 +2405,12 @@
     "close doorbell view",
     "shut the doorbell camera",
     "turn off the doorbell camera"
+  ],
+  "thanks": [
+    "thank you",
+    "thanks",
+    "thanks fina",
+    "thank you so much",
+    "many thanks"
   ]
 }

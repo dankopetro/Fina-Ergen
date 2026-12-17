@@ -82,7 +82,20 @@ def detect_intent(text, confidence_threshold=0.55):
     _initialize_model()
     
     text = text.lower().strip()
-    
+
+    # Regla específica: agradecimiento -> respuesta directa inmediata.
+    # Sin esto, "gracias" caía por embeddings a increase_volume (0.91) y
+    # Fina subía el volumen en vez de decir "De nada" (real 2026-12-16).
+    _thanks = {
+        "gracias", "muchas gracias", "gracias fina", "gracias por todo",
+        "te agradezco", "mil gracias", "thank you", "thanks", "thank you so much",
+        "many thanks", "merci", "merci beaucoup", "danke", "vielen dank",
+        "ありがとう", "ありがとうございます", "ありがとうフィーナ",
+        "谢谢", "谢谢你", "非常感谢", "obrigado", "obrigada", "muito obrigado",
+    }
+    if text.strip(" .!?¿¡") in _thanks:
+        return "thanks", 0.99
+
     # Regla específica: "noticias" vs noticias de internet
     news_words = ["noticia", "news", "nouvelles", "nachrichten", "ニュース", "新闻"]
     if any(w in text for w in news_words):

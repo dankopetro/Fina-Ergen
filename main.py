@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.36 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.37 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -616,7 +616,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.36"
+FINA_VERSION = "Fina Ergen v 3.6.37"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -1196,12 +1196,18 @@ async def main():
             # Respuesta a la pregunta del panel del timbre, antes del "Procesando..."
             if _consume_doorbell_close_pending(command):
                 continue
-            thinking_msg = utils.get_idiom("thinking", "Procesando...")
-            if len(commandFinal) > 4:
+            # Vía rápida: los intents locales e instantáneos (gracias, hora/fecha,
+            # chiste, batería...) responden DIRECTO, sin el modismo de "pensando".
+            # Los que buscan o procesan (web, IA, correo) sí lo llevan, como siempre.
+            _pre_intent, _pre_conf = detect_intent(commandFinal)
+            _FAST_INTENTS = {"thanks", "current_datetime", "joke", "uptime", "battery_status", "greeting"}
+            if _pre_intent in _FAST_INTENTS:
+                pass
+            elif len(commandFinal) > 4:
                 # Lo ponemos en la cola sin bloquear para que la detección de intent siga en paralelo
-                speak(thinking_msg, selected_voice_model, wait=False)
+                speak(utils.get_idiom("thinking", "Procesando..."), selected_voice_model, wait=False)
             else:
-                update_ui_state("speaking", thinking_msg)
+                update_ui_state("speaking", utils.get_idiom("thinking", "Procesando..."))
 
             # --- CORRECCIÓN INTENCIONES DISCORDANTES ---
             # Si dice "Soy Claudio", "Soy Yo", etc., NO es una búsqueda ni otra cosa.
@@ -1234,7 +1240,7 @@ async def main():
                 intent = "exit_fina"
                 confidence = 1.0
             else:
-                intent, confidence = detect_intent(commandFinal)
+                intent, confidence = _pre_intent, _pre_conf
             print("Intent:", intent)
 
             if intent == "exit_fina":
@@ -1337,6 +1343,12 @@ async def main():
             
             # --- Fin Lógica Ruido ---
 
+
+            if intent == "thanks":
+                # Vía rápida: respuesta directa con modismo regional ("De nada, capo."),
+                # sin el preámbulo de "estoy pensando" ni búsqueda.
+                speak(utils.get_idiom("thanks", i18n("msg_thanks_reply", "De nada.")), selected_voice_model)
+                continue
 
             # Core system functions
             if intent == "about":

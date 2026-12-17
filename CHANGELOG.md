@@ -10,6 +10,16 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.37] - 2026-12-16 («Gracias» responde al instante: «De nada, capo»)
+
+### ⚡ Core (`intent_classifier.py` + `main.py` + `lang.json` + `modismos.json` + `intents-*.json`)
+- **Intent `thanks` nuevo:** regla determinística en el clasificador (frases exactas ×7 idiomas, 0.99) + patrones en los 7 `intents-{idioma}.json`. Antes «gracias» clasificaba `increase_volume` (0.91) — Fina subía el volumen en vez de agradecer.
+- **Respuesta directa con modismo:** handler `thanks` que habla `get_idiom("thanks", i18n("msg_thanks_reply", "De nada."))` — categoría nueva en `modismos.json` por locale (es_AR «De nada, capo» y equivalentes fr/de/ja/zh/es_UY/es_ES/es_MX + default es/en) con fallback localizado ×7.
+- **Vía rápida (fast-lane):** el bucle de conversación detecta el intent *antes* del modismo de pensamiento y lo saltea para intents locales instantáneos (`thanks`, `current_datetime`, `joke`, `uptime`, `battery_status`, `greeting`), reutilizando esa detección en el dispatch (sin doble clasificación). Lo que busca/procesa mantiene el aviso de pensamiento como siempre.
+- Verificado: `gracias/muchas gracias/thank you/merci/danke/ありがとう/谢谢/obrigado -> thanks (0.99)`, `qué hora es -> current_datetime`, modismo es_AR devuelve «De nada, capo.».
+
+---
+
 ## [v3.6.36] - 2026-12-16 (Tareas EDS en Mi Día + servidor CalDAV local de prueba)
 
 ### 📅 Core (`utils.py` + `App.vue`)

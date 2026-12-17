@@ -1073,7 +1073,8 @@
       "msg_feature_not_supported": "Función no soportada en este sistema.",
       "msg_iot_not_configured": "No hay ningún dispositivo compatible configurado para esa acción.",
       "systems_ready_no_conf": "Bienvenido. Por favor, consulta el manual para configurarme.",
-      "ui_loading_data": "Sincronizando datos..."
+      "ui_loading_data": "Sincronizando datos...",
+      "msg_thanks_reply": "De nada."
     },
     "morning_greet": "Buenos días",
     "afternoon_greet": "Buenas tardes",
@@ -1719,7 +1720,8 @@
     "msg_feature_not_supported": "Función no soportada en este sistema.",
     "msg_iot_not_configured": "No hay ningún dispositivo compatible configurado para esa acción.",
     "systems_ready_no_conf": "Bienvenido. Por favor, consulta el manual para configurarme.",
-    "ui_loading_data": "Sincronizando datos..."
+    "ui_loading_data": "Sincronizando datos...",
+    "msg_thanks_reply": "De nada."
   },
   "en": {
     "novice_alert": "HELLO! I NEED MY MODELS (SEE MANUAL)",
@@ -2795,7 +2797,8 @@
       "msg_feature_not_supported": "Feature not supported on this system.",
       "msg_iot_not_configured": "No compatible device configured for that action.",
       "systems_ready_no_conf": "Welcome. Please check the manual to set me up.",
-      "ui_loading_data": "Syncing data..."
+      "ui_loading_data": "Syncing data...",
+      "msg_thanks_reply": "You're welcome."
     },
     "morning_greet": "Good morning",
     "afternoon_greet": "Good afternoon",
@@ -3441,7 +3444,8 @@
     "msg_feature_not_supported": "Feature not supported on this system.",
     "msg_iot_not_configured": "No compatible device configured for that action.",
     "systems_ready_no_conf": "Welcome. Please check the manual to set me up.",
-    "ui_loading_data": "Syncing data..."
+    "ui_loading_data": "Syncing data...",
+    "msg_thanks_reply": "You're welcome."
   },
   "fr": {
     "novice_alert": "SALUT ! J'AI BESOIN DE MES MODÈLES (VOIR MANUEL)",
@@ -4338,7 +4342,8 @@
       "msg_feature_not_supported": "Fonction non prise en charge sur ce système.",
       "msg_iot_not_configured": "Aucun appareil compatible configuré pour cette action.",
       "systems_ready_no_conf": "Bienvenue. Veuillez consulter le manuel pour me configurer.",
-      "ui_loading_data": "Synchronisation des données..."
+      "ui_loading_data": "Synchronisation des données...",
+      "msg_thanks_reply": "De rien."
     },
     "morning_greet": "Bonjour",
     "afternoon_greet": "Bon après-midi",
@@ -5163,7 +5168,8 @@
     "msg_feature_not_supported": "Fonction non prise en charge sur ce système.",
     "msg_iot_not_configured": "Aucun appareil compatible configuré pour cette action.",
     "systems_ready_no_conf": "Bienvenue. Veuillez consulter le manuel pour me configurer.",
-    "ui_loading_data": "Synchronisation des données..."
+    "ui_loading_data": "Synchronisation des données...",
+    "msg_thanks_reply": "De rien."
   },
   "de": {
     "novice_alert": "HALLO! ICH BRAUCHE MEINE MODELLE (SIEHE HANDBUCH)",
@@ -6060,7 +6066,8 @@
       "msg_feature_not_supported": "Funktion auf diesem System nicht unterstützt.",
       "msg_iot_not_configured": "Kein kompatibles Gerät für diese Aktion konfiguriert.",
       "systems_ready_no_conf": "Willkommen. Bitte lesen Sie das Handbuch, um mich einzurichten.",
-      "ui_loading_data": "Daten werden synchronisiert..."
+      "ui_loading_data": "Daten werden synchronisiert...",
+      "msg_thanks_reply": "Gern geschehen."
     },
     "morning_greet": "Guten Morgen",
     "afternoon_greet": "Guten Tag",
@@ -6885,7 +6892,8 @@
     "msg_feature_not_supported": "Funktion auf diesem System nicht unterstützt.",
     "msg_iot_not_configured": "Kein kompatibles Gerät für diese Aktion konfiguriert.",
     "systems_ready_no_conf": "Willkommen. Bitte lesen Sie das Handbuch, um mich einzurichten.",
-    "ui_loading_data": "Daten werden synchronisiert..."
+    "ui_loading_data": "Daten werden synchronisiert...",
+    "msg_thanks_reply": "Gern geschehen."
   },
   "ja": {
     "novice_alert": "こんにちは！モデルが必要です（マニュアルを参照してください）",
@@ -7782,7 +7790,8 @@
       "msg_feature_not_supported": "このシステムではその機能はサポートされていません。",
       "msg_iot_not_configured": "そのアクションに対応するデバイスが設定されていません。",
       "systems_ready_no_conf": "ようこそ。設定方法はマニュアルをご覧ください。",
-      "ui_loading_data": "データを同期しています..."
+      "ui_loading_data": "データを同期しています...",
+      "msg_thanks_reply": "どういたしまして。"
     },
     "morning_greet": "おはようございます",
     "afternoon_greet": "こんにちは",
@@ -8607,7 +8616,8 @@
     "msg_feature_not_supported": "このシステムではその機能はサポートされていません。",
     "msg_iot_not_configured": "そのアクションに対応するデバイスが設定されていません。",
     "systems_ready_no_conf": "ようこそ。設定方法はマニュアルをご覧ください。",
-    "ui_loading_data": "データを同期しています..."
+    "ui_loading_data": "データを同期しています...",
+    "msg_thanks_reply": "どういたしまして。"
   },
   "zh": {
     "novice_alert": "你好！我需要我的模型（请看手册）",
@@ -9504,7 +9514,8 @@
       "msg_feature_not_supported": "此系统不支持该功能。",
       "msg_iot_not_configured": "未为该操作配置兼容设备。",
       "systems_ready_no_conf": "欢迎。请查阅手册进行设置。",
-      "ui_loading_data": "正在同步数据..."
+      "ui_loading_data": "正在同步数据...",
+      "msg_thanks_reply": "不客气。"
     },
     "morning_greet": "早上好",
     "afternoon_greet": "下午好",
@@ -10329,7 +10340,8 @@
     "msg_feature_not_supported": "此系统不支持该功能。",
     "msg_iot_not_configured": "未为该操作配置兼容设备。",
     "systems_ready_no_conf": "欢迎。请查阅手册进行设置。",
-    "ui_loading_data": "正在同步数据..."
+    "ui_loading_data": "正在同步数据...",
+    "msg_thanks_reply": "不客气。"
   },
   "pt": {
     "novice_alert": "¡HOLA! NECESITO MIS MODELOS (VER MANUAL)",
@@ -11404,7 +11416,8 @@
       "msg_feature_not_supported": "Função não suportada neste sistema.",
       "msg_iot_not_configured": "Nenhum dispositivo compatível configurado para essa ação.",
       "systems_ready_no_conf": "Bem-vindo. Consulte o manual para me configurar.",
-      "ui_loading_data": "Sincronizando dados..."
+      "ui_loading_data": "Sincronizando dados...",
+      "msg_thanks_reply": "De nada."
     },
     "morning_greet": "Buenos días",
     "afternoon_greet": "Buenas tardes",
@@ -12051,6 +12064,7 @@
     "msg_feature_not_supported": "Função não suportada neste sistema.",
     "msg_iot_not_configured": "Nenhum dispositivo compatível configurado para essa ação.",
     "systems_ready_no_conf": "Bem-vindo. Consulte o manual para me configurar.",
-    "ui_loading_data": "Sincronizando dados..."
+    "ui_loading_data": "Sincronizando dados...",
+    "msg_thanks_reply": "De nada."
   }
 }

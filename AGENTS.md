@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.36`)
+# AGENTS.md — Fina Ergen (`v3.6.37`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -17,7 +17,11 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.36` — 2026-12-16)
+## Cambios Recientes (`v3.6.37` — 2026-12-16)
+
+### `v3.6.37` — «Gracias» responde al instante: «De nada, capo» (2026-12-16)
+- **Intent `thanks`:** regla determinística en `intent_classifier.py` (frases exactas ×7) + patrones en los 7 `intents-{idioma}.json` (antes «gracias» → `increase_volume` 0.91 por embeddings). Handler directo con modismo regional: categoría nueva `thanks` en `modismos.json` (es_AR «De nada, capo» + es_UY/es_ES/es_MX/fr/de/ja/zh/default) y fallback `msg_thanks_reply` ×7.
+- **Fast-lane:** el bucle de conversación clasifica antes del modismo de pensamiento y lo saltea para intents instantáneos (`thanks`, `current_datetime`, `joke`, `uptime`, `battery_status`, `greeting`), reutilizando la detección en el dispatch. Búsquedas/IA/correo conservan el aviso de pensamiento.
 
 ### `v3.6.36` — Tareas EDS en Mi Día + servidor CalDAV local de prueba (2026-12-16)
 - **Proveedor EDS-tasks genérico (sin código por app):** `_eds_cache_events` para `calendar/` y `tasks/`; parser ICS con VTODO (DUE manda, STATUS/PERCENT completadas filtradas, RRULE de tareas) y VALARM (`announce_at` con trigger relativo/RELATED=END); scheduler avisa por `announce_at` 1 vez por ocurrencia. Toggle `AGENDA_TASKS_ENABLED`. UI: ícono `fa-list-check` para tareas.
