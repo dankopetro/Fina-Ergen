@@ -1080,8 +1080,11 @@ def count_recent_unread_emails(i, e, p, d=7):
         count = len(nums)
         mail.logout()
         return count
-    except: 
-        return 0
+    except Exception as e:
+        # None != 0: un fallo de IMAP no es «cero correos» (disfrazaba el
+        # error y Fina preguntaba si leer la nada; real 2026-12-16).
+        logger.warning(f"Error contando correos no leídos: {e}")
+        return None
 
 def read_recent_unread_emails(i, e, p, d=7, m=5):
     try:
@@ -1090,8 +1093,10 @@ def read_recent_unread_emails(i, e, p, d=7, m=5):
         mail.select("inbox")
         _, resp = mail.search(None, f'(UNSEEN SINCE {get_date_n_days_ago(d)})')
         nums = resp[0].split()
-        if not nums: 
-            return None
+        if not nums:
+            # Tupla vacía (nunca None): el call-site ya no puede explotar al
+            # desempacar cuando no hay no-leídos (real 2026-12-16 21:18).
+            return ("", "", "", [])
         import email
         import email.header
         # USAR PEEK PARA NO MARCAR COMO LEÍDO
@@ -1102,8 +1107,8 @@ def read_recent_unread_emails(i, e, p, d=7, m=5):
             subj = subj.decode()
         mail.logout()
         return (msg.get("From"), subj, msg.get("Date"), nums)
-    except: 
-        return None
+    except Exception:
+        return ("", "", "", [])
 
 def send_email(user, pwd, to, subj, body, attachment=None):
     try:

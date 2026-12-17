@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.32`)
+# AGENTS.md — Fina Ergen (`v3.6.33`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -16,7 +16,11 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.32` — 2026-12-16)
+## Cambios Recientes (`v3.6.33` — 2026-12-16)
+
+### `v3.6.33` — El correo ya no mata a Fina ni pregunta por correos que no hay (2026-12-16)
+- **Crash real 21:18:** «revisar mi correo» → count disfrazó error como 0 → preguntó «¿los leo?» igual → sí → `read_recent_unread_emails` devolvió `None` → unpack en main:1521 mató el cerebro (API/monitor huérfanos). Fix: `count_recent_unread_emails` devuelve `None` en error (nunca 0 falso); `read_recent_unread_emails` devuelve tupla vacía siempre; flujo `read_email` con guarda (error/aviso, 0 sin pregunta, >0 pregunta y guarda al desempacar); `(listen(...) or "")` en gramática y modo (latentes). Claves nuevas ×7: `msg_unread_emails_count`, `msg_email_check_failed`, `msg_email_sent`, `msg_email_recipient_not_found`.
+- **Deuda i18n restante (no tocada):** quedan f-strings en español en otros flujos de main (`speak(f"…")` ~15 sitios: saludo por nombre, mensajes TV, búsqueda web, etc.) — barrido ×7 pendiente para una vuelta dedicada.
 
 ### `v3.6.32` — El «No» al timbre también se escucha con Fina dormida (2026-12-16)
 - **`utils.sleep_now`:** parámetro `answer_consumer` — cada utterance dormida se consume antes del chequeo de wake-word; `_consume_doorbell_answer_for_sleep` (main) devuelve True solo si resolvió sí/no (eco -> sigue dormida con la pregunta pendiente; sin pendiente -> comportamiento normal). Caller en main pasa el consumer. Causa raíz: dormida desde 21:00:37, el «No» de 21:02 cayó en sleep_now (solo miraba wake/fina), timer cerró solo 21:02:32, despertó 21:02:39 al decir «Fina».

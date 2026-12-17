@@ -10,6 +10,18 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.33] - 2026-12-16 (El correo ya no mata a Fina ni pregunta por correos que no hay)
+
+### 📧 Core (`main.py` + `utils.py`)
+- **Crash al revisar el correo corregido (real 21:18:25→21:18:50):** «revisar mi correo electrónico» → contó «0 no leídos» → preguntó «¿Quieres que los lea?» igual → al decir sí, `read_recent_unread_emails` devolvió `None` (sin no-leídos o en error) y el unpack mató el bucle principal (`main.py` dejó de correr; API/monitor/streamer quedaron huérfanos).
+  - `count_recent_unread_emails`: `None` en error (loggeado), jamás 0-disfraz.
+  - `read_recent_unread_emails`: tupla vacía `("", "", "", [])` sin no-leídos o en error — nunca `None`.
+  - Flujo `read_email`: error → mensaje localizado y sigue; 0 → dice el conteo y **no pregunta**; >0 → pregunta, y al leer guarda el resultado antes de desempacar.
+- **Latentes corregidos en la misma pasada:** `reply.lower()` y dos `listen(...).lower()` sin guarda (chequeo de gramática y modo) → `(listen(...) or "").lower()` (un `None` de Vosk ya no puede matar el bucle).
+- **i18n ×7:** nuevas claves `msg_unread_emails_count`, `msg_email_check_failed`, `msg_email_sent`, `msg_email_recipient_not_found`; el conteo «Tenés {n} correos…» deja de ser un f-string en español.
+
+---
+
 ## [v3.6.32] - 2026-12-16 (El «No» al timbre también se escucha con Fina dormida)
 
 ### 💤 Core (`main.py` + `utils.py`)

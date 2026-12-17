@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.32 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.33 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -616,7 +616,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.32"
+FINA_VERSION = "Fina Ergen v 3.6.33"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -1514,14 +1514,26 @@ async def main():
             elif intent == "read_email":
                 speak(i18n("msg_checking_inbox", "Revisando tu bandeja de entrada..."), selected_voice_model)
                 unread = count_recent_unread_emails(imap_server, EMAIL_USER, EMAIL_PASSWORD, 7)
-                speak(f"Tienes {unread} correos no leídos en los últimos 7 días", selected_voice_model)
-                speak(i18n("msg_read_emails_query", "¿Quieres que los lea?"), selected_voice_model)
-                reply = listen(model, language=sys_lang)
-                if detect_intent(reply.lower())[0] == "yes":
-                    from_, subject, date_, unread_msg_nums = read_recent_unread_emails(imap_server, EMAIL_USER, EMAIL_PASSWORD, 7, 4)
-                    command = f"Summarize this mail \n_from_: {from_} \ndate: {date_}\nSubject: {subject}"
-                    response = await get_mistral_response(command)
-                    speak(clean_text_for_speech(response), selected_voice_model)
+                if unread is None:
+                    # Fallo de IMAP: NO disfrazarlo de «0 correos».
+                    speak(i18n("msg_email_check_failed", "No pude revisar tu bandeja de entrada. Revisá la conexión o las credenciales."), selected_voice_model)
+                else:
+                    speak(i18n("msg_unread_emails_count", "Tenés {n} correos no leídos en los últimos 7 días.").replace("{n}", str(unread)), selected_voice_model)
+                    # Sin correos no se pregunta «¿los leo?» (real 2026-12-16:
+                    # dijo 0 y preguntó igual; al decir sí, el unpack de None
+                    # mató el cerebro).
+                    if unread > 0:
+                        speak(i18n("msg_read_emails_query", "¿Quieres que los lea?"), selected_voice_model)
+                        reply = listen(model, language=sys_lang)
+                        if detect_intent((reply or "").lower())[0] == "yes":
+                            result = read_recent_unread_emails(imap_server, EMAIL_USER, EMAIL_PASSWORD, 7, 4)
+                            if not result or not result[3]:
+                                speak(i18n("msg_email_check_failed", "No pude revisar tu bandeja de entrada. Revisá la conexión o las credenciales."), selected_voice_model)
+                            else:
+                                from_, subject, date_, unread_msg_nums = result
+                                command = f"Summarize this mail \n_from_: {from_} \ndate: {date_}\nSubject: {subject}"
+                                response = await get_mistral_response(command)
+                                speak(clean_text_for_speech(response), selected_voice_model)
 
             elif intent == "send_email":
                 contacts = load_contacts()
@@ -1534,12 +1546,12 @@ async def main():
                     speak(i18n("msg_email_body_query", "¿Cuerpo del mensaje?"), selected_voice_model)
                     body = listen(model, language=sys_lang)
                     speak(i18n("msg_check_grammar_query", "¿Querés que revise faltas de ortografía'?"), selected_voice_model)
-                    if detect_intent(listen(model, language=sys_lang).lower())[0] == "yes":
+                    if detect_intent((listen(model, language=sys_lang) or "").lower())[0] == "yes":
                         body = await get_mistral_response(f"Fix grammar: {body}")
                     send_email(EMAIL_USER, EMAIL_PASSWORD, email, subject, body)
-                    speak(f"Correo enviado a {name}.", selected_voice_model)
+                    speak(i18n("msg_email_sent", "Correo enviado a {name}.").replace("{name}", name), selected_voice_model)
                 else:
-                    speak(f"No se encontró correo para {name}.", selected_voice_model)
+                    speak(i18n("msg_email_recipient_not_found", "No se encontró correo para {name}.").replace("{name}", name), selected_voice_model)
 
             # Web search
             elif intent == "web_search":
@@ -1767,7 +1779,7 @@ async def main():
 
             elif intent == "battery_saver":
                 speak(i18n("msg_battery_saver_query", "¿Activo o desactivo el ahorro de batería?"), selected_voice_model)
-                mode = listen(model, language=sys_lang).lower()
+                mode = (listen(model, language=sys_lang) or "").lower()
                 result = toggle_battery_saver(mode)
                 speak(result, selected_voice_model)
 

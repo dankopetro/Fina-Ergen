@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.32
+  <br>Fina Ergen v3.6.33
 </h1>
 
 <p align="center">
@@ -21,6 +21,10 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.33 (El correo ya no mata a Fina ni pregunta por correos que no hay)
+
+- **Arreglo del crash al revisar el correo (real 21:18):** si no había no-leídos o IMAP fallaba, una función devolvía `None` y al desempacar **el cerebro moría**. Ahora: error de IMAP ≠ «0 correos» (se dice que no se pudo revisar), con 0 correos **no pregunta** «¿los leo?», y la lectura nunca devuelve `None` ambiguo. De paso, guardas contra `listen()` que devuelve `None` en dos chequeos más, y los textos de este flujo pasan a i18n ×7.
 
 ## 🆕 Novedades v3.6.32 (El «No» al timbre también se escucha con Fina dormida)
 
