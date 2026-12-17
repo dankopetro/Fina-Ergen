@@ -1800,7 +1800,7 @@ async def get_mistral_response(prompt):
     import aiohttp
     github_token = get_unified_config("GITHUB_TOKEN")
     if not github_token: return i18n("msg_ai_github_token_missing", "No tengo token de GitHub configurado para la IA.")
-    url = "https://models.inference.ai.azure.com/chat/completions"
+    url = "https://models.github.ai/inference/chat/completions"
     headers = {"Authorization": f"Bearer {github_token}", "Content-Type": "application/json"}
     payload = {
         "model": "Codestral-2501",

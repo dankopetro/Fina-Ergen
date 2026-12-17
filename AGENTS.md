@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.41`)
+# AGENTS.md — Fina Ergen (`v3.6.42`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -17,7 +17,10 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.41` — 2026-12-17)
+## Cambios Recientes (`v3.6.42` — 2026-12-17)
+
+### `v3.6.42` — La IA vuelve: endpoint nuevo de GitHub Models (2026-12-17)
+- **`utils.py` (`get_mistral_response`):** la URL `https://models.inference.ai.azure.com/chat/completions` murió en DNS (real 13:08: `Name or service not known`). Cambiada a `https://models.github.ai/inference/chat/completions` (nuevo endpoint de GitHub Models), mismo `GITHUB_TOKEN` (len 93 en `apis.GITHUB_TOKEN`) y modelo `Codestral-2501`. Verificado en la máquina: HTTP 200 con `mistral-ai/codestral-2501`, `openai/gpt-4o-mini`, `openai/gpt-4.1-mini`. La clave `apis.OPENAI_API_KEY` sigue presente sin usar (posible proveedor alterno futuro).
 
 ### `v3.6.41` — El correo se lee aunque la IA no esté disponible (2026-12-17)
 - **`main.py` (`read_email`) + `lang.json` (`msg_email_ai_fallback` ×7):** al decir sí a «¿los leo?», si `get_mistral_response` devolvía `msg_ai_connect_error`/`msg_ai_github_token_missing` (caso real 13:08: `models.inference.ai.azure.com` DNS `Name or service not known`), Fina hablaba el error y quedaba colgada. Ahora detecta esos dos errores y lee el correo tal cual: remitente, asunto y fecha usando `msg_email_ai_fallback` (es: «La IA no está disponible ahora. Te leo el correo tal cual: de {from_}, asunto: {subject}, fecha: {date_}.»). Sin dependencia de la IA para leer el correo.

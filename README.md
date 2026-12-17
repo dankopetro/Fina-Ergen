@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.41
+  <br>Fina Ergen v3.6.42
 </h1>
 
 <p align="center">
@@ -21,6 +21,10 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.42 (La IA vuelve: endpoint nuevo de GitHub Models)
+
+- **Endpoint de IA actualizado:** GitHub retiró `models.inference.ai.azure.com` (ya no resuelve en DNS) y Fina daba «error conectando con la IA». Ahora usa **`https://models.github.ai/inference/chat/completions`** con el mismo `GITHUB_TOKEN` y modelo (`Codestral-2501`), verificado 200 OK. Sin cambiar de proveedor ni de clave.
 
 ## 🆕 Novedades v3.6.41 (El correo se lee aunque la IA no esté disponible)
 

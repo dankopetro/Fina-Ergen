@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.42] - 2026-12-17 (La IA vuelve: endpoint nuevo de GitHub Models)
+
+### 🤖 Fix (`utils.py`)
+- **URL de IA actualizada:** `get_mistral_response` apuntaba a `https://models.inference.ai.azure.com/chat/completions`, cuyo DNS ya no resuelve (`Name or service not known`, caso real 2026-12-17 13:08). Ahora usa `https://models.github.ai/inference/chat/completions` (nuevo endpoint de GitHub Models), mismo `GITHUB_TOKEN` y modelo `Codestral-2501`. Verificado desde la máquina: HTTP 200 con `mistral-ai/codestral-2501`, `openai/gpt-4o-mini` y `openai/gpt-4.1-mini`.
+- Sin cambios de credenciales ni proveedor: el fallback de correo sin IA de v3.6.41 queda como respaldo.
+
+---
+
 ## [v3.6.41] - 2026-12-17 (El correo se lee aunque la IA no esté disponible)
 
 ### 📧 Fix (`main.py` + `lang.json`)
