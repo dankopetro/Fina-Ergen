@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.40
+  <br>Fina Ergen v3.6.41
 </h1>
 
 <p align="center">
@@ -21,6 +21,10 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.41 (El correo se lee aunque la IA no esté disponible)
+
+- **Fallback de lectura de correo sin IA:** si la IA no responde (sin internet / endpoint de Azure caído) o falta el token, Fina ya no dice *"error conectando con la IA"*: te lee el correo tal cual — remitente, asunto y fecha (`msg_email_ai_fallback` en los 7 idiomas). Verificado con el error real del 2026-12-17 13:08 (DNS de `models.inference.ai.azure.com` no resolvió).
 
 ## 🆕 Novedades v3.6.40 (Fina escucha limpio con el ventilador prendido: RNNoise interno)
 

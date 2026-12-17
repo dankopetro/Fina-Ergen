@@ -10,6 +10,14 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.41] - 2026-12-17 (El correo se lee aunque la IA no esté disponible)
+
+### 📧 Fix (`main.py` + `lang.json`)
+- **Fallback de lectura de correo sin IA:** `read_email` hablaba el string de error de `get_mistral_response` (*"Error conectando con la IA."*) cuando el endpoint `models.inference.ai.azure.com` no resolvía (caso real 2026-12-17 13:08: `Name or service not known`). Ahora, si la respuesta es error de conexión o falta de token GitHub, Fina lee el correo tal cual: remitente, asunto y fecha, con nueva clave `msg_email_ai_fallback` en los 7 idiomas (`es, en, fr, de, ja, zh, pt`).
+- Verificado: `py_compile`/`ast.parse` OK; cobertura de `lang.json` ×7.
+
+---
+
 ## [v3.6.40] - 2026-12-17 (Fina escucha limpio con el ventilador prendido: RNNoise interno)
 
 ### 🔇 Core (`utils.py` + `binaries/librnnoise/`)

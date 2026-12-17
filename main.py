@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.40 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.41 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -616,7 +616,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.40"
+FINA_VERSION = "Fina Ergen v 3.6.41"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -1592,7 +1592,17 @@ async def main():
                                 from_, subject, date_, unread_msg_nums = result
                                 command = f"Summarize this mail \n_from_: {from_} \ndate: {date_}\nSubject: {subject}"
                                 response = await get_mistral_response(command)
-                                speak(clean_text_for_speech(response), selected_voice_model)
+                                # Si la IA no responde (sin internet / endpoint Azure caído),
+                                # leer el correo tal cual en vez de decir "error de IA" y dejar
+                                # al usuario colgado (real 2026-12-17).
+                                ai_error_conn = i18n("msg_ai_connect_error", "Error conectando con la IA.")
+                                ai_error_tok = i18n("msg_ai_github_token_missing", "No tengo token de GitHub configurado para la IA.")
+                                if response == ai_error_conn or response == ai_error_tok:
+                                    fb = i18n("msg_email_ai_fallback", "La IA no está disponible ahora. Te leo el correo tal cual: de {from_}, asunto: {subject}, fecha: {date_}.")
+                                    fb = fb.replace("{from_}", str(from_ or "")).replace("{subject}", str(subject or "")).replace("{date_}", str(date_ or ""))
+                                    speak(clean_text_for_speech(fb), selected_voice_model)
+                                else:
+                                    speak(clean_text_for_speech(response), selected_voice_model)
 
             elif intent == "send_email":
                 contacts = load_contacts()

@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.40`)
+# AGENTS.md — Fina Ergen (`v3.6.41`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -17,7 +17,10 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.40` — 2026-12-17)
+## Cambios Recientes (`v3.6.41` — 2026-12-17)
+
+### `v3.6.41` — El correo se lee aunque la IA no esté disponible (2026-12-17)
+- **`main.py` (`read_email`) + `lang.json` (`msg_email_ai_fallback` ×7):** al decir sí a «¿los leo?», si `get_mistral_response` devolvía `msg_ai_connect_error`/`msg_ai_github_token_missing` (caso real 13:08: `models.inference.ai.azure.com` DNS `Name or service not known`), Fina hablaba el error y quedaba colgada. Ahora detecta esos dos errores y lee el correo tal cual: remitente, asunto y fecha usando `msg_email_ai_fallback` (es: «La IA no está disponible ahora. Te leo el correo tal cual: de {from_}, asunto: {subject}, fecha: {date_}.»). Sin dependencia de la IA para leer el correo.
 
 ### `v3.6.40` — Fina escucha limpio con el ventilador prendido: RNNoise interno (2026-12-17)
 - **`utils.listen()` con RNNoise interno (ctypes):** streamer 16k→48k (interp. lineal con continuidad)→frames `rnnoise_get_frame_size()`→downsample ×3 promedio→Vosk; sin gate por probabilidad (denoised puro). Toggle `RNNOISE_DENOISE` (default activo si hay librería; candidatos: env `FINA_RNNOISE_LIB`, `~/.local/lib`, `binaries/librnnoise/` del paquete — librnnoise.so 0.4.1 empaquetada vía `resources` en tauri.conf —, sistema). Sin librería → crudo como siempre.
