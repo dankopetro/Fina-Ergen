@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.35
+  <br>Fina Ergen v3.6.36
 </h1>
 
 <p align="center">
@@ -21,6 +21,10 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.36 (Tus tareas de Planify también aparecen en Mi Día, vía CalDAV local)
+
+- **Proveedor de tareas genérico:** la agenda ahora lee también las **tareas de Evolution Data Server** (VTODO con `DUE`/`VALARM`, completadas filtradas) — cualquier app que sincronice por CalDAV/EDS (Planify, GNOME Tasks, Thunderbird…) aparece en Mi Día y Fina avisa a la hora programada o según el recordatorio de la propia tarea. En esta PC quedó montado **Radicale local** (`localhost:5232`) como servidor CalDAV de las colecciones *calendario* y *tareas* para cerrar ese circuito sin nube.
 
 ## 🆕 Novedades v3.6.35 (Mi Día con tu calendario real + textos de la UI por fin cableados)
 

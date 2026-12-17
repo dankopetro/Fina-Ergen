@@ -1955,7 +1955,7 @@ def _parse_ics_events(text: str, calendar_name: str, source_kind: str,
     if not text:
         return items
     unfolded: str = re.sub(r"\r?\n[ \t]", "", text)
-    for block in re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", unfolded, re.S):
+    for btype, block in re.findall(r"BEGIN:(VEVENT|VTODO)(.*?)END:\1", unfolded, re.S):
         fields: Dict[str, List[Tuple[Dict[str, str], str]]] = {}
         for line in block.splitlines():
             if ":" not in line:
@@ -1969,18 +1969,32 @@ def _parse_ics_events(text: str, calendar_name: str, source_kind: str,
                     pk, pv = p.split("=", 1)
                     params[pk.strip().upper()] = pv.strip()
             fields.setdefault(name, []).append((params, val.strip()))
-        if "DTSTART" not in fields:
-            continue
-        st_params, st_raw = fields["DTSTART"][0]
-        start, all_day = _ics_parse_dt(st_raw, st_params)
+        is_task: bool = (btype == "VTODO")
+        if is_task:
+            _status = fields.get("STATUS", [({}, "")])[0][1].strip().upper()
+            if _status in ("COMPLETED", "CANCELLED"):
+                continue
+            try:
+                if int(fields.get("PERCENT-COMPLETE", [({}, "0")])[0][1] or 0) >= 100:
+                    continue
+            except Exception:
+                pass
+        # Inicio/fin: en tareas manda DUE; en eventos, DTSTART..DTEND.
+        start = None
+        end = None
+        all_day = False
+        if is_task and "DUE" in fields:
+            start, all_day = _ics_parse_dt(fields["DUE"][0][1], fields["DUE"][0][0])
+        elif "DTSTART" in fields:
+            start, all_day = _ics_parse_dt(fields["DTSTART"][0][1], fields["DTSTART"][0][0])
         if start is None:
             continue
         if "DTEND" in fields:
             end, _ = _ics_parse_dt(fields["DTEND"][0][1], fields["DTEND"][0][0])
-        else:
-            end = start + (timedelta(days=1) if all_day else timedelta(hours=1))
+        elif is_task and "DTSTART" in fields and "DUE" in fields:
+            end = _ics_parse_dt(fields["DUE"][0][1], fields["DUE"][0][0])[0] or (start + timedelta(hours=1))
         if end is None:
-            end = start + timedelta(hours=1)
+            end = start + (timedelta(days=1) if all_day else timedelta(hours=1))
         if filter_range and "RRULE" not in fields and not (end > day_start and start < day_end):
             continue
         title = _ics_unescape(fields.get("SUMMARY", [({}, "")])[0][1]) or i18n("ui_no_subjects", "Sin asuntos")
@@ -1989,13 +2003,27 @@ def _parse_ics_events(text: str, calendar_name: str, source_kind: str,
         occs: List[Tuple[datetime, datetime]] = [(start, end)]
         rrule_raw = fields.get("RRULE", [({}, "")])[0][1]
         if rrule_raw:
-            occs = _expand_rrule(start, end, rrule_raw, day_start, day_end)
+            exp_base, exp_end = start, end
+            if is_task and "DTSTART" in fields:
+                _b0, _ = _ics_parse_dt(fields["DTSTART"][0][1], fields["DTSTART"][0][0])
+                if _b0 is not None:
+                    exp_base = _b0
+                    exp_end = end if end > _b0 else _b0 + timedelta(hours=1)
+            occs = _expand_rrule(exp_base, exp_end, rrule_raw, day_start, day_end)
+        # VALARM propio (TRIGGER relativo): instante de aviso alternativo
+        trig_delta = None
+        trig_related_end = False
+        if "TRIGGER" in fields:
+            _tp, _tv = fields["TRIGGER"][0]
+            trig_related_end = _tp.get("RELATED", "").upper() == "END"
+            trig_delta = _parse_ics_trigger(_tv)
         for occ_start, occ_end in occs:
             if filter_range and not (occ_end > day_start and occ_start < day_end):
                 continue
             items.append({
                 "id": f"{source_kind}:{calendar_name}:{uid}" + (f"@{occ_start.date().isoformat()}" if len(occs) > 1 else ""),
                 "source": source_kind,
+                "kind": "task" if is_task else "event",
                 "calendar_name": calendar_name,
                 "title": title,
                 "start": occ_start.isoformat(),
@@ -2003,8 +2031,20 @@ def _parse_ics_events(text: str, calendar_name: str, source_kind: str,
                 "all_day": bool(all_day),
                 "location": loc,
                 "deletable": False,
+                "announce_at": ((occ_end if trig_related_end else occ_start) + trig_delta).isoformat() if trig_delta is not None else None,
             })
     return items
+
+
+def _parse_ics_trigger(v: str) -> Optional[timedelta]:
+    """TRIGGER de VALARM: -PT15M / -P1D / PT0M -> timedelta con signo."""
+    m = re.match(r"^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$", (v or "").strip().upper())
+    if not m:
+        return None
+    sign = -1 if m.group(1) == "-" else 1
+    return sign * timedelta(weeks=int(m.group(2) or 0), days=int(m.group(3) or 0),
+                            hours=int(m.group(4) or 0), minutes=int(m.group(5) or 0),
+                            seconds=int(m.group(6) or 0))
 
 
 def _expand_rrule(start: datetime, end: datetime, rrule: str,
@@ -2130,13 +2170,18 @@ def _eds_source_names() -> Dict[str, str]:
     return names
 
 
-def _eds_calendar_events(day_start: datetime, day_end: datetime) -> List[Dict[str, Any]]:
+def _eds_cache_events(subdir: str, source_kind: str, day_start: datetime, day_end: datetime) -> List[Dict[str, Any]]:
+    """Lee una caché EDS (calendar|tasks) completa y filtra el día en Python.
+
+    Mismo esquema para eventos y tareas (ECacheObjects con occur_* en texto
+    YYYYMMDDHHMMSS o NULL); los blobs VTODO se parsean igual que VEVENT.
+    """
     import glob as _glob
     import sqlite3
 
     names = _eds_source_names()
     items: List[Dict[str, Any]] = []
-    cache_dir = os.path.join(os.path.expanduser("~"), ".cache", "evolution", "calendar")
+    cache_dir = os.path.join(os.path.expanduser("~"), ".cache", "evolution", subdir)
     for db in sorted(_glob.glob(os.path.join(cache_dir, "*", "cache.db"))):
         uid = os.path.basename(os.path.dirname(db))
         if uid == "trash":
@@ -2145,23 +2190,18 @@ def _eds_calendar_events(day_start: datetime, day_end: datetime) -> List[Dict[st
         try:
             con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
             try:
-                # occur_start/occur_end son TEXTO "YYYYMMDDHHMMSS" (o NULL):
-                # filtrar en SQL contra enteros no matchea nunca. Se trae todo
-                # y se filtra en Python tras aplicar la ocurrencia.
                 rows = con.execute(
                     "SELECT ECacheUID, ECacheOBJ, occur_start, occur_end FROM ECacheObjects"
                 ).fetchall()
             finally:
                 con.close()
         except Exception as e:
-            logger.warning(f"Agenda EDS: no se pudo leer cache {uid[:8]}: {e}")
+            logger.warning(f"Agenda EDS ({subdir}): no se pudo leer cache {uid[:8]}: {e}")
             continue
         for ecache_uid, blob, occ_s, occ_e in rows:
-            parsed = _parse_ics_events(blob or "", cal_name, "calendar",
+            parsed = _parse_ics_events(blob or "", cal_name, source_kind,
                                         day_start, day_end, filter_range=False)
             for ev in parsed:
-                # La ocurrencia expandida manda sobre el DTSTART maestro
-                # (eventos recurrentes: el maestro puede ser de años atrás).
                 occ_start = _parse_occur(str(occ_s)) if occ_s else None
                 if occ_start is not None and len(parsed) == 1:
                     try:
@@ -2170,6 +2210,12 @@ def _eds_calendar_events(day_start: datetime, day_end: datetime) -> List[Dict[st
                         occ_end = _parse_occur(str(occ_e)) if occ_e else occ_start + (en0 - st0)
                         ev["start"] = occ_start.isoformat()
                         ev["end"] = occ_end.isoformat()
+                        if ev.get("announce_at"):
+                            try:
+                                _a0 = datetime.fromisoformat(ev["announce_at"])
+                                ev["announce_at"] = (occ_start + (_a0 - st0)).isoformat()
+                            except Exception:
+                                pass
                     except Exception:
                         pass
                 try:
@@ -2179,9 +2225,28 @@ def _eds_calendar_events(day_start: datetime, day_end: datetime) -> List[Dict[st
                     continue
                 if not (en > day_start and st < day_end):
                     continue
-                ev["id"] = f"cal:{uid}:{ecache_uid}"
+                ev["id"] = f"{'cal' if source_kind == 'calendar' else 'task'}:{uid}:{ecache_uid}"
                 items.append(ev)
+    # Respaldo: .ics locales del backend (calendar.ics / tasks.ics)
+    try:
+        local_name = "calendar.ics" if subdir == "calendar" else "tasks.ics"
+        for ics_path in sorted(_glob.glob(os.path.join(
+                os.path.expanduser("~"), ".local", "share", "evolution", subdir, "*", local_name))):
+            luid = os.path.basename(os.path.dirname(ics_path))
+            got = _ics_file_events(ics_path, names.get(luid, luid[:8]), day_start, day_end,
+                                   source_kind=source_kind)
+            items.extend(got)
+    except Exception as e:
+        logger.warning(f"Agenda EDS ({subdir}) respaldo ICS fallo: {e}")
     return items
+
+
+def _eds_calendar_events(day_start: datetime, day_end: datetime) -> List[Dict[str, Any]]:
+    return _eds_cache_events("calendar", "calendar", day_start, day_end)
+
+
+def _eds_task_events(day_start: datetime, day_end: datetime) -> List[Dict[str, Any]]:
+    return _eds_cache_events("tasks", "task", day_start, day_end)
 
 
 def _parse_occur(v: str) -> Optional[datetime]:
@@ -2195,13 +2260,14 @@ def _parse_occur(v: str) -> Optional[datetime]:
     return None
 
 
-def _ics_file_events(path: str, calendar_name: str, day_start: datetime, day_end: datetime) -> List[Dict[str, Any]]:
+def _ics_file_events(path: str, calendar_name: str, day_start: datetime, day_end: datetime,
+                     source_kind: str = "calendar") -> List[Dict[str, Any]]:
     try:
         with open(path, encoding="utf-8", errors="ignore") as fh:
             text = fh.read()
     except Exception:
         return []
-    return _parse_ics_events(text, calendar_name, "calendar", day_start, day_end)
+    return _parse_ics_events(text, calendar_name, source_kind, day_start, day_end)
 
 
 def _ics_url_events(url: str, day_start: datetime, day_end: datetime) -> List[Dict[str, Any]]:
@@ -2312,6 +2378,8 @@ def get_day_agenda(date_str: Optional[str] = None) -> Dict[str, Any]:
 
             _present = {os.path.basename(os.path.dirname(p)) for p in
                         _glob2.glob(os.path.join(os.path.expanduser("~"), ".cache", "evolution", "calendar", "*", "cache.db"))}
+            _present |= {os.path.basename(os.path.dirname(p)) for p in
+                         _glob2.glob(os.path.join(os.path.expanduser("~"), ".cache", "evolution", "tasks", "*", "cache.db"))}
             for _uid, _nm in _eds_source_names().items():
                 if _uid in _present and _nm not in sources:
                     sources.append(_nm)
@@ -2367,6 +2435,16 @@ def get_day_agenda(date_str: Optional[str] = None) -> Dict[str, Any]:
                 for g in got:
                     if g["calendar_name"] not in sources:
                         sources.append(g["calendar_name"])
+        # Tareas EDS (VTODO: Planify sincronizado por CalDAV, GNOME Tasks...)
+        if get_unified_config("AGENDA_TASKS_ENABLED", True) not in (False, "false", "False", "0", 0, "no", "No"):
+            try:
+                titems = _eds_task_events(day_start, day_end)
+                items.extend(titems)
+                for _t in titems:
+                    if _t["calendar_name"] not in sources:
+                        sources.append(_t["calendar_name"])
+            except Exception as e:
+                logger.warning(f"Agenda EDS-tasks fallo: {e}")
     # Recordatorios propios de Fina (fuente "fina", borrables al disparar)
     try:
         with open(_get_data_file(), "r", encoding="utf-8") as fh:
@@ -2387,7 +2465,7 @@ def get_day_agenda(date_str: Optional[str] = None) -> Dict[str, Any]:
     seen = set()
     uniq: List[Dict[str, Any]] = []
     for it in items:
-        if it.get("source") == "calendar":
+        if it.get("source") in ("calendar", "task"):
             key = ((it.get("title") or "").strip().lower(), it.get("start"))
             if key in seen:
                 continue
@@ -2450,7 +2528,7 @@ def _schedule_tick(speak_func, announced: set) -> None:
     agenda = _get_day_agenda_cached()
     today = now.date().isoformat()
     for ev in agenda.get("items", []):
-        if ev.get("source") != "calendar" or not ev.get("start"):
+        if ev.get("source") not in ("calendar", "task") or not ev.get("start"):
             continue
         key = (ev.get("id", ""), ev["start"])
         if key in announced:
@@ -2458,6 +2536,27 @@ def _schedule_tick(speak_func, announced: set) -> None:
         try:
             st = datetime.fromisoformat(ev["start"])
         except Exception:
+            continue
+        fire_at = None
+        if ev.get("announce_at"):
+            try:
+                fire_at = datetime.fromisoformat(ev["announce_at"])
+            except Exception:
+                fire_at = None
+        if fire_at is not None:
+            # VALARM propio del evento/tarea: avisar a esa hora (aunque sea tarde, el mismo día)
+            if fire_at <= now:
+                announced.add(key)
+                if speak_func:
+                    if fire_at < st:
+                        _mins = int((st - fire_at).total_seconds() // 60)
+                        speak_func(i18n(
+                            "msg_calendar_event_soon", "Evento en {minutes} minutos: {title}."
+                        ).replace("{minutes}", str(_mins)).replace("{title}", str(ev.get("title", ""))))
+                    else:
+                        speak_func(i18n(
+                            "msg_calendar_event_starting", "Evento del calendario: {title}, a las {time}."
+                        ).replace("{title}", str(ev.get("title", ""))).replace("{time}", st.strftime("%H:%M")))
             continue
         if now - timedelta(seconds=30) <= st <= horizon:
             announced.add(key)

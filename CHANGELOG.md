@@ -10,6 +10,19 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.36] - 2026-12-16 (Tareas EDS en Mi Día + servidor CalDAV local de prueba)
+
+### 📅 Core (`utils.py` + `App.vue`)
+- **Proveedor EDS-tasks genérico:** `_eds_cache_events` unifica eventos y tareas (cachés `calendar/` y `tasks/` de EDS, mismo esquema `ECacheObjects`). El parser ICS ahora acepta `VTODO` (manda `DUE`, filtra `COMPLETED`/`CANCELLED`/`PERCENT-COMPLETE=100`, expande RRULE de tareas) y lee `VALARM` (`TRIGGER` relativo con `RELATED=END` soportado) como `announce_at`. Sin código por app: vale para Planify sincronizado por CalDAV, GNOME Tasks, Thunderbird y todo lo que viva en EDS.
+- **Scheduler:** los ítems con `announce_at` (VALARM propio) se avisan a esa hora —mensaje «en N minutos» si anticipa al inicio— una sola vez por ocurrencia; el resto mantiene la ventana por `AGENDA_LEAD_MIN`.
+- **UI:** ícono de tarea (`fa-list-check`) en Mi Día; toggle `AGENDA_TASKS_ENABLED` (default sí).
+- Verificado con fixture (VTODO + VALARM −15 min + completada filtrada) y regresión de eventos reales (Dexter 21/12 sigue saliendo).
+
+### 🖥️ Máquina de prueba (no va en el paquete)
+- **Radicale 3.1.8** instalado como servicio en esta PC: HTTP solo en `127.0.0.1:5232`, auth htpasswd (clave generada en `~/.config/radicale/fina_generated_password.txt`, 600), colecciones `/claudio/calendario/` y `/claudio/tareas/` creadas y verificadas por CalDAV (PROPFIND principal 207, REPORT 207). Pendiente del usuario: cargar la cuenta en Planify (Sync → CalDAV: misma URL/usuario/clave) y suscribirla en Cuentas en línea de Cinnamon para que EDS cachee las tareas.
+
+---
+
 ## [v3.6.35] - 2026-12-16 (Mi Día con tu calendario real + textos de la UI cableados)
 
 ### 📅 Agenda multi-distro (`utils.py` + `fina_api.py` + `main.py`)

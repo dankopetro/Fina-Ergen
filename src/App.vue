@@ -237,7 +237,7 @@ const activeTvRoom = ref('Living');
 const roomList = ['Dormitorio', 'Living', 'Comedor', 'Cocina', 'Cobertizo', 'Deco'];
 const activeBioTab = ref('huella');
 const activeCameraView = ref('grid');
-const version = "Fina Ergen v 3.6.35 (16/12/2026 22:03)";
+const version = "Fina Ergen v 3.6.36 (16/12/2026 22:36)";
 const buildDate = "Sáb 12 Dic 2026 14:12";
 
 const showOptInModal = ref(false);
@@ -3975,7 +3975,7 @@ const selectFolder = async (settingKey) => {
                                             class="flex flex-col items-center gap-6 min-w-[170px] max-w-[170px] group/item cursor-pointer">
                                             <div class="w-14 h-14 rounded-2xl bg-slate-900 border flex items-center justify-center shadow-[0_0_20px_rgba(34,211,238,0.15)] group-hover/item:scale-110 transition-transform"
                                                 :class="ev.source === 'fina' ? 'border-cyan-500/50 text-cyan-400' : 'border-purple-500/50 text-purple-400'">
-                                                <i class="fa-solid text-xl" :class="ev.source === 'fina' ? 'fa-bell' : 'fa-calendar-day'"></i>
+                                                <i class="fa-solid text-xl" :class="ev.source === 'fina' ? 'fa-bell' : (ev.kind === 'task' ? 'fa-list-check' : 'fa-calendar-day')"></i>
                                             </div>
                                             <div class="w-5 h-5 rounded-full border-4 border-slate-950 z-10"
                                                 :class="ev.source === 'fina' ? 'bg-cyan-500 shadow-[0_0_15px_cyan]' : 'bg-purple-500 shadow-[0_0_15px_purple]'"></div>

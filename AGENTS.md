@@ -1,4 +1,4 @@
-# AGENTS.md — Fina Ergen (`v3.6.35`)
+# AGENTS.md — Fina Ergen (`v3.6.36`)
 
 Guía rápida de contexto, estándares y cambios recientes para agentes trabajando en **Fina Ergen**.
 
@@ -17,7 +17,11 @@ Guía rápida de contexto, estándares y cambios recientes para agentes trabajan
 - **Plugins de usuario:** `~/.config/Fina/plugins/` (orquestadores como `tv.py` / `deco.py` que delegan en scripts como `tv_input.py`, `deco_on.py`, etc.).
 - **Configuración persistente (XDG):** `~/.config/Fina/settings.json`.
 
-## Cambios Recientes (`v3.6.35` — 2026-12-16)
+## Cambios Recientes (`v3.6.36` — 2026-12-16)
+
+### `v3.6.36` — Tareas EDS en Mi Día + servidor CalDAV local de prueba (2026-12-16)
+- **Proveedor EDS-tasks genérico (sin código por app):** `_eds_cache_events` para `calendar/` y `tasks/`; parser ICS con VTODO (DUE manda, STATUS/PERCENT completadas filtradas, RRULE de tareas) y VALARM (`announce_at` con trigger relativo/RELATED=END); scheduler avisa por `announce_at` 1 vez por ocurrencia. Toggle `AGENDA_TASKS_ENABLED`. UI: ícono `fa-list-check` para tareas.
+- **Radicale local en esta máquina** (infra, no va en el paquete): servicio `radicale` en `127.0.0.1:5232`, htpasswd (clave en `~/.config/radicale/fina_generated_password.txt` 600 — nunca imprimirla), colecciones `/claudio/calendario` y `/claudio/tareas` verificadas (PROPFIND 207). Pendiente del usuario: cuenta CalDAV en Planify (Sync → CalDAV) con esa URL/usuario/clave eligiendo la colección *tareas*, y suscripción en Cuentas en línea de Cinnamon para que EDS cachee — recién ahí las tareas aparecen en Mi Día. Integración Planify→EDS del Flatpak verificada ROTa en esta PC (no escribe pese a `calendar-enabled=true` y permisos D-Bus coincidentes).
 
 ### `v3.6.35` — Mi Día con tu calendario real + textos de la UI cableados (2026-12-16)
 - **Agenda multi-distro:** proveedores autodetectados en `utils.py` — EDS (caché sqlite `ECacheObjects` con `occur_*` en texto, expansión RRULE acotada propia; nombres desde `.source`), respaldo ICS locales EDS, ICS conocidos (Orage/KOrganizer), configurables `AGENDA_ICS_PATHS`/`AGENDA_ICS_URLS` con caché horaria; Akonadi experimental pendiente de máquina KDE. Solo lectura de externos. Scheduler real en `main()` (recordatorios Fina: anunciar + **borrar** al disparar, con `datetime` ISO parseado de la hora hablada y legacy persistido al primer tick; eventos externos: anunciar 1 vez por ocurrencia, `AGENDA_LEAD_MIN` configurable). Endpoint `GET /api/agenda/day`. UI «Mi Día» deja de ser decorativa: eventos reales + conteo real + estados vacíos.
