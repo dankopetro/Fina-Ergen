@@ -10,6 +10,17 @@ A partir de las versiones `v3.5.x`, en la página de **Releases** encontrarás d
 
 ---
 
+## [v3.6.34] - 2026-12-16 (Barrido i18n completo: ningún flujo queda solo en español)
+
+### 🌍 Core (`main.py` + `utils.py` + `lang.json`)
+- **Textos hablados sin i18n eliminados:** 19 literales en `main.py` (confirmación de contacto, saludo por nombre, voz cambiada, mensajes/llamadas, búsqueda web, batería, portapapeles, imagen, IP pública, niveles de volumen TV/deco, app del deco, ayuda de aprendizaje, temperatura, autenticación exitosa reusa `auth_success`) y 54 en `utils.py` (errores AC/TV/deco, volumen/brillo, IoT sin plugin, notas, recordatorios, backup, escaneo de red/WiFi, cámara, Reel, actualizaciones de sistema, autodestrucción, móvil/SMS…).
+- **Plantillas devueltas por funciones:** ~75 `return` en `utils.py` (clima, noticias, notas, recordatorios, backup, moneda, puertos, aprender modismos, foto, temporizador, búsqueda de archivos/YouTube, errores de IA/PDF/imagen…) pasan a claves `msg_*` con placeholders. El clima unifica sus ramas en/pt/es en `msg_weather_now/tomorrow*` y `utils.i18n` acepta `lang=` explícito para respetar el parámetro de las funciones de clima.
+- **Contenido propio ×7:** afirmaciones `msg_affirmation_1..8` y chistes `msg_joke_1..3` en lang.json; `tell_joke` ya no fuerza `pyjokes` en español.
+- **Pantalla:** 9 textos de arranque (`ui_boot_*`, `ui_downloading_voice`) a claves; las **101 claves `proc_*`/`ui_*`/`sys_*` que `App.vue` usaba sin existir en `lang.json`** ahora existen ×7.
+- **Huecos históricos cerrados:** 168 claves que solo tenían es/en (+pt) completadas en fr/de/ja/zh (y `ui_export` en pt); el sub-objeto `ui` de `lang.json` quedó armonizado con el nivel superior (70 claves que solo vivían ahí promovidas). **Verificación: 751 claves, los 7 idiomas completos aplanando `ui`, 0 faltantes, placeholders idénticos; `speak()` literales restantes: 0 en main.py, solo el prefijo «⏰» sin palabras en utils. Excepción neutra: formato `CPU: %, RAM: %`.**
+
+---
+
 ## [v3.6.33] - 2026-12-16 (El correo ya no mata a Fina ni pregunta por correos que no hay)
 
 ### 📧 Core (`main.py` + `utils.py`)

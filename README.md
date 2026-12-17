@@ -1,6 +1,6 @@
 <h1 align="center">
   <img src="static/assets/avatar.png" width="120" alt="Fina AI">
-  <br>Fina Ergen v3.6.33
+  <br>Fina Ergen v3.6.34
 </h1>
 
 <p align="center">
@@ -21,6 +21,10 @@
 ---
 
 **Fina Ergen** no es solo un script; es un cerebro avanzado que corre localmente en tu sistema Linux con una hermosa interfaz nativa de escritorio (Tauri/Vue). Diseñada para procesar lenguaje natural en español con extrema rapidez offline, Fina es capaz de todo: desde hablarte con voces hiperrealistas y autenticarte por biometría dual, hasta controlar toda la domótica de tu casa (Cámaras, Android TV, Aire Acondicionado) mediante su increíble arquitectura de plugins.
+
+## 🆕 Novedades v3.6.34 (Barrido i18n completo: ningún flujo queda solo en español)
+
+- **Todo lo que Fina dice o muestra existe en los 7 idiomas:** eliminados los últimos textos hardcodeados en español de los flujos de voz (contactos, llamadas, TV/deco/clima, notas, recordatorios, backup, escaneos, actualizaciones, noticias, cámara, autodetrucción…), las 8 afirmaciones diarias y los chistes (antes `pyjokes` forzado a español; ahora catálogo propio en lang.json), el clima (antes solo en/pt/es por ramas), los mensajes de arranque en pantalla y las 101 claves de proceso de la UI que no existían en `lang.json`. De paso se completaron las 168 claves que solo tenían es/en/(pt) con fr/de/ja/zh y se armonizó el sub-objeto `ui` de lang.json. **Cobertura verificada: 751 claves × 7 idiomas, 0 huecos, placeholders consistentes.**
 
 ## 🆕 Novedades v3.6.33 (El correo ya no mata a Fina ni pregunta por correos que no hay)
 

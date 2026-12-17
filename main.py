@@ -156,7 +156,7 @@ config, CONFIG_FOUND = load_config()
 
 # --- DIAGNÓSTICO INICIAL ---
 import getpass
-print(f"🧠 Cerebro de Fina Iniciado... (V3.6.33 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
+print(f"🧠 Cerebro de Fina Iniciado... (V3.6.34 ({time.strftime('%d/%m/%Y %H:%M')}))", flush=True)
 print(f"👤 Corriendo como: {getpass.getuser()}", flush=True)
 if os.getuid() == 0:
     print("⚠️  [ADVERTENCIA] Fina está siendo ejecutada como ROOT.", flush=True)
@@ -578,7 +578,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
         score, name, num = final_candidates[0]
         # Si no estamos súper seguros (puntaje bajo), preguntamos
         if score < 15:
-            speak(f"¿Te referís a {name}?", voice_model)
+            speak(i18n("msg_confirm_contact_name", "¿Te referís a {name}?").replace("{name}", name), voice_model)
             if (listen(model_for_listen) or "").lower() in ["sí", "si", "claro", "dale", "bueno"]:
                 res_name, res_num = name, num
         else:
@@ -616,7 +616,7 @@ async def resolve_contact_proactive(query, contacts, voice_model, model_for_list
     return None, None
 
 # --- Metadata del Sistema ---
-FINA_VERSION = "Fina Ergen v 3.6.33"
+FINA_VERSION = "Fina Ergen v 3.6.34"
 FINA_AUTHOR = "Dankopetro"
 FINA_CREATED = "el 04 de Marzo de 2026 a las 12:15"
 
@@ -741,14 +741,14 @@ async def main():
         
         import threading
         # --- INICIO DE FEEDBACK VISUAL INMEDIATO ---
-        update_ui_state("idle", "Iniciando Fina Ergen...")
+        update_ui_state("idle", i18n("ui_boot_starting", "Iniciando Fina Ergen..."))
         time.sleep(0.3)
         
         # --- CARGA ASÍNCRONA DE MOTORES PESADOS (FONDO) ---
         print("🚀 Lanzando carga de motores en segundo plano...", flush=True)
         def load_engines():
             try:
-                update_ui_state("idle", "Cargando modelos de lenguaje...")
+                update_ui_state("idle", i18n("ui_boot_loading_models", "Cargando modelos de lenguaje..."))
                 from intent_classifier import _initialize_model, detect_intent
                 _initialize_model()
                 detect_intent("hola", confidence_threshold=0.1)
@@ -757,7 +757,7 @@ async def main():
                 logger.error(f"Error en hilos de motores: {e}")
 
             try:
-                update_ui_state("idle", "Sincronizando reconocimiento de voz...")
+                update_ui_state("idle", i18n("ui_boot_syncing_stt", "Sincronizando reconocimiento de voz..."))
                 utils.load_vosk_model(sys_lang)
                 print("✅ Vosk listo.", flush=True)
             except Exception as e:
@@ -767,7 +767,7 @@ async def main():
 
         # --- INICIALIZACIÓN DE PLUGINS Y BIOMETRÍA ---
         print("🔌 Inicializando plugins y biometría...", flush=True)
-        update_ui_state("idle", "Conectando hardware y biometría...")
+        update_ui_state("idle", i18n("ui_boot_connecting_hardware", "Conectando hardware y biometría..."))
         time.sleep(0.3)
         
         plugin_integration = None
@@ -966,7 +966,7 @@ async def main():
             while time.time() - wait_start < 3.0: 
                 if ready_weather.is_set() and ready_ac.is_set():
                     break
-                update_ui_state("idle", "Obteniendo datos meteorológicos y de dispositivos...")
+                update_ui_state("idle", i18n("ui_boot_fetching_data", "Obteniendo datos meteorológicos y de dispositivos..."))
                 time.sleep(0.1)
             
             # 5. Estabilización Universal de CPU 
@@ -1018,16 +1018,16 @@ async def main():
                                 capture_output=True, text=True, timeout=2.0
                             )
                             if "1" in res.stdout:
-                                update_ui_state("idle", "¡Android Listo!")
+                                update_ui_state("idle", i18n("ui_boot_android_ready", "¡Android Listo!"))
                                 print("✅ Android (Timbre) operativo.", flush=True)
                                 break
                         except: pass
                         time.sleep(2)
             except: pass
 
-            update_ui_state("idle", "Sintonizando voz natural...")
+            update_ui_state("idle", i18n("ui_boot_tuning_voice", "Sintonizando voz natural..."))
             time.sleep(0.5) # Reducido de 2.0s
-            update_ui_state("idle", "Sistemas en línea.")
+            update_ui_state("idle", i18n("ui_boot_systems_online", "Sistemas en línea."))
             time.sleep(0.2) # Reducido de 0.5s
             update_ui_state("idle", None)
             
@@ -1094,7 +1094,7 @@ async def main():
                     if authenticate_user and authenticate_user(voice_model=temp_voice_model, speak_func=speak):
                         user_is_authenticated = True
                         update_ui_state("speaking", utils.i18n("auth_success", "Autenticación Exitosa"))
-                        speak("Autenticación Exitosa", temp_voice_model)
+                        speak(i18n("auth_success", "Autenticación Exitosa"), temp_voice_model)
                     else:
                         speak(i18n("msg_auth_failed", "Autenticación fallida."), temp_voice_model)
                         continue
@@ -1202,7 +1202,7 @@ async def main():
             identity_phrases = ["soy yo", "quién soy", "quien soy", "me conoces", "me conocés", "soy admin", "abre sesion", "abre sesión"]
             if any(p in commandFinal for p in identity_phrases):
                 if identified_user:
-                    speak(f"Hola {identified_user.capitalize()}. Te reconozco perfectamente. ¿Qué necesitás?", selected_voice_model)
+                    speak(i18n("msg_hello_recognized", "Hola {name}. Te reconozco perfectamente. ¿Qué necesitás?").replace("{name}", identified_user.capitalize()), selected_voice_model)
                 else:
                     speak(i18n("msg_voice_mismatch", "Tu voz no coincide con ningún perfil registrado. Acceso denegado."), selected_voice_model)
                 continue
@@ -1351,7 +1351,7 @@ async def main():
                 continue
             elif intent == "change_voice":
                 new_voice_path, new_voice_name = cycle_voice_model()
-                speak(f"Voz cambiada a {new_voice_name}", new_voice_path)
+                speak(i18n("msg_voice_changed", "Voz cambiada a {name}").replace("{name}", new_voice_name), new_voice_path)
                 continue
             elif intent == "shutdown":
                 if is_admin:
@@ -1472,11 +1472,11 @@ async def main():
                 
                 # Si no hay cuerpo de mensaje, PREGUNTAR (como le gusta al usuario)
                 if not msg_body or len(msg_body) < 2:
-                    speak(f"¿Qué querés que le diga a {target_name}?", selected_voice_model)
+                    speak(i18n("msg_what_to_say_to", "¿Qué querés que le diga a {name}?").replace("{name}", target_name), selected_voice_model)
                     msg_body = listen(model, language=sys_lang)
                 
                 if msg_body and len(msg_body) > 1:
-                    speak(f"Enviando mensaje a {target_name} por {app_to_use}...", selected_voice_model)
+                    speak(i18n("msg_sending_message_to", "Enviando mensaje a {name} por {app}...").replace("{name}", target_name).replace("{app}", app_to_use), selected_voice_model)
                     # Delegar al motor de la UI (Tauri) para usar el mismo método que la Agenda
                     send_ui_command("fina-send-message", {
                         "number": target_number, 
@@ -1502,7 +1502,7 @@ async def main():
                     continue
                 
                 if target_number:
-                    speak(f"Llamando a {target_name}...", selected_voice_model)
+                    speak(i18n("msg_calling_contact", "Llamando a {name}...").replace("{name}", target_name), selected_voice_model)
                     # Usar intent de llamada
                     adb_cmd = ["adb", "shell", "am", "start", "-a", "android.intent.action.CALL", "-d", f"tel:{target_number}"]
                     # Nota: ACTION_CALL requiere permiso CALL_PHONE en el manifest de la app que lanza (que es shell), 
@@ -1565,9 +1565,9 @@ async def main():
                         speak(output, selected_voice_model)
                     else:
                         # Fallback por si acaso
-                        speak(f"Buscando {query} en Google.", selected_voice_model)
+                        speak(i18n("msg_searching_google", "Buscando {query} en Google.").replace("{query}", query), selected_voice_model)
                 else:
-                    speak("No te escuché, búsqueda cancelada.", selected_voice_model)
+                    speak(i18n("msg_search_cancelled_not_heard", "No te escuché, búsqueda cancelada."), selected_voice_model)
 
             # Assistant Utility Features
             elif intent == "change_wallpaper":
@@ -1592,7 +1592,7 @@ async def main():
 
             elif intent == "battery_status":
                 percentage , status = get_battery_status()
-                speak(f"Batería restante {percentage} y {status}", selected_voice_model)
+                speak(i18n("msg_battery_status", "Batería restante {percentage} y {status}").replace("{percentage}", str(percentage)).replace("{status}", str(status)), selected_voice_model)
 
             elif intent == "wiki_summary":
                 speak(i18n("msg_wiki_query", "¿Qué debo buscar en Wikipedia?"), selected_voice_model)
@@ -1620,7 +1620,7 @@ async def main():
                         else:
                             found_loc = "el " + l
                         break
-                speak(f"¿Qué quieres que haga en {found_loc}?", selected_voice_model)
+                speak(i18n("msg_what_to_do_at", "¿Qué quieres que haga en {place}?").replace("{place}", found_loc), selected_voice_model)
 
             elif intent == "translate":
                 speak(i18n("msg_translate_query", "¿Qué texto debo traducir?"), selected_voice_model)
@@ -1715,7 +1715,7 @@ async def main():
 
             elif intent == "clipboard":
                 content = get_clipboard()
-                speak(f"El portapapeles contiene: {content}", selected_voice_model)
+                speak(i18n("msg_clipboard_contains", "El portapapeles contiene: {content}").replace("{content}", str(content)), selected_voice_model)
 
             elif intent == "convert_currency":
                 speak(i18n("msg_currency_query", "¿Cuánto y qué moneda?"), selected_voice_model)
@@ -1732,7 +1732,7 @@ async def main():
                 speak(i18n("msg_image_gen_query", "¿Qué imagen debo generar?"), selected_voice_model)
                 prompt = listen(model, language=sys_lang)
                 image_url = await generate_image(prompt)
-                speak(f"Imagen generada: {image_url}", selected_voice_model)
+                speak(i18n("msg_image_generated", "Imagen generada: {url}").replace("{url}", image_url), selected_voice_model)
 
             elif intent == "delete_notes":
                 result = self_destruct()
@@ -1762,7 +1762,7 @@ async def main():
 
             elif intent == "public_ip":
                 ip = get_public_ip()
-                speak(f"Tu IP pública es {ip}", selected_voice_model)
+                speak(i18n("msg_public_ip", "Tu IP pública es {ip}").replace("{ip}", str(ip)), selected_voice_model)
 
             elif intent == "wifi_scan":
                 result = scan_wifi()
@@ -2048,7 +2048,7 @@ async def main():
                 if numbers:
                     tv_set_volume_cmd(int(numbers[0]), selected_voice_model)
                 else:
-                    speak("¿A qué nivel de volumen quieres poner la tele?", selected_voice_model)
+                    speak(i18n("msg_tv_volume_level_query", "¿A qué nivel de volumen quieres poner la tele?"), selected_voice_model)
             
             elif intent == "deco_set_volume":
                 # Buscar número directo
@@ -2056,7 +2056,7 @@ async def main():
                 if numbers:
                     deco_set_volume_cmd(int(numbers[0]), selected_voice_model)
                 else:
-                    speak("¿A qué nivel quieres poner el volumen del deco?", selected_voice_model)
+                    speak(i18n("msg_deco_volume_level_query", "¿A qué nivel quieres poner el volumen del deco?"), selected_voice_model)
 
             elif intent == "deco_open_app":
                  # Extraer app
@@ -2068,7 +2068,7 @@ async def main():
                 if target:
                     deco_open_app_cmd(target, selected_voice_model)
                 else:
-                    speak("¿Qué aplicación quieres abrir en el decodificador?", selected_voice_model)
+                    speak(i18n("msg_deco_app_query", "¿Qué aplicación quieres abrir en el decodificador?"), selected_voice_model)
 
             elif intent == "deco_exit_app":
                 deco_exit_app_cmd(selected_voice_model)
@@ -2151,7 +2151,7 @@ async def main():
                             break
                 
                 if not found:
-                    speak("No entendí bien la relación. Intenta decir: 'Fina, aprende que [frase nueva] significa [frase vieja]'.", selected_voice_model)
+                    speak(i18n("msg_learn_relation_help", "No entendí bien la relación. Intenta decir: 'Fina, aprende que [frase nueva] significa [frase vieja]'."), selected_voice_model)
             elif intent == "fridge_inventory":
                 fridge_inventory_cmd(selected_voice_model)
 
@@ -2161,7 +2161,7 @@ async def main():
                 if nums:
                     fridge_set_temp_cmd(selected_voice_model, nums[0])
                 else:
-                    speak("¿Qué temperatura quieres poner?", selected_voice_model)
+                    speak(i18n("msg_temperature_query", "¿Qué temperatura quieres poner?"), selected_voice_model)
 
             elif intent == "lock_status":
                 lock_status_cmd(selected_voice_model)

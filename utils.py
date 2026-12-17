@@ -323,9 +323,9 @@ def get_idiom(category, default=None):
     
     return random.choice(["Entendido, descanso.", "Hasta luego.", "Me pongo en espera."])
 
-def i18n(key, fallback=""):
+def i18n(key, fallback="", lang=None):
     # Prioridad 1: Traducciones estándar (vía I18N_DATA)
-    lang = get_sys_lang() # Implementado arriba
+    lang = lang or get_sys_lang() # Implementado arriba
     if lang not in I18N_DATA:
         lang = "en"
     
@@ -560,7 +560,7 @@ def _download_piper_model_if_missing(language=None):
     
     try:
         logger.info(f"🗣️ Descargando modelo de voz inicial ({language})...")
-        update_ui_state("idle", process=f"Descargando Voz: {language.upper()}...")
+        update_ui_state("idle", process=i18n("ui_downloading_voice", "Descargando Voz: {lang}...").replace("{lang}", language.upper()))
         
         # Download JSON first (Small)
         json_resp = requests.get(json_url)
@@ -1150,11 +1150,7 @@ def _get_default_weather(lang):
         "zh": {"city": "Pekin", "temp": 20, "desc": "晴空"}
     }
     data = defaults.get(lang, defaults["es"])
-    if lang == 'en':
-        return f"In {data['city']} the temperature is {data['temp']} degrees, with {data['desc']}."
-    elif lang == 'pt':
-        return f"Em {data['city']} a temperatura é de {data['temp']} graus, com {data['desc']}."
-    return f"En {data['city']} la temperatura es de {data['temp']} grados, con {data['desc']}."
+    return i18n("msg_weather_now", "En {city} la temperatura es de {temp} grados, con {desc}.", lang=lang).replace("{city}", str(data['city'])).replace("{temp}", str(data['temp'])).replace("{desc}", str(data['desc']))
 
 async def get_weather(city=None):
     import aiohttp
@@ -1194,9 +1190,7 @@ async def get_weather(city=None):
                 }
                 update_ui_state("idle", extra_payload={"weather_data": weather_payload})
 
-                if lang == 'en':
-                    return f"In {name} the temperature is {int(temp)} degrees, with {desc}."
-                return f"En {name} la temperatura es de {int(temp)} grados, con {desc}."
+                return i18n("msg_weather_now", "En {city} la temperatura es de {temp} grados, con {desc}.", lang=lang).replace("{city}", str(name)).replace("{temp}", str(int(temp))).replace("{desc}", str(desc))
     except Exception as e: 
         print(f"Weather error: {e}")
         return _get_default_weather(lang)
@@ -1208,9 +1202,7 @@ def _get_default_forecast(lang):
         "de": {"desc": "klarer Himmel"}, "ja": {"desc": "快晴"}, "zh": {"desc": "晴空"}
     }
     data = defaults.get(lang, defaults["es"])
-    if lang == 'en': return f"Tomorrow expects {data['desc']}, with a temperature of about 20 degrees."
-    elif lang == 'pt': return f"Amanhã espera-se {data['desc']}, com uma temperatura de cerca de 20 graus."
-    return f"Mañana se espera {data['desc']}, con una temperatura de unos 20 grados."
+    return i18n("msg_weather_tomorrow", "Mañana se espera {desc}, con una temperatura de unos 20 grados.", lang=lang).replace("{desc}", str(data['desc']))
 
 async def get_weather_tomorrow(city=None): 
     import aiohttp
@@ -1228,9 +1220,7 @@ async def get_weather_tomorrow(city=None):
                     tom = d["list"][8]
                     temp = tom["main"]["temp"]
                     desc = tom["weather"][0]["description"]
-                    if lang == 'en':
-                        return f"Tomorrow expects {desc}, with a temperature of about {int(temp)} degrees."
-                    return f"Mañana se espera {desc}, con una temperatura de unos {int(temp)} grados."
+                    return i18n("msg_weather_tomorrow_temp", "Mañana se espera {desc}, con una temperatura de unos {temp} grados.", lang=lang).replace("{desc}", str(desc)).replace("{temp}", str(int(temp)))
                 return _get_default_forecast(lang)
     except Exception as e:
         print(f"Forecast error: {e}")
@@ -1264,7 +1254,7 @@ def suspend(model):
     subprocess.run("systemctl suspend", shell=True)
 
 def update(): 
-    speak("Actualizando.", "Aldo (M): Español")
+    speak(i18n("msg_updating_short", "Actualizando."), "Aldo (M): Español")
     subprocess.run("sudo pacman -Syu --noconfirm", shell=True)
 
 def get_ip(): 
@@ -1318,24 +1308,24 @@ def close_app(n):
 
 def change_wallpaper(m): 
     if _run_system_script("wallpaper_selector.sh", "select"): return "Cambiando fondo."
-    return "No pude cambiar el fondo."
+    return i18n("msg_wallpaper_change_failed", "No pude cambiar el fondo.")
 
 def web_search(q): 
     if not q:
-        return "No escuché ningún término de búsqueda.", None
+        return i18n("msg_search_no_term", "No escuché ningún término de búsqueda."), None
     try:
         # Intentamos abrir Google Chrome
         subprocess.Popen(["google-chrome", f"https://www.google.com/search?q={q}"])
-        return f"Buscando {q} en Google.", f"https://www.google.com/search?q={q}"
+        return i18n("msg_searching_google", "Buscando {query} en Google.").replace("{query}", str(q)), f"https://www.google.com/search?q={q}"
     except Exception as e:
         logger.error(f"Error en web_search: {e}")
         # Intento de rescate con xdg-open si falla chrome
         try:
             import subprocess as _sp
             _sp.Popen(["xdg-open", f"https://www.google.com/search?q={q}"])
-            return f"Buscando {q}.", f"https://www.google.com/search?q={q}"
+            return i18n("msg_searching_generic", "Buscando {query}.").replace("{query}", str(q)), f"https://www.google.com/search?q={q}"
         except:
-            return "No pude abrir el navegador.", None
+            return i18n("msg_browser_open_failed", "No pude abrir el navegador."), None
 
 
 # --- LOCAL SCRIPTS ---
@@ -1366,29 +1356,29 @@ def _run_system_script(script_name, arg):
 
 def increase_volume(): 
     if _run_system_script("volume_control.sh", "up"): return "Subiendo volumen."
-    return "No pude subir el volumen."
+    return i18n("msg_sys_volume_up_failed", "No pude subir el volumen.")
 
 def decrease_volume(): 
     if _run_system_script("volume_control.sh", "down"): return "Bajando volumen."
-    return "No pude bajar el volumen."
+    return i18n("msg_sys_volume_down_failed", "No pude bajar el volumen.")
 
 def increase_brightness(): 
     if _run_system_script("brightness_control.sh", "up"): return "Subiendo brillo."
-    return "No pude subir el brillo."
+    return i18n("msg_brightness_up_failed", "No pude subir el brillo.")
 
 def decrease_brightness(): 
-    if _run_system_script("brightness_control.sh", "down"): return "Bajando el brillo."
-    return "No pude bajar el brillo."
+    if _run_system_script("brightness_control.sh", "down"): return i18n("msg_brightness_down_progress", "Bajando el brillo.")
+    return i18n("msg_brightness_down_failed", "No pude bajar el brillo.")
 
 def take_screenshot(): 
-    if _run_system_script("screenshot.sh", ""): return "Captura de pantalla realizada."
-    return "No pude tomar la captura."
+    if _run_system_script("screenshot.sh", ""): return i18n("msg_screenshot_done", "Captura de pantalla realizada.")
+    return i18n("msg_screenshot_failed", "No pude tomar la captura.")
 
 # --- MUSIC ---
 def play_music(m):
     # Intentar reproducir en Audacious
     subprocess.run(["audtool", "playback-play"], stderr=subprocess.DEVNULL)
-    return "Reproduciendo música local."
+    return i18n("msg_music_local_playing", "Reproduciendo música local.")
 
 def stop_music(m):
     # 1. Detener Audacious (Local)
@@ -1398,7 +1388,7 @@ def stop_music(m):
     # Usamos pkill para asegurar que se cierren todas las instancias de mpv
     subprocess.run(["pkill", "-9", "mpv"], stderr=subprocess.DEVNULL)
     
-    return "Música y sonidos ambientales detenidos."
+    return i18n("msg_music_stopped", "Música y sonidos ambientales detenidos.")
 def pause_music(m): subprocess.run(["audtool", "playback-pause"])
 def next_track(m): subprocess.run(["audtool", "playlist-advance"])
 def music_volume_up(m): subprocess.run(["audtool", "set-volume", "100"])
@@ -1411,7 +1401,7 @@ def _check_tv_deps(m=None):
         import pychromecast
         return True
     except ImportError:
-        if m: speak("Para controlar la televisión, debes instalar las dependencias de su módulo desde la carpeta plugins.", m)
+        if m: speak(i18n("msg_tv_deps_install_hint", "Para controlar la televisión, debes instalar las dependencias de su módulo desde la carpeta plugins."), m)
         return False
 
 def _send_adb_key(k):
@@ -1437,7 +1427,7 @@ def _get_ac_plugin_path():
 async def perform_ac_control(m, command):
     path = _get_ac_plugin_path()
     if not path:
-        speak("No encontré ningún plugin de aire acondicionado instalado.", m)
+        speak(i18n("msg_ac_plugin_not_found", "No encontré ningún plugin de aire acondicionado instalado."), m)
         return
 
     script = os.path.join(path, "clima.py")
@@ -1469,10 +1459,10 @@ async def perform_ac_control(m, command):
     try:
         # Ejecutar en segundo plano
         subprocess.Popen(args + ["--silent"], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
-        speak(msg if 'msg' in locals() else "Comando de aire acondicionado enviado.", m)
+        speak(msg if 'msg' in locals() else i18n("msg_ac_command_sent", "Comando de aire acondicionado enviado."), m)
     except Exception as e:
         print(f"Error ejecutando clima.py: {e}")
-        speak("Hubo un error al intentar controlar el aire acondicionado.", m)
+        speak(i18n("msg_err_ac_control", "Hubo un error al intentar controlar el aire acondicionado."), m)
 
 def turn_on_tv(m, command=""):
     if not _check_tv_deps(m): return
@@ -1488,7 +1478,7 @@ def turn_on_tv(m, command=""):
              speak(response, m)
     except Exception as e:
         print(f"Error en turn_on_tv con plugin: {e}")
-        speak("Hubo un error al intentar encender la televisión.", m)
+        speak(i18n("msg_err_tv_on", "Hubo un error al intentar encender la televisión."), m)
 
 def turn_off_tv(m, command=""):
     if not _check_tv_deps(m): return
@@ -1503,7 +1493,7 @@ def turn_off_tv(m, command=""):
              speak(response, m)
     except Exception as e:
         print(f"Error en turn_off_tv con plugin: {e}")
-        speak("Hubo un error al intentar apagar la televisión.", m)
+        speak(i18n("msg_err_tv_off", "Hubo un error al intentar apagar la televisión."), m)
 
 def tv_volume_up_cmd(m, s=5): 
     if not _check_tv_deps(m): return
@@ -1513,10 +1503,10 @@ def tv_volume_up_cmd(m, s=5):
         # Loop for precision steps
         for _ in range(s):
             plugin.handle_intent("tv_volume_up", "sube el volumen")
-        speak(f"Subiendo volumen {s} puntos.", m)
+        speak(i18n("msg_volume_up_points", "Subiendo volumen {n} puntos.").replace("{n}", str(s)), m)
     except Exception as e:
         print(f"Error en tv_volume_up_cmd con plugin: {e}")
-        speak("Hubo un error al intentar subir el volumen.", m)
+        speak(i18n("msg_err_volume_up", "Hubo un error al intentar subir el volumen."), m)
 
 def tv_volume_down_cmd(m, s=5): 
     if not _check_tv_deps(m): return
@@ -1525,10 +1515,10 @@ def tv_volume_down_cmd(m, s=5):
     try:
         for _ in range(s):
             plugin.handle_intent("tv_volume_down", "baja el volumen")
-        speak(f"Bajando volumen {s} puntos.", m)
+        speak(i18n("msg_volume_down_points", "Bajando volumen {n} puntos.").replace("{n}", str(s)), m)
     except Exception as e:
         print(f"Error en tv_volume_down_cmd con plugin: {e}")
-        speak("Hubo un error al intentar bajar el volumen.", m)
+        speak(i18n("msg_err_volume_down", "Hubo un error al intentar bajar el volumen."), m)
 
 def tv_mute_cmd(m, action="mute"): 
     if not _check_tv_deps(m): return
@@ -1543,7 +1533,7 @@ def tv_mute_cmd(m, action="mute"):
         # No repetimos el response del plugin para no sobrecargar el audio
     except Exception as e:
         print(f"Error en tv_mute_cmd con plugin: {e}")
-        speak("Hubo un error al intentar controlar el silencio.", m)
+        speak(i18n("msg_err_mute_control", "Hubo un error al intentar controlar el silencio."), m)
 
 def tv_channel_up_cmd(m): 
     if not _check_tv_deps(m): return
@@ -1555,7 +1545,7 @@ def tv_channel_up_cmd(m):
              speak(response, m)
     except Exception as e:
         print(f"Error en tv_channel_up_cmd con plugin: {e}")
-        speak("Hubo un error al intentar cambiar al siguiente canal.", m)
+        speak(i18n("msg_err_channel_up", "Hubo un error al intentar cambiar al siguiente canal."), m)
 
 def tv_channel_down_cmd(m): 
     if not _check_tv_deps(m): return
@@ -1567,7 +1557,7 @@ def tv_channel_down_cmd(m):
              speak(response, m)
     except Exception as e:
         print(f"Error en tv_channel_down_cmd con plugin: {e}")
-        speak("Hubo un error al intentar cambiar al canal anterior.", m)
+        speak(i18n("msg_err_channel_down", "Hubo un error al intentar cambiar al canal anterior."), m)
 
 def _get_tv_plugin_path():
     try:
@@ -1600,7 +1590,7 @@ def _get_tv_plugin(m=None):
         except Exception as e:
             print(f"Error cargando plugin de TV: {e}")
     
-    if m: speak("No se encontró el plugin de televisión.", m)
+    if m: speak(i18n("msg_tv_plugin_not_found", "No se encontró el plugin de televisión."), m)
     return None
 
 def tv_set_channel_cmd(c, m): 
@@ -1677,7 +1667,7 @@ def ensure_tv_is_on(m):
 async def get_mistral_response(prompt):
     import aiohttp
     github_token = get_unified_config("GITHUB_TOKEN")
-    if not github_token: return "No tengo token de GitHub configurado para la IA."
+    if not github_token: return i18n("msg_ai_github_token_missing", "No tengo token de GitHub configurado para la IA.")
     url = "https://models.inference.ai.azure.com/chat/completions"
     headers = {"Authorization": f"Bearer {github_token}", "Content-Type": "application/json"}
     payload = {
@@ -1695,7 +1685,7 @@ async def get_mistral_response(prompt):
                 return d["choices"][0]["message"]["content"].strip()
     except Exception as e:
         logger.error(f"Error IA: {e}")
-        return "Error conectando con la IA."
+        return i18n("msg_ai_connect_error", "Error conectando con la IA.")
 
 async def handle_unknown_request(c, m): 
     return await get_mistral_response(c)
@@ -1709,16 +1699,16 @@ def wiki_summary(q, s=2):
         logger.debug(f"Wiki no encontró {q}: {e}")
         return "No encontrado."
 
-def tell_joke(): 
-    import pyjokes
-    return pyjokes.get_joke(language="es", category="all")
+def tell_joke():
+    import random
+    return i18n(f"msg_joke_{random.randint(1, 3)}", "¿Por qué el libro de matemáticas estaba triste? Porque tenía demasiados problemas.")
 
 def translate_text(t, d="en"):
     from deep_translator import GoogleTranslator
     try: 
         return GoogleTranslator(source='auto', target=d).translate(t)
     except: 
-        return "Error traducción."
+        return i18n("msg_translate_error", "Error traducción.")
 
 
 # --- REAL IMPLEMENTATIONS OF TOOLS ---
@@ -1736,9 +1726,9 @@ def create_note(content):
         with open(f, "r") as file: data = json.load(file)
         data["notes"].append({"content": content, "timestamp": str(datetime.now())})
         with open(f, "w") as file: json.dump(data, file, indent=2)
-        return "Nota guardada correctamente."
+        return i18n("msg_note_saved", "Nota guardada correctamente.")
     except Exception as e:
-        return f"Error guardando nota: {e}"
+        return i18n("msg_note_save_error", "Error guardando nota: {error}").replace("{error}", str(e))
 
 def add_reminder(task, time_str, m):
     # Por ahora solo guardamos el texto, el scheduler es otro tema
@@ -1747,19 +1737,19 @@ def add_reminder(task, time_str, m):
         with open(f, "r") as file: data = json.load(file)
         data["reminders"].append({"task": task, "time": time_str, "active": True})
         with open(f, "w") as file: json.dump(data, file, indent=2)
-        return f"Recordatorio agendado: {task} a las {time_str}"
+        return i18n("msg_reminder_scheduled", "Recordatorio agendado: {task} a las {time}").replace("{task}", str(task)).replace("{time}", str(time_str))
     except:
-        return "Error creando recordatorio."
+        return i18n("msg_reminder_create_error", "Error creando recordatorio.")
 
 def list_reminders():
     f = _get_data_file()
     try:
         with open(f, "r") as file: data = json.load(file)
         reminders = [f"- {r['task']} ({r['time']})" for r in data.get("reminders", []) if r.get("active")]
-        if not reminders: return "No tienes recordatorios pendientes."
+        if not reminders: return i18n("msg_reminders_none_pending", "No tienes recordatorios pendientes.")
         return "Tus recordatorios:\n" + "\n".join(reminders)
     except:
-        return "No pude leer los recordatorios."
+        return i18n("msg_reminders_read_failed", "No pude leer los recordatorios.")
 
 def backup_files():
     """Crea un backup real del proyecto"""
@@ -1769,9 +1759,9 @@ def backup_files():
         os.makedirs(backup_dir, exist_ok=True)
         filename = f"fina_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
         shutil.make_archive(os.path.join(backup_dir, filename), 'zip', ERGEN_ROOT)
-        return f"Copia de seguridad creada en {backup_dir}/{filename}.zip"
+        return i18n("msg_backup_done", "Copia de seguridad creada en {path}").replace("{path}", f"{backup_dir}/{filename}.zip")
     except Exception as e:
-        return f"Error en backup: {e}"
+        return i18n("msg_backup_error", "Error en backup: {error}").replace("{error}", str(e))
 
 def export_migration_data():
     """Empaqueta todo ~/.config/Fina en un ZIP para migrar a otra PC"""
@@ -1879,7 +1869,7 @@ def get_public_ip():
         import requests
         return requests.get('https://api.ipify.org', timeout=3).text
     except:
-        return "No pude obtener la IP pública."
+        return i18n("msg_public_ip_failed", "No pude obtener la IP pública.")
 
 def scan_wifi():
     # Requiere permisos, intentamos nmcli si está disponible
@@ -1888,9 +1878,9 @@ def scan_wifi():
         if r.returncode == 0:
             lines = r.stdout.split('\n')[:5] # Top 5
             return "Redes WiFi cercanas:\n" + "\n".join([l.strip() for l in lines if l.strip()])
-        return "No pude escanear redes WiFi (falta nmcli o permisos)."
+        return i18n("msg_wifi_scan_failed", "No pude escanear redes WiFi (falta nmcli o permisos).")
     except:
-        return "Error escaneando WiFi."
+        return i18n("msg_wifi_scan_error", "Error escaneando WiFi.")
 
 def text_to_number_es(text):
     """Convierte números en palabras (español) a enteros"""
@@ -1927,17 +1917,17 @@ def run_schedule_loop(*args, **kwargs): pass
 def get_doorbell_status_cmd(*args, **kwargs): 
     # La detección real del toque es por notificaciones Tuya (Waydroid); la IP es opcional.
     ip = get_unified_config("TIMBRE_IP", "") or get_unified_config("DOORBELL_IP", "")
-    if not ip: return "El timbre usa detección por notificaciones Tuya; no necesita IP configurada."
+    if not ip: return i18n("msg_doorbell_status_no_ip", "El timbre usa detección por notificaciones Tuya; no necesita IP configurada.")
     
     try:
         # Ping rápido (1 paquete, 1s timeout)
         res = subprocess.run(["ping", "-c", "1", "-W", "1", ip], capture_output=True)
         if res.returncode == 0:
-            return "El timbre está conectado y en línea."
+            return i18n("msg_doorbell_status_online", "El timbre está conectado y en línea.")
         else:
-            return "El timbre parece estar fuera de línea (puede estar dormido para ahorrar batería)."
+            return i18n("msg_doorbell_status_offline", "El timbre parece estar fuera de línea (puede estar dormido para ahorrar batería).")
     except:
-        return "No pude verificar el estado del timbre."
+        return i18n("msg_doorbell_status_unknown", "No pude verificar el estado del timbre.")
 
 def show_doorbell_image(*args, **kwargs): 
     # El timbre M8 se ve a través del streamer local (Waydroid), no por HTTP del equipo.
@@ -1964,7 +1954,7 @@ def show_doorbell_stream(*args, **kwargs):
         pass
 def play_youtube(q=""): 
     subprocess.Popen(["xdg-open", f"https://www.youtube.com/results?search_query={q}"])
-    return f"Buscando {q} en YouTube..."
+    return i18n("msg_searching_youtube", "Buscando {query} en YouTube...").replace("{query}", str(q))
 
 def find_file(name):
     try:
@@ -1973,10 +1963,10 @@ def find_file(name):
         res = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
         found = res.stdout.strip().split('\n')
         if found and found[0]:
-            return f"Encontré: {found[0]}"
-        return "No encontré el archivo."
+            return i18n("msg_found_item", "Encontré: {item}").replace("{item}", str(found[0]))
+        return i18n("msg_file_not_found", "No encontré el archivo.")
     except:
-        return "Error buscando archivo."
+        return i18n("msg_file_search_error", "Error buscando archivo.")
 
 def get_clipboard():
     """Lee el portapapeles soportando X11 (xclip) y Wayland (wl-paste)"""
@@ -1994,7 +1984,7 @@ def get_clipboard():
     except:
         pass
 
-    return "Portapapeles vacío o inaccesible (asegúrate de tener xclip o wl-clipboard instalado)."
+    return i18n("msg_clipboard_unavailable", "Portapapeles vacío o inaccesible (asegúrate de tener xclip o wl-clipboard instalado).")
 
 # --- REAL IMPLEMENTATIONS OF TOOLS (part 2) ---
 
@@ -2032,7 +2022,7 @@ def start_timer(minutes, message="¡Tiempo cumplido!", m=None):
     
     t = threading.Timer(sec_total, _notify)
     t.start()
-    return f"Temporizador iniciado en {display_text.split(': ')[1]}."
+    return i18n("msg_timer_started_countdown", "Temporizador iniciado en {time}.").replace("{time}", str(display_text.split(': ')[1]))
 
 async def convert_currency(amount, from_curr, to_curr):
     import aiohttp
@@ -2045,14 +2035,14 @@ async def convert_currency(amount, from_curr, to_curr):
                 rate = data["rates"].get(to_curr.upper())
                 if rate:
                     total = amount * rate
-                    return f"{amount} {from_curr} son {total:.2f} {to_curr}."
-                return "Moneda no encontrada."
+                    return i18n("msg_currency_conversion", "{amount} {from} son {total} {to}.").replace("{amount}", str(amount)).replace("{from}", str(from_curr)).replace("{total}", f"{total:.2f}").replace("{to}", str(to_curr))
+                return i18n("msg_currency_not_found", "Moneda no encontrada.")
     except:
-        return "Servicio de moneda no disponible."
+        return i18n("msg_currency_service_unavailable", "Servicio de moneda no disponible.")
 
 async def generate_image(prompt, m=None):
     openai_key = get_unified_config("OPENAI_API_KEY")
-    if not openai_key: return "No tengo clave de OpenAI configurada."
+    if not openai_key: return i18n("msg_openai_key_missing", "No tengo clave de OpenAI configurada.")
     
     try:
         from openai import OpenAI
@@ -2067,9 +2057,9 @@ async def generate_image(prompt, m=None):
         )
         url = response.data[0].url
         subprocess.run(["xdg-open", url])
-        return "Imagen generada y abierta en navegador."
+        return i18n("msg_image_generated_opened", "Imagen generada y abierta en navegador.")
     except Exception as e:
-        return f"Error generando imagen: {e}"
+        return i18n("msg_image_gen_error", "Error generando imagen: {error}").replace("{error}", str(e))
 
 def read_pdf(path):
     try:
@@ -2080,9 +2070,9 @@ def read_pdf(path):
             text += page.extract_text() + "\n"
         return text[:2000] + "..." # Limitamos para no saturar TTS
     except ImportError:
-        return "Instala 'pypdf' para leer PDFs."
+        return i18n("msg_pdf_lib_missing", "Instala 'pypdf' para leer PDFs.")
     except:
-        return "Error leyendo el PDF."
+        return i18n("msg_pdf_read_error", "Error leyendo el PDF.")
 
 def scan_ports(host):
     # Escaneo rápido de puertos comunes
@@ -2096,8 +2086,8 @@ def scan_ports(host):
                 open_ports.append(str(port))
             s.close()
         
-        if open_ports: return f"Puertos abiertos en {host}: {', '.join(open_ports)}"
-        return f"No encontré puertos comunes abiertos en {host}."
+        if open_ports: return i18n("msg_ports_open", "Puertos abiertos en {host}: {ports}").replace("{host}", str(host)).replace("{ports}", ", ".join(open_ports))
+        return i18n("msg_ports_none", "No encontré puertos comunes abiertos en {host}.").replace("{host}", str(host))
     except:
         return "Error escaneando."
 
@@ -2112,7 +2102,7 @@ def learn_idiom_cmd(new_phrase, reference_phrase, m):
     target_intent, confidence = detect_intent(reference_phrase)
     
     if not target_intent:
-        return f"No entiendo qué significa '{reference_phrase}', así que no puedo aprender que '{new_phrase}' es lo mismo. ¿Podrías explicármelo con otras palabras?"
+        return i18n("msg_learn_unknown_phrase", "No entiendo qué significa '{reference}', así que no puedo aprender que '{new}' es lo mismo. ¿Podrías explicármelo con otras palabras?").replace("{reference}", str(reference_phrase)).replace("{new}", str(new_phrase))
 
     # 2. Cargar o crear el archivo de intents personalizados
     custom_data = {}
@@ -2140,9 +2130,9 @@ def learn_idiom_cmd(new_phrase, reference_phrase, m):
         import intent_classifier
         intent_classifier.embedder = None # Forzar recarga en la próxima llamada
         
-        return f"¡Entendido! He aprendido que '{new_phrase}' significa '{target_intent}'. Lo he guardado en tus preferencias personales."
+        return i18n("msg_learn_saved", "¡Entendido! He aprendido que '{new}' significa '{intent}'. Lo he guardado en tus preferencias personales.").replace("{new}", str(new_phrase)).replace("{intent}", str(target_intent))
     else:
-        return f"Ya sabía que '{new_phrase}' significaba eso, ¡pero gracias por recordármelo!"
+        return i18n("msg_learn_already_knew", "Ya sabía que '{new}' significaba eso, ¡pero gracias por recordármelo!").replace("{new}", str(new_phrase))
 
 def get_proactive_briefing(m=None):
     """Obtiene noticias de Google News RSS (Argentina) sin librerías externas pesadas"""
@@ -2155,7 +2145,7 @@ def get_proactive_briefing(m=None):
         
         response = requests.get(url, timeout=timeout_val)
         if response.status_code != 200:
-            return "No pude conectar con el servicio de noticias."
+            return i18n("msg_news_connect_failed", "No pude conectar con el servicio de noticias.")
             
         root = ET.fromstring(response.content)
         # Buscar items
@@ -2176,29 +2166,19 @@ def get_proactive_briefing(m=None):
             if count >= 3: break
             
         if not headlines:
-            return "No encontré titulares recientes."
+            return i18n("msg_news_no_headlines", "No encontré titulares recientes.")
             
-        return "Aquí están las noticias: " + ". ".join(headlines) + "."
+        return i18n("msg_news_here", "Aquí están las noticias: {headlines}").replace("{headlines}", ". ".join(headlines) + ".")
         
     except Exception as e:
         print(f"Error noticias: {e}")
-        return "Hubo un error al obtener las noticias."
+        return i18n("msg_news_fetch_error", "Hubo un error al obtener las noticias.")
 
 def save_voice_note(text): return create_note(f"[VOZ] {text}")
 
 def get_daily_affirmation(*args, **kwargs):
     import random
-    affirmations = [
-        "Soy capaz de lograr todo lo que me proponga hoy.",
-        "Mi potencial es ilimitado y mi voluntad es de hierro.",
-        "Cada desafío es una oportunidad para crecer.",
-        "Confío en mi intuición y tomo decisiones sabias.",
-        "Merezco ser feliz y tener éxito en mis proyectos.",
-        "Hoy elijo ser la mejor versión de mí mismo.",
-        "Mi energía es positiva y contagia a los que me rodean.",
-        "Tengo el control de mis pensamientos y de mi destino."
-    ]
-    return random.choice(affirmations)
+    return i18n(f"msg_affirmation_{random.randint(1, 8)}", "Soy capaz de lograr todo lo que me proponga hoy.")
 
 def toggle_battery_saver(m, state="on"):
     """Activa/Desactiva ahorro de energía en Linux (GNOME/KDE/Generic)"""
@@ -2221,9 +2201,9 @@ def play_ambient_sound(m, type_="lluvia"):
     try:
         # Usar mpv en segundo plano para el stream
         subprocess.Popen(["mpv", "--no-video", "--volume=60", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        speak(f"Reproduciendo sonido de {type_}.", m)
+        speak(i18n("msg_playing_sound", "Reproduciendo sonido de {type}.").replace("{type}", str(type_)), m)
     except:
-        speak("No pude iniciar el sonido ambiental. Verifica que mpv esté instalado.", m)
+        speak(i18n("msg_ambient_sound_failed", "No pude iniciar el sonido ambiental. Verifica que mpv esté instalado."), m)
 
 def take_webcam_photo(m, *args, **kwargs):
     """Captura una foto usando ffmpeg"""
@@ -2234,11 +2214,11 @@ def take_webcam_photo(m, *args, **kwargs):
         cmd = ["ffmpeg", "-f", "v4l2", "-video_size", "1280x720", "-i", "/dev/video0", "-frames:v", "1", photo_path, "-y"]
         subprocess.run(cmd, capture_output=True, timeout=5)
         if os.path.exists(photo_path):
-            return f"Foto guardada en {photo_path}", photo_path
-        return "No se pudo detectar la cámara.", ""
+            return i18n("msg_photo_saved", "Foto guardada en {path}").replace("{path}", str(photo_path)), photo_path
+        return i18n("msg_camera_not_detected", "No se pudo detectar la cámara."), ""
     except Exception as e:
         logger.error(f"Error cámara: {e}")
-        return "Error al acceder a la cámara.", ""
+        return i18n("msg_camera_access_error", "Error al acceder a la cámara."), ""
 
 def download_instagram_reel(m, url):
     """Descarga Reels usando yt-dlp"""
@@ -2247,15 +2227,15 @@ def download_instagram_reel(m, url):
         os.makedirs(download_dir, exist_ok=True)
         output_template = os.path.join(download_dir, "%(title)s.%(ext)s")
         
-        speak("Iniciando descarga del Reel, esto puede tardar un momento.", m)
+        speak(i18n("msg_reel_download_starting", "Iniciando descarga del Reel, esto puede tardar un momento."), m)
         cmd = ["yt-dlp", "-o", output_template, "--no-playlist", url]
         res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         
         if res.returncode == 0:
-            return "¡Listo! El Reel ha sido guardado en tu carpeta de Descargas."
-        return "Hubo un error al descargar el Reel. Verifica el enlace."
+            return i18n("msg_reel_saved", "¡Listo! El Reel ha sido guardado en tu carpeta de Descargas.")
+        return i18n("msg_reel_download_error", "Hubo un error al descargar el Reel. Verifica el enlace.")
     except:
-        return "Fallo crítico en el motor de descarga."
+        return i18n("msg_reel_engine_critical_failed", "Fallo crítico en el motor de descarga.")
 
 def convert_md_to_html(content, *args, **kwargs):
     # Intentar usar markdown2 si está disponible
@@ -2279,10 +2259,10 @@ def check_linux_updates(m, *args, **kwargs):
         
         updates = len(res.stdout.splitlines())
         if updates > 0:
-            return f"Tienes {updates} paquetes pendientes de actualizar."
-        return "Tu sistema está al día."
+            return i18n("msg_updates_pending", "Tienes {n} paquetes pendientes de actualizar.").replace("{n}", str(updates))
+        return i18n("msg_system_up_to_date", "Tu sistema está al día.")
     except:
-        return "No pude verificar las actualizaciones."
+        return i18n("msg_updates_check_failed", "No pude verificar las actualizaciones.")
 
 def toggle_night_mode(m, state="on"):
     try:
@@ -2292,20 +2272,20 @@ def toggle_night_mode(m, state="on"):
             subprocess.run(["redshift", "-x"])
         return f"Modo noche {state}."
     except:
-        return "Redshift no está instalado."
+        return i18n("msg_redshift_not_installed", "Redshift no está instalado.")
 
 def update_assistant_code(m=None, *args, **kwargs):
     """Actualización universal: soportada en Git (dev) y Sistemas Instalados (.deb/AppImage)."""
     try:
         if m:
-            speak("Verificando disponibilidad de actualizaciones...", m)
+            speak(i18n("msg_checking_updates", "Verificando disponibilidad de actualizaciones..."), m)
         
         # 1. MODO DESARROLLADOR (GIT)
         if os.path.exists(os.path.join(GLOBAL_ROOT, ".git")):
             res = subprocess.run(["git", "pull"], capture_output=True, text=True, timeout=30)
             if "Already up to date" in res.stdout:
-                return "Fina ya está en su versión de desarrollo más reciente."
-            return "Actualización del código cargada. Reinicia Fina para aplicar."
+                return i18n("msg_update_dev_latest", "Fina ya está en su versión de desarrollo más reciente.")
+            return i18n("msg_update_code_loaded_restart", "Actualización del código cargada. Reinicia Fina para aplicar.")
 
         # 2. MODO USUARIO FINAL (GITHUB RELEASES)
         repo_user = get_unified_config("GITHUB_USER", "dankopetro")
@@ -2335,7 +2315,7 @@ def update_assistant_code(m=None, *args, **kwargs):
                 
                 # Comparación numérica de versiones
                 if _ver_tuple(latest_v) > _ver_tuple(local_v):
-                    if m: speak(f"He encontrado la versión {latest_v}. ¿Deseas descargarla e instalarla?", m)
+                    if m: speak(i18n("msg_update_found", "He encontrado la versión {version}. ¿Deseas descargarla e instalarla?").replace("{version}", str(latest_v)), m)
                     
                     # 1. ¿Somos un AppImage?
                     appimage_path = os.environ.get("APPIMAGE")
@@ -2348,7 +2328,7 @@ def update_assistant_code(m=None, *args, **kwargs):
                                 break
                         
                         if appimage_url:
-                            if m: speak("Descargando nueva versión del AppImage...", m)
+                            if m: speak(i18n("msg_downloading_appimage", "Descargando nueva versión del AppImage..."), m)
                             tmp_app = f"{appimage_path}.new"
                             with requests.get(appimage_url, stream=True) as r:
                                 with open(tmp_app, 'wb') as f:
@@ -2357,7 +2337,7 @@ def update_assistant_code(m=None, *args, **kwargs):
                             # Reemplazo atómico (en Linux es posible cambiar el nombre de un binario en ejecución)
                             os.chmod(tmp_app, 0o755)
                             os.rename(tmp_app, appimage_path)
-                            return f"Fina AppImage actualizada a v{latest_v}. Reinicia la aplicación."
+                            return i18n("msg_appimage_updated_version", "Fina AppImage actualizada a v{version}. Reinicia la aplicación.").replace("{version}", str(latest_v))
                     
                     # 2. ¿Somos un Sistema instalado (DEB o RPM)?
                     deb_url = None
@@ -2371,43 +2351,43 @@ def update_assistant_code(m=None, *args, **kwargs):
                     # Detectar gestor de paquetes
                     if deb_url and shutil.which("dpkg"):
                         tmp_deb = f"/tmp/fina_update_{latest_v}.deb"
-                        if m: speak("Descargando actualización Debian...", m)
+                        if m: speak(i18n("msg_downloading_deb", "Descargando actualización Debian..."), m)
                         with requests.get(deb_url, stream=True) as r:
                             with open(tmp_deb, 'wb') as f: shutil.copyfileobj(r.raw, f)
                         subprocess.Popen(["pkexec", "dpkg", "-i", tmp_deb])
-                        return f"Instalación de v{latest_v} (.deb) iniciada."
+                        return i18n("msg_deb_install_started", "Instalación de v{version} (.deb) iniciada.").replace("{version}", str(latest_v))
                         
                     elif rpm_url and shutil.which("rpm"):
                         tmp_rpm = f"/tmp/fina_update_{latest_v}.rpm"
-                        if m: speak("Descargando actualización RPM...", m)
+                        if m: speak(i18n("msg_downloading_rpm", "Descargando actualización RPM..."), m)
                         with requests.get(rpm_url, stream=True) as r:
                             with open(tmp_rpm, 'wb') as f: shutil.copyfileobj(r.raw, f)
                         # Usamos dnf si existe, sino rpm
                         cmd = ["pkexec", "dnf", "install", "-y", tmp_rpm] if shutil.which("dnf") else ["pkexec", "rpm", "-U", tmp_rpm]
                         subprocess.Popen(cmd)
-                        return f"Instalación de v{latest_v} (.rpm) iniciada."
+                        return i18n("msg_rpm_install_started", "Instalación de v{version} (.rpm) iniciada.").replace("{version}", str(latest_v))
                     
-                    return f"Hay una versión {latest_v} pero no encontré un paquete compatible para tu distribución Linux."
+                    return i18n("msg_update_no_compatible_pkg", "Hay una versión {version} pero no encontré un paquete compatible para tu distribución Linux.").replace("{version}", str(latest_v))
                 else:
-                    return f"Tu versión ({local_v}) es la más reciente."
+                    return i18n("msg_update_local_latest", "Tu versión ({version}) es la más reciente.").replace("{version}", str(local_v))
             else:
-                return "No pude conectar con el servidor de actualizaciones."
+                return i18n("msg_update_server_connect_failed", "No pude conectar con el servidor de actualizaciones.")
         else:
-            return "El módulo de red 'requests' no está disponible para verificar actualizaciones."
+            return i18n("msg_update_requests_missing", "El módulo de red 'requests' no está disponible para verificar actualizaciones.")
             
     except Exception as e:
         logger.error(f"Error en Actualización Universal: {e}")
-        return f"Ocurrió un error al intentar actualizar: {str(e)}"
+        return i18n("msg_update_generic_error", "Ocurrió un error al intentar actualizar: {error}").replace("{error}", str(e))
 
 
 def scan_network_cmd(m):
     """Llama al escáner de red y reporta dispositivos encontrados"""
     try:
         from iot.network_scan import scan_network
-        speak("Iniciando escaneo de red. Esto tomará unos segundos...", m)
+        speak(i18n("msg_network_scan_starting", "Iniciando escaneo de red. Esto tomará unos segundos..."), m)
         devices = scan_network()
         if not devices:
-            speak("No se detectaron dispositivos adicionales en la red.", m)
+            speak(i18n("msg_network_scan_none", "No se detectaron dispositivos adicionales en la red."), m)
             return
         
         # Filtrar conocidos (que no sean Desconocidos o ?)
@@ -2418,10 +2398,10 @@ def scan_network_cmd(m):
             msg += ", ".join(vendors) + "."
             speak(msg, m)
         else:
-            speak(f"Escaneo finalizado. Detecté {len(devices)} dispositivos conectados, pero no pude identificar sus marcas.", m)
+            speak(i18n("msg_network_scan_done", "Escaneo finalizado. Detecté {n} dispositivos conectados, pero no pude identificar sus marcas.").replace("{n}", str(len(devices))), m)
     except Exception as e:
         logger.error(f"Error en scan_network_cmd: {e}")
-        speak("Hubo un error al intentar escanear la red.", m)
+        speak(i18n("msg_err_network_scan", "Hubo un error al intentar escanear la red."), m)
 
 def robot_clean_cmd(m):
     """Busca un plugin de categoría 'Robots' o 'Appliances'"""
@@ -2431,7 +2411,7 @@ def robot_clean_cmd(m):
         response = plugin.handle_intent("robot_clean", "limpiar")
         if response: speak(response, m)
     else:
-        speak("No encontré ningún robot aspirador vinculado.", m)
+        speak(i18n("msg_robot_not_found", "No encontré ningún robot aspirador vinculado."), m)
 
 def lights_on_cmd(m):
     plugin = _get_plugin_by_category("Lights") or _get_plugin_by_category("SmartHome")
@@ -2439,7 +2419,7 @@ def lights_on_cmd(m):
         response = plugin.handle_intent("lights_on", "prender luces")
         if response: speak(response, m)
     else:
-        speak("No detecté luces inteligentes configuradas.", m)
+        speak(i18n("msg_lights_not_detected", "No detecté luces inteligentes configuradas."), m)
 
 def lights_off_cmd(m):
     plugin = _get_plugin_by_category("Lights") or _get_plugin_by_category("SmartHome")
@@ -2447,7 +2427,7 @@ def lights_off_cmd(m):
         response = plugin.handle_intent("lights_off", "apagar luces")
         if response: speak(response, m)
     else:
-        speak("No puedo apagar las luces si no hay un plugin activo.", m)
+        speak(i18n("msg_lights_off_no_plugin", "No puedo apagar las luces si no hay un plugin activo."), m)
 
 def lock_door_cmd(m):
     plugin = _get_plugin_by_category("Locks") or _get_plugin_by_category("Doors")
@@ -2455,7 +2435,7 @@ def lock_door_cmd(m):
         response = plugin.handle_intent("lock_door", "cerrar llave")
         if response: speak(response, m)
     else:
-        speak("No detecto ninguna cerradura inteligente configurada.", m)
+        speak(i18n("msg_lock_not_detected", "No detecto ninguna cerradura inteligente configurada."), m)
 
 def unlock_door_cmd(m):
     plugin = _get_plugin_by_category("Locks") or _get_plugin_by_category("Doors")
@@ -2463,7 +2443,7 @@ def unlock_door_cmd(m):
         response = plugin.handle_intent("unlock_door", "abrir llave")
         if response: speak(response, m)
     else:
-        speak("Cerradura no encontrada.", m)
+        speak(i18n("msg_lock_not_found", "Cerradura no encontrada."), m)
 
 def blinds_open_cmd(m):
     plugin = _get_plugin_by_category("Blinds")
@@ -2471,7 +2451,7 @@ def blinds_open_cmd(m):
         response = plugin.handle_intent("blinds_open", "abrir persianas")
         if response: speak(response, m)
     else:
-        speak("Persianas no configuradas en el sistema.", m)
+        speak(i18n("msg_blinds_not_configured", "Persianas no configuradas en el sistema."), m)
 
 def start_watering_cmd(m):
     plugin = _get_plugin_by_category("Irrigation")
@@ -2479,7 +2459,7 @@ def start_watering_cmd(m):
         response = plugin.handle_intent("start_watering", "regar")
         if response: speak(response, m)
     else:
-        speak("No hay un sistema de riego registrado.", m)
+        speak(i18n("msg_irrigation_not_registered", "No hay un sistema de riego registrado."), m)
 
 def check_solar_production_cmd(m):
     plugin = _get_plugin_by_category("Energy")
@@ -2487,7 +2467,7 @@ def check_solar_production_cmd(m):
         response = plugin.handle_intent("check_solar_production", "cuanta energia")
         if response: speak(response, m)
     else:
-        speak("Inversor solar no detectado.", m)
+        speak(i18n("msg_solar_inverter_not_detected", "Inversor solar no detectado."), m)
 
 def fridge_status_cmd(m):
     plugin = _get_plugin_by_category("Refrigerators") or _get_plugin_by_category("Appliances")
@@ -2495,7 +2475,7 @@ def fridge_status_cmd(m):
         response = plugin.handle_intent("fridge_status", "estado heladera")
         if response: speak(response, m)
     else:
-        speak("No encontré una heladera inteligente vinculada.", m)
+        speak(i18n("msg_fridge_not_found", "No encontré una heladera inteligente vinculada."), m)
 
 def fridge_inventory_cmd(m):
     plugin = _get_plugin_by_category("Refrigerators")
@@ -2503,7 +2483,7 @@ def fridge_inventory_cmd(m):
         response = plugin.handle_intent("fridge_inventory", "que falta")
         if response: speak(response, m)
     else:
-        speak("No puedo revisar el inventario sin un plugin de heladera compatible.", m)
+        speak(i18n("msg_fridge_inventory_no_plugin", "No puedo revisar el inventario sin un plugin de heladera compatible."), m)
 
 def fridge_set_temp_cmd(m, temp):
     plugin = _get_plugin_by_category("Refrigerators")
@@ -2511,7 +2491,7 @@ def fridge_set_temp_cmd(m, temp):
         response = plugin.handle_intent("set_fridge_temp", f"temperatura {temp}")
         if response: speak(response, m)
     else:
-        speak("No puedo ajustar la temperatura de la heladera.", m)
+        speak(i18n("msg_fridge_temp_adjust_failed", "No puedo ajustar la temperatura de la heladera."), m)
 
 def lights_set_brightness_cmd(m, level=50):
     plugin = _get_plugin_by_category("Lights") or _get_plugin_by_category("SmartHome")
@@ -2519,7 +2499,7 @@ def lights_set_brightness_cmd(m, level=50):
         response = plugin.handle_intent("set_brightness", f"brillo {level}")
         if response: speak(response, m)
     else:
-        speak("No detecto luces regulables.", m)
+        speak(i18n("msg_dim_lights_not_detected", "No detecto luces regulables."), m)
 
 def blinds_close_cmd(m):
     plugin = _get_plugin_by_category("Blinds")
@@ -2527,7 +2507,7 @@ def blinds_close_cmd(m):
         response = plugin.handle_intent("blinds_close", "cerrar persianas")
         if response: speak(response, m)
     else:
-        speak("No puedo cerrar las persianas.", m)
+        speak(i18n("msg_blinds_close_failed", "No puedo cerrar las persianas."), m)
 
 def lock_status_cmd(m):
     plugin = _get_plugin_by_category("Locks")
@@ -2535,7 +2515,7 @@ def lock_status_cmd(m):
         response = plugin.handle_intent("lock_status", "estado cerradura")
         if response: speak(response, m)
     else:
-        speak("No detecto el estado de la cerradura.", m)
+        speak(i18n("msg_lock_status_not_detected", "No detecto el estado de la cerradura."), m)
 
 def robot_status_cmd(m):
     plugin = _get_plugin_by_category("Robots")
@@ -2543,7 +2523,7 @@ def robot_status_cmd(m):
         response = plugin.handle_intent("robot_status", "estado robot")
         if response: speak(response, m)
     else:
-        speak("Información del robot no disponible.", m)
+        speak(i18n("msg_robot_info_unavailable", "Información del robot no disponible."), m)
 
 def appliance_status_cmd(m):
     plugin = _get_plugin_by_category("Appliances")
@@ -2551,7 +2531,7 @@ def appliance_status_cmd(m):
         response = plugin.handle_intent("appliance_status", "estado lavarropas")
         if response: speak(response, m)
     else:
-        speak("No tengo información de tus electrodomésticos.", m)
+        speak(i18n("msg_appliances_info_unavailable", "No tengo información de tus electrodomésticos."), m)
 
 def energy_status_cmd(m):
     plugin = _get_plugin_by_category("Energy")
@@ -2559,7 +2539,7 @@ def energy_status_cmd(m):
         response = plugin.handle_intent("power_status", "estado energia")
         if response: speak(response, m)
     else:
-        speak("Sistema de energía no monitoreado.", m)
+        speak(i18n("msg_energy_not_monitored", "Sistema de energía no monitoreado."), m)
 
 
 def _get_plugin_by_category(category):
@@ -2603,10 +2583,10 @@ def self_destruct(*args, **kwargs):
         data_file = _get_data_file()
         if os.path.exists(data_file):
             os.remove(data_file)
-            return "💥 Protocolo de autodestrucción ejecutado. Datos eliminados."
-        return "No hay datos que destruir."
+            return i18n("msg_self_destruct_executed", "💥 Protocolo de autodestrucción ejecutado. Datos eliminados.")
+        return i18n("msg_self_destruct_no_data", "No hay datos que destruir.")
     except Exception as e:
-        return f"Fallo en autodestrucción: {e}"
+        return i18n("msg_self_destruct_failed", "Fallo en autodestrucción: {error}").replace("{error}", str(e))
 
 
 
@@ -2632,16 +2612,16 @@ def run_mobile_message(number, msg, app="whatsapp", voice_model=None):
                 break
         
         if not target_ip:
-             speak("No veo ningún celular conectado. Por favor revisa la conexión.", voice_model)
+             speak(i18n("msg_no_mobile_connected", "No veo ningún celular conectado. Por favor revisa la conexión."), voice_model)
              return
 
         # --- MOTOR SMS UNIVERSAL (INVISIBLE) ---
         if app == "sms":
              hub = UniversalMobileHub(ip=target_ip)
              if hub.send_sms(number, msg):
-                 speak("SMS enviado correctamente.", voice_model)
+                 speak(i18n("msg_sms_sent_ok", "SMS enviado correctamente."), voice_model)
              else:
-                 speak("El sistema de SMS falló. Revisa la señal del móvil.", voice_model)
+                 speak(i18n("msg_sms_failed", "El sistema de SMS falló. Revisa la señal del móvil."), voice_model)
              return
         # ---------------------------------------
 
@@ -2674,13 +2654,13 @@ def run_mobile_message(number, msg, app="whatsapp", voice_model=None):
                 subprocess.run(adb_cmd, timeout=15)
              except: pass
              
-             speak(f"Abriendo {app}...", voice_model)
+             speak(i18n("msg_opening_app", "Abriendo {app}...").replace("{app}", app), voice_model)
              
-             speak(f"He abierto {app} para tramitar el envío.", voice_model)
+             speak(i18n("msg_opened_app", "He abierto {app} para tramitar el envío.").replace("{app}", app), voice_model)
 
     except Exception as e:
         logger.error(f"Mobile Error: {e}")
-        speak("Hubo un error al intentar enviar el mensaje.", voice_model)
+        speak(i18n("msg_err_send_message", "Hubo un error al intentar enviar el mensaje."), voice_model)
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
@@ -2700,7 +2680,7 @@ def _check_deco_deps(m=None):
         import urllib.request
         return True
     except ImportError:
-        if m: speak("Faltan dependencias para el decodificador.", m)
+        if m: speak(i18n("msg_deco_deps_missing", "Faltan dependencias para el decodificador."), m)
         return False
 
 def _get_deco_plugin_path():
@@ -2735,7 +2715,7 @@ def _get_deco_plugin(m=None):
         except Exception as e:
             print(f"Error cargando plugin de Deco: {e}")
     
-    if m: speak("No se encontró el plugin del decodificador.", m)
+    if m: speak(i18n("msg_deco_plugin_not_found", "No se encontró el plugin del decodificador."), m)
     return None
 
 def turn_on_deco(m, command=""):
@@ -2748,7 +2728,7 @@ def turn_on_deco(m, command=""):
         if response: speak(response, m)
     except Exception as e:
         print(f"Error en turn_on_deco con plugin: {e}")
-        speak("Hubo un error al intentar encender el decodificador.", m)
+        speak(i18n("msg_err_deco_on", "Hubo un error al intentar encender el decodificador."), m)
 
 def turn_off_deco(m, command=""):
     if not _check_deco_deps(m): return
@@ -2760,7 +2740,7 @@ def turn_off_deco(m, command=""):
         if response: speak(response, m)
     except Exception as e:
         print(f"Error en turn_off_deco con plugin: {e}")
-        speak("Hubo un error al intentar apagar el decodificador.", m)
+        speak(i18n("msg_err_deco_off", "Hubo un error al intentar apagar el decodificador."), m)
 
 def deco_volume_up_cmd(m, s=5): 
     if not _check_deco_deps(m): return
